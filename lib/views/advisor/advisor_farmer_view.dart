@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/di/service_locator.dart';
+import '../../core/localization/generated/app_localizations.dart';
+import '../../core/utils/advice_labels.dart';
+import '../../core/utils/farm_labels.dart';
+import '../../models/irrigation_model.dart';
+import '../../repositories/crop_repository.dart';
+import '../../repositories/farm_repository.dart';
+import '../../repositories/irrigation_repository.dart';
+import '../../viewmodels/crop_viewmodel.dart';
+import '../../viewmodels/farm_viewmodel.dart';
+import '../../viewmodels/irrigation_viewmodel.dart';
+import '../../widgets/common/text_dialog.dart';
+import '../../widgets/forms/form_page.dart';
+
+/// An authorized farmer's records. The advisor can adjust planned irrigation.
+class AdvisorFarmerView extends StatelessWidget {
+  const AdvisorFarmerView({super.key, required this.farmerId});
+
+  final String farmerId;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+            create: (_) =>
+                FarmViewModel(locator<FarmRepository>(), farmerId)),
+        ChangeNotifierProvider(
+            create: (_) =>
+                CropViewModel(locator<CropRepository>(), farmerId)),
+        ChangeNotifierProvider(
+            create: (_) => IrrigationViewModel(
+                locator<IrrigationRepository>(), farmerId)),
+      ],
+      child: Builder(builder: (context) {
+        final text = AppLocalizations.of(context);
+        final farms = context.watch<FarmViewModel>();
+        final crops = context.watch<CropViewModel>();
+        final irrigation = context.watch<IrrigationViewModel>();
+        final headline = Theme.of(context).textTheme.titleLarge;
+
+        String cropName(String id) {
+          final crop = crops.byId(id);
+          return crop == null ? text.deletedItem : text.cropTitle(crop);
+        }
+
+        Future<void> adjust(ScheduleModel schedule) async {
+          final date = await showDatePicker(
+            context: context,
+            initialDate: schedule.date,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+          );
+          if (date == null || !context.mounted) return;
+          final note = await askText(context,
+              title: text.advisorNote, label: text.advisorNote);
+          if (note == null || !context.mounted) return;
+          await report(context,
+              irrigation.advise(schedule, date: date, note: note.$1));
+        }
+
+        return FormPage(
+          title: text.farmers,
+          children: [
+            if (farms.hasError || crops.hasError) Text(text.errorUnknown),
+            Text(text.farms, style: headline),
+            for (final farm in farms.items)
+              ListTile(
+                title: Text(farm.name),
+                subtitle: Text(
+                    '${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}'),
+              ),
+            Text(text.crops, style: headline),
+            for (final crop in crops.items)
+              ListTile(
+                title: Text(text.cropTitle(crop)),
+                subtitle: Text(
+                    '${text.stageName(crop.stage)} · ${formatDate(crop.plantingDate)}'),
+              ),
+            Text(text.upcoming, style: headline),
+            for (final s in irrigation.upcoming)
+              ListTile(
+                title: Text(cropName(s.cropId)),
+                subtitle: Text('${formatDate(s.date)} ${s.advisorNote}'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.edit_calendar),
+                  onPressed: () => adjust(s),
+                ),
+              ),
+            Text(text.history, style: headline),
+            for (final r in irrigation.records)
+              ListTile(
+                title: Text(cropName(r.cropId)),
+                subtitle: Text(
+                    '${formatDate(r.date)} · ${r.litres.round()} ${text.litres}'),
+              ),
+          ],
+        );
+      }),
+    );
+  }
+}
