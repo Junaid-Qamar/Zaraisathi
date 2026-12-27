@@ -1,11 +1,11 @@
-name: Resolve product dependency lock
+name: Render product UI for visual QA
 on:
   push:
     branches: ['chore/product-dependency-lock']
 permissions:
   contents: read
 jobs:
-  lock:
+  preview:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,9 +16,16 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Print resolved project lock
+      - run: flutter gen-l10n
+      - run: flutter test test/product_preview_test.dart --reporter expanded
+      - name: Rendered images
         run: |
-          echo 'ZARAI_LOCK_START'
-          cat pubspec.lock
-          echo 'ZARAI_LOCK_END'
-          git hash-object pubspec.lock
+          for file in preview-*.png; do
+            if command -v convert >/dev/null; then
+              convert "$file" -quality 80 "${file%.png}.jpg"
+              file="${file%.png}.jpg"
+            fi
+            echo "ZS_PREVIEW_START $file"
+            base64 -w 1000 "$file"
+            echo "ZS_PREVIEW_END $file"
+          done
