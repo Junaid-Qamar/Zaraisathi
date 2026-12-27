@@ -151,6 +151,9 @@ class _Overview extends StatelessWidget {
             ]),
           ])),
         ])),
+        const SizedBox(height: 12),
+        Card(child: ListTile(leading: const Icon(Icons.notifications_outlined), title: Text(text.waterAlerts),
+          trailing: const Icon(Icons.chevron_right), onTap: () => context.goNamed(AppRoutes.advisorAlerts))),
         const SizedBox(height: 20),
         if (requests.hasError || farmers.hasError)
           Card(child: ListTile(leading: const Icon(Icons.cloud_off_outlined), title: Text(text.errorUnknown))),

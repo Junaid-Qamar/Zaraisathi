@@ -18,7 +18,8 @@ import '../../widgets/navigation/farmer_scaffold.dart';
 
 /// Select an approved advisor and explicitly submit a question.
 class AskAdvisorView extends StatelessWidget {
-  const AskAdvisorView({super.key});
+  const AskAdvisorView({super.key, this.initialQuestion});
+  final String? initialQuestion;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +36,7 @@ class AskAdvisorView extends StatelessWidget {
       ],
       child: FarmerScaffold(title: text.askAdvisor, selected: null,
         body: AdvisorQuestionPanel(farmerId: farmerId, users: locator<UserRepository>(),
-          repository: repository, onOpenRequest: (id) => context.goNamed(
+          repository: repository, initialQuestion: initialQuestion, onOpenRequest: (id) => context.goNamed(
             AppRoutes.farmerRequest, pathParameters: {'requestId': id}))),
     );
   }
@@ -44,7 +45,8 @@ class AskAdvisorView extends StatelessWidget {
 /// The draft remains on screen when an assignment or request is rejected.
 class AdvisorQuestionPanel extends StatefulWidget {
   const AdvisorQuestionPanel({super.key, required this.farmerId,
-    required this.users, required this.repository, required this.onOpenRequest});
+    required this.users, required this.repository, required this.onOpenRequest, this.initialQuestion});
+  final String? initialQuestion;
   final String farmerId;
   final UserRepository users;
   final AdvisorRepository repository;
@@ -56,7 +58,7 @@ class AdvisorQuestionPanel extends StatefulWidget {
 
 class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
   late final Stream<UserModel?> _profile = widget.users.watchProfile(widget.farmerId);
-  final _question = TextEditingController();
+  late final _question = TextEditingController(text: widget.initialQuestion);
   final _form = GlobalKey<FormState>();
   QuestionCategory _category = QuestionCategory.irrigation;
 

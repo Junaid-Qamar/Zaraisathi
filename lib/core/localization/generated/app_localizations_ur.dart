@@ -938,4 +938,217 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get removePhoto => 'تصویر ہٹائیں';
+  @override
+  String get waterIntelligence => "پانی کی ذہین منصوبہ بندی";
+
+  @override
+  String get waterIntelligenceIntro => "موسم، فصل کی پانی کی ضرورت اور بچت ایک جگہ۔";
+
+  @override
+  String get weatherForecast => "کھیت کی موسم کی پیش گوئی";
+
+  @override
+  String get weatherConsent => "اوپن میٹیو کو تقریباً ایک کلومیٹر کی درستگی کا مقام بھیجا جائے گا، نام یا اکاؤنٹ کی تفصیل نہیں۔";
+
+  @override
+  String get weatherNoLocation => "مقامی موسم کے لیے کھیت کا مقام درج کریں۔";
+
+  @override
+  String get weatherFailed => "موسم دستیاب نہیں۔ انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔";
+
+  @override
+  String get weatherForecastNote => "پیش گوئی: اوپن میٹیو • پاکستان کا وقت • کھیت کی پیمائش نہیں۔";
+
+  @override
+  String get weatherUpdated => "حاصل کیا گیا";
+
+  @override
+  String get weatherRain => "بارش";
+
+  @override
+  String get weatherRainChance => "بارش کا امکان";
+
+  @override
+  String get weatherWind => "ہوا";
+
+  @override
+  String get weatherET => "حوالہ تبخیر ET₀";
+
+  @override
+  String get weatherClear => "صاف";
+
+  @override
+  String get weatherCloudy => "ابر آلود";
+
+  @override
+  String get weatherFog => "دھند";
+
+  @override
+  String get weatherSnow => "برف";
+
+  @override
+  String get weatherThunder => "گرج چمک";
+
+  @override
+  String get weatherRainy => "بارش";
+
+  @override
+  String get waterDemandTitle => "تین دن کا پانی کا تخمینہ";
+
+  @override
+  String get waterCropET => "فصل کی تخمینی ضرورت";
+
+  @override
+  String get waterRainContribution => "بارش کا فرضی حصہ";
+
+  @override
+  String get waterNetDemand => "تخمینی خالص ضرورت";
+
+  @override
+  String get waterDemandNote => "صرف منصوبہ بندی کا تخمینہ: فصل کے مراحل اور متوقع بارش کا ۵۰٪ مفروضہ ہیں۔ اصل آبپاشی مٹی کی نمی، نقصانات، مقامی حالات اور مشیر کی رہنمائی پر منحصر ہے۔ صرف اس تخمینے پر آبپاشی نہ چھوڑیں یا تبدیل کریں۔";
+
+  @override
+  String get waterUnsupported => "اس فصل یا رقبے کا تخمینہ دستیاب نہیں۔ مشیر سے پوچھیں۔";
+
+  @override
+  String get waterRainReview => "بارش کی پیش گوئی: مٹی چیک کریں اور مشیر سے آبپاشی کا منصوبہ دیکھیں۔";
+
+  @override
+  String get waterDryReview => "مٹی کی نمی اور اگلی آبپاشی کا جائزہ لیں۔";
+
+  @override
+  String get waterComparison => "درج شدہ پانی کا موازنہ";
+
+  @override
+  String get waterPrevious14 => "گزشتہ سے پہلے ۱۴ دن";
+
+  @override
+  String get waterRecent14 => "تازہ مکمل ۱۴ دن";
+
+  @override
+  String get waterComparisonNote => "ایک ہی فصل، صرف درج شدہ پانی۔ فرق بچت کا ثبوت نہیں: موسم، بڑھوتری اور نامکمل اندراج مقدار بدل سکتے ہیں۔";
+
+  @override
+  String get waterComparisonEmpty => "موازنہ کے لیے دونوں ۱۴ دن کے ادوار میں اصل پانی درج کریں۔";
+
+  @override
+  String get waterRecordedLower => "کم درج شدہ استعمال";
+
+  @override
+  String get waterRecordedHigher => "زیادہ درج شدہ استعمال";
+
+  @override
+  String get waterAlerts => "پانی کے الرٹس";
+
+  @override
+  String get waterAlertsIntro => "روزانہ جانچ ایپ بند ہونے پر بھی سرور پر ہو سکتی ہے۔ الرٹس فعال کر کے کھیت کا تخمینی مقام موسم سروس کو بھیجنے کی اجازت دیں۔";
+
+  @override
+  String get waterAlertsEnable => "روزانہ آبپاشی الرٹس فعال کریں";
+
+  @override
+  String get waterEmailEnable => "اہم الرٹس میری تصدیق شدہ ای میل پر بھیجیں";
+
+  @override
+  String get waterEmailNote => "ای میل کے لیے منتظم کی ترتیب ضروری ہے۔ ایس ایم ایس اور سینسر ابھی دستیاب نہیں۔";
+
+  @override
+  String get waterAlertEmpty => "ابھی کوئی الرٹ نہیں۔ روزانہ جانچ فعال کریں اور منتظم سے سرور شیڈول فعال کروائیں۔";
+
+  @override
+  String get waterAlertRain => "بارش متوقع — آبپاشی کا جائزہ";
+
+  @override
+  String get waterAlertDue => "آبپاشی کا منصوبہ دیکھیں";
+
+  @override
+  String get waterAlertAdvisor => "مشیر نے آپ کے سوال کا جواب دیا";
+
+  @override
+  String get waterAlertQuestion => "کسان کا نیا سوال";
+
+  @override
+  String get waterAlertTurn => "مشترکہ پانی کی اگلی باری";
+
+  @override
+  String get waterMarkRead => "پڑھا ہوا نشان لگائیں";
+
+  @override
+  String get waterVillage => "گاؤں میں پانی کی منصوبہ بندی";
+
+  @override
+  String get waterVillageIntro => "اپنی پانی کی باریوں کا انتظام کریں اور کمی یا رساؤ کی اطلاع سہولت کار کو دیں۔";
+
+  @override
+  String get waterTurn => "پانی کی باری";
+
+  @override
+  String get waterAddTurn => "پانی کی باری شامل کریں";
+
+  @override
+  String get waterTurnCompleted => "باری مکمل";
+
+  @override
+  String get waterReport => "پانی کے مسئلے کی اطلاع";
+
+  @override
+  String get waterIssueShortage => "پانی کی کمی";
+
+  @override
+  String get waterIssueLeak => "رساؤ / خراب کھال";
+
+  @override
+  String get waterIssueOther => "دوسرا پانی کا مسئلہ";
+
+  @override
+  String get waterReports => "پانی کے مسائل کی رپورٹس";
+
+  @override
+  String get waterResolved => "حل شدہ";
+
+  @override
+  String get waterResolve => "حل شدہ نشان لگائیں";
+
+  @override
+  String get waterTurnNote => "یہ رابطے کا ریکارڈ ہے، نہری تقسیم میں قانونی تبدیلی نہیں۔ اپنی باری مقامی طور پر تصدیق کریں۔";
+
+  @override
+  String get waterFacilitatorOnly => "آپ کا سہولت کار مشترکہ باریوں کا اندراج اور تصدیق کرتا ہے۔";
+
+  @override
+  String get waterIot => "مٹی کی نمی کے سینسر";
+
+  @override
+  String get waterIotSoon => "جلد آ رہا ہے";
+
+  @override
+  String get waterIotNote => "اختیاری سمارٹ سینسر کھیت کی نمی ناپنے میں مدد کریں گے۔ موجودہ سہولیات کے لیے ہارڈویئر ضروری نہیں۔";
+
+  @override
+  String get waterSat => "سیٹلائٹ سے کھیت کا منظر";
+
+  @override
+  String get waterSatNote => "اپنے محفوظ مقام کا سیٹلائٹ منظر کھولیں۔ یہ مٹی کی نمی یا فصل کی صحت نہیں ناپتا۔";
+
+  @override
+  String get waterAskIntro => "مشیر سے فصل اور موسم کا جائزہ لینے کو کہیں۔";
+
+  @override
+  String get waterAlertPreferences => "اطلاعات کی ترجیحات";
+
+  @override
+  String get waterAdvisorOpen => "پانی کے الرٹس کھولیں";
+
+  @override
+  String get waterNoFarm => "شروع کرنے کے لیے کھیت شامل کریں۔";
+
+  @override
+  String get waterAlertReview => "روزانہ فصل کے پانی کا جائزہ";
+
+  @override
+  String get waterGeminiReview => "جیمنی سے موسم کی وضاحت";
+
+  @override
+  String get waterForecastPrivacy => "بھیجنے سے پہلے تیار کردہ سوال کا جائزہ لیں۔";
+
 }

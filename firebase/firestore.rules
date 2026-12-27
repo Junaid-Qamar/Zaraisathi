@@ -261,12 +261,83 @@ service cloud.firestore {
       allow create: if signedIn() && signedBy();
     }
 
+    // Personal notification consent. Server-side delivery uses Firebase Auth's
+    // verified email, never a client-submitted destination.
+    function ownVerifiedAccount(id) {
+      return signedIn() && request.auth.uid == id
+        && (isActive('farmer') || isActive('advisor'));
+    }
+
+    match /water_preferences/{id} {
+      allow read: if ownVerifiedAccount(id);
+      allow create, update: if ownVerifiedAccount(id)
+        && request.resource.data.keys().hasOnly(['enabled', 'email', 'language', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['enabled', 'email', 'language', 'updatedAt'])
+        && request.resource.data.enabled is bool
+        && (isActive('farmer') || request.resource.data.enabled == false)
+        && request.resource.data.email is bool
+        && request.resource.data.language in ['en', 'ur']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if ownVerifiedAccount(id) || isAdmin();
+    }
+
+    // The notification outbox is writable only by the trusted server.
+    match /mail/{id} { allow read, write: if false; }
+
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin()
         || (resource.data.get('advisorId', '') == request.auth.uid
           && isActive('advisor'))
         || (resource.data.get('facilitatorId', '') == request.auth.uid
           && isActive('facilitator')));
+
+      function coordinator() {
+        return isAdmin() || (isActive('facilitator')
+          && userDoc(userId).get('facilitatorId', '') == request.auth.uid);
+      }
+
+      match /water_alerts/{id} {
+        allow read: if ownVerifiedAccount(userId);
+        allow update: if ownVerifiedAccount(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read == true;
+        allow delete: if isAdmin();
+      }
+
+      match /water_turns/{id} {
+        allow read: if signedIn() && canView(userId);
+        allow create: if coordinator()
+          && userDoc(userId).role == 'farmer' && userDoc(userId).status == 'active'
+          && request.resource.data.keys().hasOnly(['start', 'minutes', 'source', 'completed', 'createdAt'])
+          && request.resource.data.keys().hasAll(['start', 'minutes', 'source', 'completed', 'createdAt'])
+          && request.resource.data.start is timestamp
+          && request.resource.data.minutes is int && request.resource.data.minutes >= 15
+          && request.resource.data.minutes <= 720
+          && request.resource.data.source in ['canal', 'tubewell']
+          && request.resource.data.completed == false
+          && request.resource.data.createdAt == request.time;
+        allow update: if signedIn() && canManage(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed'])
+          && request.resource.data.completed == true;
+        allow delete: if coordinator();
+      }
+
+      match /water_issues/{id} {
+        allow read: if signedIn() && canView(userId);
+        allow create: if signedIn() && canManage(userId)
+          && userDoc(userId).role == 'farmer' && userDoc(userId).status == 'active'
+          && request.resource.data.keys().hasOnly(['category', 'details', 'resolved', 'createdAt'])
+          && request.resource.data.keys().hasAll(['category', 'details', 'resolved', 'createdAt'])
+          && request.resource.data.category in ['shortage', 'leak', 'other']
+          && request.resource.data.details is string && request.resource.data.details.size() > 0
+          && request.resource.data.details.size() <= 500
+          && request.resource.data.resolved == false
+          && request.resource.data.createdAt == request.time;
+        allow update: if coordinator()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved'])
+          && request.resource.data.resolved == true;
+        allow delete: if coordinator();
+      }
 
       // A facilitator registers a farmer who consented and has no account.
       allow create: if isActive('facilitator') && signedBy()

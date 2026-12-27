@@ -170,3 +170,46 @@ test('advisor can see consenting farmer records and adjust only planned irrigati
     date: Timestamp.fromDate(new Date('2027-01-03')), advisorNote: 'No access', ...stamps('pending'),
   }));
 });
+
+test('water alert preferences and private inbox protect consent and server-owned delivery', async () => {
+  const farmer = db('ali'), facilitator = db('fac'), advisor = db('adv'), other = db('bilal');
+  const prefs = {enabled:true,email:true,language:'ur',updatedAt:serverTimestamp()};
+  await assertSucceeds(setDoc(doc(farmer,'water_preferences/ali'),prefs));
+  await assertFails(setDoc(doc(facilitator,'water_preferences/ali'),prefs));
+  await assertFails(setDoc(doc(advisor,'water_preferences/adv'),prefs));
+  await assertSucceeds(setDoc(doc(advisor,'water_preferences/adv'),{...prefs,enabled:false}));
+  await assertFails(updateDoc(doc(farmer,'water_preferences/ali'),{emailAddress:'someone@example.test'}));
+  await assertFails(getDoc(doc(other,'water_preferences/ali')));
+  await assertFails(setDoc(doc(farmer,'users/ali/water_alerts/fake'),{type:'rain',read:false}));
+  await assertFails(setDoc(doc(farmer,'mail/fake'),{to:['any@example.test']}));
+  await env.withSecurityRulesDisabled(async ctx=>{
+    await setDoc(doc(ctx.firestore(),'users/ali/water_alerts/real'),{type:'rain',read:false,createdAt:serverTimestamp()});
+  });
+  await assertSucceeds(getDocs(collection(farmer,'users/ali/water_alerts')));
+  await assertFails(getDocs(collection(advisor,'users/ali/water_alerts')));
+  await assertFails(getDocs(collection(facilitator,'users/ali/water_alerts')));
+  await assertSucceeds(updateDoc(doc(farmer,'users/ali/water_alerts/real'),{read:true}));
+  await assertFails(updateDoc(doc(farmer,'users/ali/water_alerts/real'),{type:'due'}));
+  await assertFails(getDocs(collection(db('ali',false),'users/ali/water_alerts')));
+});
+
+test('village water turns and issues are restricted to the assigned farmer and facilitator', async () => {
+  const farmer=db('ali'), fac=db('fac'), advisor=db('adv'), other=db('bilal');
+  const turn={start:Timestamp.fromDate(new Date('2027-01-01T10:00:00Z')),minutes:60,
+    source:'canal',completed:false,createdAt:serverTimestamp()};
+  await assertSucceeds(setDoc(doc(fac,'users/ali/water_turns/turn'),turn));
+  await assertFails(setDoc(doc(farmer,'users/ali/water_turns/forged'),turn));
+  await assertFails(setDoc(doc(fac,'users/bilal/water_turns/forged'),turn));
+  await assertFails(setDoc(doc(fac,'users/ali/water_turns/invalid'),{...turn,minutes:9999}));
+  await assertSucceeds(getDocs(collection(farmer,'users/ali/water_turns')));
+  await assertSucceeds(getDocs(collection(advisor,'users/ali/water_turns')));
+  await assertFails(getDocs(collection(other,'users/ali/water_turns')));
+  await assertFails(updateDoc(doc(farmer,'users/ali/water_turns/turn'),{minutes:120}));
+  await assertSucceeds(updateDoc(doc(farmer,'users/ali/water_turns/turn'),{completed:true}));
+  const issue={category:'leak',details:'Channel needs repair',resolved:false,createdAt:serverTimestamp()};
+  await assertSucceeds(setDoc(doc(farmer,'users/ali/water_issues/issue'),issue));
+  await assertSucceeds(getDocs(collection(fac,'users/ali/water_issues')));
+  await assertFails(getDocs(collection(other,'users/ali/water_issues')));
+  await assertFails(updateDoc(doc(farmer,'users/ali/water_issues/issue'),{resolved:true}));
+  await assertSucceeds(updateDoc(doc(fac,'users/ali/water_issues/issue'),{resolved:true}));
+});

@@ -165,6 +165,20 @@ class FarmerDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
+                    onTap: () => context.goNamed(AppRoutes.waterIntelligence),
+                    child: Row(children: [
+                      const FarmPhoto(FarmPhotos.irrigation, width: 112, height: 124, radius: 0),
+                      Expanded(child: Padding(padding: const EdgeInsets.all(14),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Icon(Icons.cloud_queue, color: colors.primary),
+                          const SizedBox(height: 5),
+                          Text(text.waterIntelligence, style: headline),
+                          Text(text.waterIntelligenceIntro, style: Theme.of(context).textTheme.bodySmall),
+                        ]))),
+                      const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.chevron_right)),
+                    ]))),
+                  const SizedBox(height: 20),
                   Text(text.farmOverview, style: headline?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   DashboardTileGrid(

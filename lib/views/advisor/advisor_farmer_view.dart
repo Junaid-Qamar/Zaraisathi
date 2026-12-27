@@ -13,6 +13,7 @@ import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/common/text_dialog.dart';
+import '../shared/farm_weather_panel.dart';
 import '../../widgets/forms/form_page.dart';
 
 /// An authorized farmer's records. The advisor can adjust planned irrigation.
@@ -79,6 +80,12 @@ class AdvisorFarmerView extends StatelessWidget {
                     '${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}'),
               )),
             const SizedBox(height: 12),
+            if (farms.items.isNotEmpty && !farms.hasError) ...[
+              for (final farm in farms.items) ...[
+                FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: crops.forFarm(farm.id)),
+                const SizedBox(height: 12),
+              ],
+            ],
             Text(text.crops, style: headline),
             if (!crops.isLoading && crops.items.isEmpty && !crops.hasError) Text(text.noCrops),
             for (final crop in crops.items)

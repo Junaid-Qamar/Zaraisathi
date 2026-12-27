@@ -76,6 +76,8 @@ class FarmDetailView extends StatelessWidget {
           point: FarmCoordinates.fromValues(farm.latitude, farm.longitude),
           onEdit: () => context.goNamed(AppRoutes.farmEdit, pathParameters: {'farmId': farm.id}),
         ),
+        OutlinedButton.icon(onPressed: () => context.goNamed(AppRoutes.waterIntelligence, queryParameters: {'farmId': farm.id}),
+          icon: const Icon(Icons.cloud_queue), label: Text(text.weatherForecast)),
         if (farm.createdAt != null)
           row(text.createdOn, formatDate(farm.createdAt!)),
         const Divider(),

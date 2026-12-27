@@ -75,6 +75,23 @@ class FacilitatorHomeView extends StatelessWidget {
             ),
           ),
           (
+            Icons.water_drop_outlined,
+            text.waterVillage,
+            Consumer<LiveList<UserModel>>(builder: (context, list, _) => ListState(
+              isLoading: list.isLoading, hasError: list.hasError, isEmpty: list.items.isEmpty,
+              emptyText: text.nothingYet, child: ListView(padding: const EdgeInsets.all(16), children: [
+                Text(text.waterVillageIntro),
+                const SizedBox(height: 12),
+                for (final farmer in list.items) Card(child: ListTile(
+                  leading: const Icon(Icons.water_outlined), title: Text(farmer.name),
+                  subtitle: Text('${farmer.village} · ${farmer.district}'),
+                  trailing: const Icon(Icons.chevron_right), onTap: () {
+                    context.read<ActingFarmer>().select(farmer);
+                    context.goNamed(AppRoutes.villageWater);
+                  })),
+              ]))),
+          ),
+          (
             Icons.menu_book,
             text.guidance,
             const ContentList(collection: 'announcements'),

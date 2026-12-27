@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/routes/app_routes.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -61,6 +63,9 @@ class _WaterViewState extends State<WaterView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          FilledButton.tonalIcon(onPressed: () => context.goNamed(AppRoutes.waterIntelligence),
+            icon: const Icon(Icons.cloud_queue), label: Text(text.waterIntelligence)),
+          const SizedBox(height: 12),
           if (!irrigation.recordsLoading && !irrigation.recordsHasError)
             Card(
             color: colors.primaryContainer,
