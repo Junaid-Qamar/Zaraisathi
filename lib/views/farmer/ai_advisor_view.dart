@@ -18,7 +18,8 @@ import '../../widgets/navigation/farmer_scaffold.dart';
 
 /// Ask the AI about crops, with an optional validated photo of a sick plant.
 class AiAdvisorView extends StatefulWidget {
-  const AiAdvisorView({super.key, this.service, this.photoPicker});
+  const AiAdvisorView({super.key, this.service, this.photoPicker, this.initialQuestion});
+  final String? initialQuestion;
 
   /// Dependency injection makes the real screen testable without live Gemini.
   final AiService? service;
@@ -29,7 +30,7 @@ class AiAdvisorView extends StatefulWidget {
 }
 
 class _AiAdvisorViewState extends State<AiAdvisorView> {
-  final _question = TextEditingController();
+  late final _question = TextEditingController(text: widget.initialQuestion);
   late final AiViewModel _viewModel;
   AiPhoto? _photo;
   bool _picking = false;

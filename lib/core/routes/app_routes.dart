@@ -21,6 +21,10 @@ abstract final class AppRoutes {
   static const scheduleNew = 'scheduleNew';
   static const recordNew = 'recordNew';
   static const water = 'water';
+  static const waterIntelligence = 'waterIntelligence';
+  static const villageWater = 'villageWater';
+  static const waterAlerts = 'waterAlerts';
+  static const advisorAlerts = 'advisorAlerts';
 
   static const askAdvisor = 'askAdvisor';
   static const farmerRequest = 'farmerRequest';

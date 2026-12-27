@@ -1918,6 +1918,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google\'s Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.'**
   String get privacyText;
+  /// No description provided for @waterIntelligence.
+  ///
+  /// In en, this message translates to:
+  /// **"Water intelligence"**
+  String get waterIntelligence;
+
+  /// No description provided for @waterIntelligenceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **"Forecasts, crop water demand and conservation in one place."**
+  String get waterIntelligenceIntro;
+
+  /// No description provided for @weatherForecast.
+  ///
+  /// In en, this message translates to:
+  /// **"Farm weather forecast"**
+  String get weatherForecast;
+
+  /// No description provided for @weatherConsent.
+  ///
+  /// In en, this message translates to:
+  /// **"Load the forecast using a rounded location (about 1 km precision). No name or account details are sent to Open-Meteo."**
+  String get weatherConsent;
+
+  /// No description provided for @weatherNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **"Add a farm location to get a local forecast."**
+  String get weatherNoLocation;
+
+  /// No description provided for @weatherFailed.
+  ///
+  /// In en, this message translates to:
+  /// **"Forecast unavailable. Please check your connection and retry."**
+  String get weatherFailed;
+
+  /// No description provided for @weatherForecastNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Forecast: Open-Meteo • Pakistan time • not a field measurement."**
+  String get weatherForecastNote;
+
+  /// No description provided for @weatherUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **"Fetched"**
+  String get weatherUpdated;
+
+  /// No description provided for @weatherRain.
+  ///
+  /// In en, this message translates to:
+  /// **"Rain"**
+  String get weatherRain;
+
+  /// No description provided for @weatherRainChance.
+  ///
+  /// In en, this message translates to:
+  /// **"Rain chance"**
+  String get weatherRainChance;
+
+  /// No description provided for @weatherWind.
+  ///
+  /// In en, this message translates to:
+  /// **"Wind"**
+  String get weatherWind;
+
+  /// No description provided for @weatherET.
+  ///
+  /// In en, this message translates to:
+  /// **"Reference ET₀"**
+  String get weatherET;
+
+  /// No description provided for @weatherClear.
+  ///
+  /// In en, this message translates to:
+  /// **"Clear"**
+  String get weatherClear;
+
+  /// No description provided for @weatherCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **"Cloudy"**
+  String get weatherCloudy;
+
+  /// No description provided for @weatherFog.
+  ///
+  /// In en, this message translates to:
+  /// **"Fog"**
+  String get weatherFog;
+
+  /// No description provided for @weatherSnow.
+  ///
+  /// In en, this message translates to:
+  /// **"Snow"**
+  String get weatherSnow;
+
+  /// No description provided for @weatherThunder.
+  ///
+  /// In en, this message translates to:
+  /// **"Thunderstorms"**
+  String get weatherThunder;
+
+  /// No description provided for @weatherRainy.
+  ///
+  /// In en, this message translates to:
+  /// **"Rainy"**
+  String get weatherRainy;
+
+  /// No description provided for @waterDemandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **"3-day crop water balance"**
+  String get waterDemandTitle;
+
+  /// No description provided for @waterCropET.
+  ///
+  /// In en, this message translates to:
+  /// **"Estimated crop demand"**
+  String get waterCropET;
+
+  /// No description provided for @waterRainContribution.
+  ///
+  /// In en, this message translates to:
+  /// **"Assumed rain contribution"**
+  String get waterRainContribution;
+
+  /// No description provided for @waterNetDemand.
+  ///
+  /// In en, this message translates to:
+  /// **"Indicative net demand"**
+  String get waterNetDemand;
+
+  /// No description provided for @waterDemandNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Planning estimate only: crop-stage coefficients and 50% of predicted rain are assumptions. Actual irrigation depends on soil moisture, losses, local conditions and advisor guidance. Do not skip or change irrigation on this estimate alone."**
+  String get waterDemandNote;
+
+  /// No description provided for @waterUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **"A reliable estimate is unavailable for this crop or area. Ask your advisor."**
+  String get waterUnsupported;
+
+  /// No description provided for @waterRainReview.
+  ///
+  /// In en, this message translates to:
+  /// **"Rain forecast: check soil and review the irrigation plan with your advisor."**
+  String get waterRainReview;
+
+  /// No description provided for @waterDryReview.
+  ///
+  /// In en, this message translates to:
+  /// **"Review soil moisture and the next planned irrigation."**
+  String get waterDryReview;
+
+  /// No description provided for @waterComparison.
+  ///
+  /// In en, this message translates to:
+  /// **"Recorded water comparison"**
+  String get waterComparison;
+
+  /// No description provided for @waterPrevious14.
+  ///
+  /// In en, this message translates to:
+  /// **"Previous 14 days"**
+  String get waterPrevious14;
+
+  /// No description provided for @waterRecent14.
+  ///
+  /// In en, this message translates to:
+  /// **"Latest 14 completed days"**
+  String get waterRecent14;
+
+  /// No description provided for @waterComparisonNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Same crop, recorded water only. A difference is not proven savings: weather, growth and missing records can change totals."**
+  String get waterComparisonNote;
+
+  /// No description provided for @waterComparisonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **"Record actual water in both 14-day periods to compare."**
+  String get waterComparisonEmpty;
+
+  /// No description provided for @waterRecordedLower.
+  ///
+  /// In en, this message translates to:
+  /// **"Lower recorded use"**
+  String get waterRecordedLower;
+
+  /// No description provided for @waterRecordedHigher.
+  ///
+  /// In en, this message translates to:
+  /// **"Higher recorded use"**
+  String get waterRecordedHigher;
+
+  /// No description provided for @waterAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **"Water alerts"**
+  String get waterAlerts;
+
+  /// No description provided for @waterAlertsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **"Daily checks can run on the server when the app is closed. Enable alerts to consent to sending rounded farm coordinates to the weather service."**
+  String get waterAlertsIntro;
+
+  /// No description provided for @waterAlertsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **"Enable daily irrigation alerts"**
+  String get waterAlertsEnable;
+
+  /// No description provided for @waterEmailEnable.
+  ///
+  /// In en, this message translates to:
+  /// **"Send important alerts to my verified email"**
+  String get waterEmailEnable;
+
+  /// No description provided for @waterEmailNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Email delivery requires administrator setup. SMS and sensor integration are not enabled yet."**
+  String get waterEmailNote;
+
+  /// No description provided for @waterAlertEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **"No alerts yet. Enable daily checks and ask your administrator to deploy the scheduler."**
+  String get waterAlertEmpty;
+
+  /// No description provided for @waterAlertRain.
+  ///
+  /// In en, this message translates to:
+  /// **"Rain expected — review irrigation"**
+  String get waterAlertRain;
+
+  /// No description provided for @waterAlertDue.
+  ///
+  /// In en, this message translates to:
+  /// **"Irrigation plan needs review"**
+  String get waterAlertDue;
+
+  /// No description provided for @waterAlertAdvisor.
+  ///
+  /// In en, this message translates to:
+  /// **"Advisor replied to your question"**
+  String get waterAlertAdvisor;
+
+  /// No description provided for @waterAlertQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **"New question from a farmer"**
+  String get waterAlertQuestion;
+
+  /// No description provided for @waterAlertTurn.
+  ///
+  /// In en, this message translates to:
+  /// **"Upcoming shared water turn"**
+  String get waterAlertTurn;
+
+  /// No description provided for @waterMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **"Mark as read"**
+  String get waterMarkRead;
+
+  /// No description provided for @waterVillage.
+  ///
+  /// In en, this message translates to:
+  /// **"Village water coordination"**
+  String get waterVillage;
+
+  /// No description provided for @waterVillageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **"Coordinate your assigned water turns and report shortages or leakage to your facilitator."**
+  String get waterVillageIntro;
+
+  /// No description provided for @waterTurn.
+  ///
+  /// In en, this message translates to:
+  /// **"Water turn"**
+  String get waterTurn;
+
+  /// No description provided for @waterAddTurn.
+  ///
+  /// In en, this message translates to:
+  /// **"Add water turn"**
+  String get waterAddTurn;
+
+  /// No description provided for @waterTurnCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **"Turn completed"**
+  String get waterTurnCompleted;
+
+  /// No description provided for @waterReport.
+  ///
+  /// In en, this message translates to:
+  /// **"Report water issue"**
+  String get waterReport;
+
+  /// No description provided for @waterIssueShortage.
+  ///
+  /// In en, this message translates to:
+  /// **"Water shortage"**
+  String get waterIssueShortage;
+
+  /// No description provided for @waterIssueLeak.
+  ///
+  /// In en, this message translates to:
+  /// **"Leakage / damaged channel"**
+  String get waterIssueLeak;
+
+  /// No description provided for @waterIssueOther.
+  ///
+  /// In en, this message translates to:
+  /// **"Other water issue"**
+  String get waterIssueOther;
+
+  /// No description provided for @waterReports.
+  ///
+  /// In en, this message translates to:
+  /// **"Water issue reports"**
+  String get waterReports;
+
+  /// No description provided for @waterResolved.
+  ///
+  /// In en, this message translates to:
+  /// **"Resolved"**
+  String get waterResolved;
+
+  /// No description provided for @waterResolve.
+  ///
+  /// In en, this message translates to:
+  /// **"Mark resolved"**
+  String get waterResolve;
+
+  /// No description provided for @waterTurnNote.
+  ///
+  /// In en, this message translates to:
+  /// **"A coordination record, not a legal change to canal allocation. Confirm your turn locally."**
+  String get waterTurnNote;
+
+  /// No description provided for @waterFacilitatorOnly.
+  ///
+  /// In en, this message translates to:
+  /// **"Your facilitator records and confirms shared turns."**
+  String get waterFacilitatorOnly;
+
+  /// No description provided for @waterIot.
+  ///
+  /// In en, this message translates to:
+  /// **"Soil moisture sensors"**
+  String get waterIot;
+
+  /// No description provided for @waterIotSoon.
+  ///
+  /// In en, this message translates to:
+  /// **"Coming soon"**
+  String get waterIotSoon;
+
+  /// No description provided for @waterIotNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Optional smart sensors will help measure field moisture. No hardware is needed for current tools."**
+  String get waterIotNote;
+
+  /// No description provided for @waterSat.
+  ///
+  /// In en, this message translates to:
+  /// **"Satellite field view"**
+  String get waterSat;
+
+  /// No description provided for @waterSatNote.
+  ///
+  /// In en, this message translates to:
+  /// **"Open your saved location in satellite view. It does not measure soil moisture or crop health."**
+  String get waterSatNote;
+
+  /// No description provided for @waterAskIntro.
+  ///
+  /// In en, this message translates to:
+  /// **"Ask an advisor to review your crop and forecast."**
+  String get waterAskIntro;
+
+  /// No description provided for @waterAlertPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **"Notification preferences"**
+  String get waterAlertPreferences;
+
+  /// No description provided for @waterAdvisorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **"Open water alerts"**
+  String get waterAdvisorOpen;
+
+  /// No description provided for @waterNoFarm.
+  ///
+  /// In en, this message translates to:
+  /// **"Add a farm to get started."**
+  String get waterNoFarm;
+
+  /// No description provided for @waterAlertReview.
+  ///
+  /// In en, this message translates to:
+  /// **"Daily crop water review"**
+  String get waterAlertReview;
+
+  /// No description provided for @waterGeminiReview.
+  ///
+  /// In en, this message translates to:
+  /// **"Explain this forecast with Gemini"**
+  String get waterGeminiReview;
+
+  /// No description provided for @waterForecastPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **"Review the generated prompt before sending it."**
+  String get waterForecastPrivacy;
+
 }
 
 class _AppLocalizationsDelegate

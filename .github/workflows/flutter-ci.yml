@@ -61,6 +61,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Water automation domain tests
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          npm test --prefix functions
+          node --check functions/index.js
+          GCLOUD_PROJECT=demo-zaraisaathi node -e "require('./functions/index.js')"
       - name: Install emulator dependencies
         run: |
           npm install --prefix rules-tests

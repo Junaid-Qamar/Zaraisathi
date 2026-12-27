@@ -940,4 +940,217 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removePhoto => 'Remove photo';
+  @override
+  String get waterIntelligence => "Water intelligence";
+
+  @override
+  String get waterIntelligenceIntro => "Forecasts, crop water demand and conservation in one place.";
+
+  @override
+  String get weatherForecast => "Farm weather forecast";
+
+  @override
+  String get weatherConsent => "Load the forecast using a rounded location (about 1 km precision). No name or account details are sent to Open-Meteo.";
+
+  @override
+  String get weatherNoLocation => "Add a farm location to get a local forecast.";
+
+  @override
+  String get weatherFailed => "Forecast unavailable. Please check your connection and retry.";
+
+  @override
+  String get weatherForecastNote => "Forecast: Open-Meteo • Pakistan time • not a field measurement.";
+
+  @override
+  String get weatherUpdated => "Fetched";
+
+  @override
+  String get weatherRain => "Rain";
+
+  @override
+  String get weatherRainChance => "Rain chance";
+
+  @override
+  String get weatherWind => "Wind";
+
+  @override
+  String get weatherET => "Reference ET₀";
+
+  @override
+  String get weatherClear => "Clear";
+
+  @override
+  String get weatherCloudy => "Cloudy";
+
+  @override
+  String get weatherFog => "Fog";
+
+  @override
+  String get weatherSnow => "Snow";
+
+  @override
+  String get weatherThunder => "Thunderstorms";
+
+  @override
+  String get weatherRainy => "Rainy";
+
+  @override
+  String get waterDemandTitle => "3-day crop water balance";
+
+  @override
+  String get waterCropET => "Estimated crop demand";
+
+  @override
+  String get waterRainContribution => "Assumed rain contribution";
+
+  @override
+  String get waterNetDemand => "Indicative net demand";
+
+  @override
+  String get waterDemandNote => "Planning estimate only: crop-stage coefficients and 50% of predicted rain are assumptions. Actual irrigation depends on soil moisture, losses, local conditions and advisor guidance. Do not skip or change irrigation on this estimate alone.";
+
+  @override
+  String get waterUnsupported => "A reliable estimate is unavailable for this crop or area. Ask your advisor.";
+
+  @override
+  String get waterRainReview => "Rain forecast: check soil and review the irrigation plan with your advisor.";
+
+  @override
+  String get waterDryReview => "Review soil moisture and the next planned irrigation.";
+
+  @override
+  String get waterComparison => "Recorded water comparison";
+
+  @override
+  String get waterPrevious14 => "Previous 14 days";
+
+  @override
+  String get waterRecent14 => "Latest 14 completed days";
+
+  @override
+  String get waterComparisonNote => "Same crop, recorded water only. A difference is not proven savings: weather, growth and missing records can change totals.";
+
+  @override
+  String get waterComparisonEmpty => "Record actual water in both 14-day periods to compare.";
+
+  @override
+  String get waterRecordedLower => "Lower recorded use";
+
+  @override
+  String get waterRecordedHigher => "Higher recorded use";
+
+  @override
+  String get waterAlerts => "Water alerts";
+
+  @override
+  String get waterAlertsIntro => "Daily checks can run on the server when the app is closed. Enable alerts to consent to sending rounded farm coordinates to the weather service.";
+
+  @override
+  String get waterAlertsEnable => "Enable daily irrigation alerts";
+
+  @override
+  String get waterEmailEnable => "Send important alerts to my verified email";
+
+  @override
+  String get waterEmailNote => "Email delivery requires administrator setup. SMS and sensor integration are not enabled yet.";
+
+  @override
+  String get waterAlertEmpty => "No alerts yet. Enable daily checks and ask your administrator to deploy the scheduler.";
+
+  @override
+  String get waterAlertRain => "Rain expected — review irrigation";
+
+  @override
+  String get waterAlertDue => "Irrigation plan needs review";
+
+  @override
+  String get waterAlertAdvisor => "Advisor replied to your question";
+
+  @override
+  String get waterAlertQuestion => "New question from a farmer";
+
+  @override
+  String get waterAlertTurn => "Upcoming shared water turn";
+
+  @override
+  String get waterMarkRead => "Mark as read";
+
+  @override
+  String get waterVillage => "Village water coordination";
+
+  @override
+  String get waterVillageIntro => "Coordinate your assigned water turns and report shortages or leakage to your facilitator.";
+
+  @override
+  String get waterTurn => "Water turn";
+
+  @override
+  String get waterAddTurn => "Add water turn";
+
+  @override
+  String get waterTurnCompleted => "Turn completed";
+
+  @override
+  String get waterReport => "Report water issue";
+
+  @override
+  String get waterIssueShortage => "Water shortage";
+
+  @override
+  String get waterIssueLeak => "Leakage / damaged channel";
+
+  @override
+  String get waterIssueOther => "Other water issue";
+
+  @override
+  String get waterReports => "Water issue reports";
+
+  @override
+  String get waterResolved => "Resolved";
+
+  @override
+  String get waterResolve => "Mark resolved";
+
+  @override
+  String get waterTurnNote => "A coordination record, not a legal change to canal allocation. Confirm your turn locally.";
+
+  @override
+  String get waterFacilitatorOnly => "Your facilitator records and confirms shared turns.";
+
+  @override
+  String get waterIot => "Soil moisture sensors";
+
+  @override
+  String get waterIotSoon => "Coming soon";
+
+  @override
+  String get waterIotNote => "Optional smart sensors will help measure field moisture. No hardware is needed for current tools.";
+
+  @override
+  String get waterSat => "Satellite field view";
+
+  @override
+  String get waterSatNote => "Open your saved location in satellite view. It does not measure soil moisture or crop health.";
+
+  @override
+  String get waterAskIntro => "Ask an advisor to review your crop and forecast.";
+
+  @override
+  String get waterAlertPreferences => "Notification preferences";
+
+  @override
+  String get waterAdvisorOpen => "Open water alerts";
+
+  @override
+  String get waterNoFarm => "Add a farm to get started.";
+
+  @override
+  String get waterAlertReview => "Daily crop water review";
+
+  @override
+  String get waterGeminiReview => "Explain this forecast with Gemini";
+
+  @override
+  String get waterForecastPrivacy => "Review the generated prompt before sending it.";
+
 }

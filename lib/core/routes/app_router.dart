@@ -41,6 +41,9 @@ import '../../views/farmer/farmer_dashboard_view.dart';
 import '../../views/farmer/irrigation_form_view.dart';
 import '../../views/farmer/irrigation_view.dart';
 import '../../views/farmer/water_view.dart';
+import '../../views/farmer/water_intelligence_view.dart';
+import '../../views/farmer/village_water_view.dart';
+import '../../views/shared/water_alerts_view.dart';
 import '../../views/settings/change_password_view.dart';
 import '../../views/settings/profile_view.dart';
 import '../di/service_locator.dart';
@@ -95,6 +98,8 @@ GoRouter createRouter(
           ),
           if (role == UserRole.farmer) ..._farmRoutes(auth),
           if (role == UserRole.advisor) ...[
+            GoRoute(name: AppRoutes.advisorAlerts, path: 'alerts',
+              builder: (context, state) => const WaterAlertsView(advisor: true)),
             GoRoute(
               name: AppRoutes.advisorRequest,
               path: 'request/:requestId',
@@ -226,15 +231,21 @@ GoRouter createRouter(
 }
 
 List<RouteBase> _farmRoutes(AuthViewModel auth) => [
+      GoRoute(name: AppRoutes.waterIntelligence, path: 'water-intelligence',
+        builder: (context, state) => WaterIntelligenceView(farmId: state.uri.queryParameters['farmId'])),
+      GoRoute(name: AppRoutes.villageWater, path: 'village-water',
+        builder: (context, state) => const VillageWaterView()),
+      GoRoute(name: AppRoutes.waterAlerts, path: 'water-alerts',
+        builder: (context, state) => const WaterAlertsView()),
       GoRoute(
         name: AppRoutes.ai,
         path: 'ai',
-        builder: (context, state) => const AiAdvisorView(),
+        builder: (context, state) => AiAdvisorView(initialQuestion: state.extra is String ? state.extra as String : null),
       ),
       GoRoute(
         name: AppRoutes.askAdvisor,
         path: 'advisor',
-        builder: (context, state) => const AskAdvisorView(),
+        builder: (context, state) => AskAdvisorView(initialQuestion: state.extra is String ? state.extra as String : null),
         routes: [
           GoRoute(
             name: AppRoutes.farmerRequest,

@@ -47,6 +47,9 @@ class FarmerScaffold extends StatelessWidget {
     final profile = context.watch<AuthViewModel>().profile;
 
     final links = <(IconData, String, VoidCallback)>[
+      (Icons.cloud_queue, text.waterIntelligence, () => context.goNamed(AppRoutes.waterIntelligence)),
+      (Icons.groups_outlined, text.waterVillage, () => context.goNamed(AppRoutes.villageWater)),
+      if (acting == null) (Icons.notifications_outlined, text.waterAlerts, () => context.goNamed(AppRoutes.waterAlerts)),
       (Icons.auto_awesome, text.aiAdvisor, () => context.goNamed(AppRoutes.ai)),
       (
         Icons.support_agent,
