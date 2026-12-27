@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/localization/generated/app_localizations.dart';
 import '../../models/user_model.dart';
+import '../../models/crop_model.dart';
+import '../../core/utils/farm_labels.dart';
 import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../widgets/forms/form_page.dart';
@@ -78,6 +80,21 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context);
     final farmer = widget.profile.role == UserRole.farmer;
+    final number = NumberFormat.decimalPattern(locale.toLanguageTag());
+    List<String> forecastDetails(Map<String, dynamic> data) {
+      final rain = data['forecastRainMm'];
+      final estimates = data['estimates'];
+      final rows = estimates is List ? estimates.whereType<Map>().where((row) {
+        final value = row['litres'];
+        return value is num && value.isFinite && value >= 0;
+      }).take(3).toList() : <Map>[];
+      return [
+        if (rain is num && rain.isFinite) '${t.weatherRain} (3 days): ${rain.toStringAsFixed(1)} mm',
+        for (final row in rows)
+          '${t.cropName(CropType.values.asNameMap()[row['cropType']] ?? CropType.other)} — '
+            '${t.waterNetDemand}: ${number.format((row['litres'] as num).round())} ${t.litres}',
+      ];
+    }
     String label(String? type) => switch(type) {
       'rain' => t.waterAlertRain, 'due' => t.waterAlertDue, 'review' => t.waterAlertReview,
       'reply' => t.waterAlertAdvisor, 'question' => t.waterAlertQuestion,
@@ -125,7 +142,8 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
               if (doc.data()['createdAt'] is Timestamp)
                 DateFormat.yMMMd(locale.toLanguageTag()).add_jm().format((doc.data()['createdAt'] as Timestamp).toDate().toLocal()),
               if (doc.data()['type'] == 'rain') t.waterRainReview,
-              if (doc.data()['type'] == 'due') t.waterDryReview,
+              if (doc.data()['type'] == 'due' || doc.data()['type'] == 'review') t.waterDryReview,
+              ...forecastDetails(doc.data()),
             ].join('\n')),
             onTap: () {
               final data = doc.data();

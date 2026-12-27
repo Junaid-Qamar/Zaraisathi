@@ -99,7 +99,7 @@ async function analyzeFarmer(uid, now) {
       if (days[0].date !== today) continue; // no advice from stale weather
       const type = engine.alertType(days,due);
       const estimates = active.map(c => ({
-        cropId:c.id, ...engine.balance(farm,c.data(),days),
+        cropId:c.id, cropType:c.data().type || "other", ...engine.balance(farm,c.data(),days),
       })).filter(v => Number.isFinite(v.litres)).slice(0,30);
       const important = type !== 'review';
       await publish(uid,`daily-${today}-${farmDoc.id}`,{
