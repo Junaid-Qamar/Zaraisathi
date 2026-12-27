@@ -48,9 +48,48 @@ and run `firebase deploy --only storage`.
 
 ## AI advisor (Firebase AI Logic)
 
-1. Firebase console > your project > **AI Logic** (under AI) > **Get started**.
-2. Choose **Gemini Developer API** (works on the free Spark plan, with limits).
-3. Let it enable the APIs. Do not paste any API key into the app.
+1. Open the same Firebase project used by your app. Under **AI > AI Logic**,
+   select **Get started** and choose the **Gemini Developer API** (free-tier
+   limits apply). Let Firebase enable the APIs; do not embed a Gemini API key.
+2. In **Security > App Check > Apps**, register the web app using reCAPTCHA
+   v3 or reCAPTCHA Enterprise. Follow the console instructions for your
+   selected provider, including registering the actual deployment domain.
+   Keep the reCAPTCHA secret key in the Firebase console. Only the **public
+   site key** belongs in the Flutter build.
+3. For a local Chrome test, run the following command (replace SITE_KEY).
+   If you use the Enterprise provider, also add
+   `--dart-define=APPCHECK_WEB_ENTERPRISE=true`.
 
-Model names are in `lib/services/ai/ai_service.dart`. Google retires models, so
-update them if the AI stops answering.
+       flutter pub get
+       flutter run -d chrome --web-port=52870 --dart-define=APPCHECK_DEBUG=true --dart-define=APPCHECK_WEB_SITE_KEY=SITE_KEY
+
+   Open Chrome DevTools (F12), select Console, and submit a question in the
+   AI advisor. Firebase logs a private App Check debug token. In the Firebase
+   console, open the web app's **Manage debug tokens** menu and register the
+   token, then reload and retry. Never paste this token into GitHub, chats,
+   screenshots, or release builds. If it leaks, revoke it.
+4. Production web builds must use the registered public site key without the
+   debug flag. For example:
+
+       flutter build web --release --dart-define=APPCHECK_WEB_SITE_KEY=SITE_KEY
+
+   Include the Enterprise flag if that is the registered provider.
+5. For Android, register the Android app with **Play Integrity** in App Check
+   before shipping. For local debugging only, run
+   `flutter run --dart-define=APPCHECK_DEBUG=true` and register the debug
+   token shown in the Android device log with the Android app entry.
+   The debug flag has no effect in profile or release builds.
+
+App Check is initialized on the first AI request, so missing AI-specific
+configuration does not block sign-in, farm records or navigation. The Firebase
+emulator suite does not emulate AI Logic; use the real configured Firebase
+project for AI tests. If AI still fails, check the browser or device logs for
+the error code (do not share tokens, keys, prompts, or personal data), and
+verify AI Logic is enabled, App Check registration and project quotas.
+
+Official guidance:
+- https://firebase.google.com/docs/ai-logic/app-check
+- https://firebase.google.com/docs/app-check/flutter/debug-provider
+
+Model names are in `lib/services/ai/ai_service.dart`. Google retires models,
+so consult the current AI Logic model list if a model becomes unavailable.

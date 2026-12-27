@@ -5,6 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
+import '../ai/ai_app_check.dart';
 
 abstract class FirebaseService {
   Future<void> initialize();
@@ -15,6 +16,7 @@ class FirebaseServiceImpl implements FirebaseService {
   Future<void> initialize() async {
     const emulators = bool.fromEnvironment('USE_EMULATORS');
     const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+    prepareWebAiAppCheck();
     if (Firebase.apps.isEmpty) {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android &&
           !emulators && projectId.isEmpty) {

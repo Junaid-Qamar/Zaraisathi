@@ -1445,6 +1445,12 @@ abstract class AppLocalizations {
   /// **'The AI is not available. Check your internet, or ask the administrator to enable AI in Firebase.'**
   String get aiError;
 
+  /// No description provided for @aiSetupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'AI setup is incomplete. Ask the administrator to configure Firebase AI Logic and App Check.'**
+  String get aiSetupRequired;
+
   /// No description provided for @aiDisclaimer.
   ///
   /// In en, this message translates to:
