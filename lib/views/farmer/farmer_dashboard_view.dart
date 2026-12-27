@@ -88,6 +88,18 @@ class FarmerDashboardView extends StatelessWidget {
       count: farms.hasError ? '—' : number.format(mapped),
       onTap: () => context.goNamed(farms.items.isEmpty ? AppRoutes.farmNew : AppRoutes.farms),
     );
+    final upcomingPanel = Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(Icons.event_available_outlined, color: AppTheme.harvestGold),
+        title: Text(text.upcomingIrrigation),
+        subtitle: Text(irrigation.isLoading || irrigation.hasError ? '—'
+          : upcoming.isEmpty ? text.nothingScheduled : DateFormat.yMMMd(locale).format(upcoming.first.date)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.goNamed(AppRoutes.irrigation),
+      ),
+    );
+
 
 
     return FarmerScaffold(
@@ -120,7 +132,7 @@ class FarmerDashboardView extends StatelessWidget {
                   if (desktop)
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(flex: 6, child: DashboardHero(
-                        title: text.tagline, subtitle: text.farmOverview,
+                        title: text.tagline, subtitle: text.farmOverview, height: 211,
                         date: DateFormat.yMMMMd(locale).format(now))),
                       const SizedBox(width: 14),
                       Expanded(flex: 4, child: aiPanel),
@@ -167,30 +179,32 @@ class FarmerDashboardView extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    child: ListTile(
-                      leading: const Icon(Icons.event_available_outlined, color: AppTheme.harvestGold),
-                      title: Text(text.upcomingIrrigation),
-                      subtitle: Text(irrigation.isLoading || irrigation.hasError ? '—'
-                        : upcoming.isEmpty ? text.nothingScheduled : DateFormat.yMMMd(locale).format(upcoming.first.date)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.goNamed(AppRoutes.irrigation),
-                    ),
-                  ),
                   const SizedBox(height: 22),
                   Text(text.farmAnalytics, style: headline),
                   const SizedBox(height: 12),
                   if (desktop)
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(flex: 6, child: waterChart),
+                      Expanded(flex: 6, child: Column(children: [
+                        waterChart,
+                        const SizedBox(height: 12),
+                        upcomingPanel,
+                      ])),
                       const SizedBox(width: 14),
-                      Expanded(flex: 4, child: cropChart),
+                      Expanded(flex: 4, child: Column(children: [
+                        cropChart,
+                        const SizedBox(height: 12),
+                        locationPanel,
+                      ])),
                     ])
-                  else ...[waterChart, const SizedBox(height: 12), cropChart],
-                  const SizedBox(height: 16),
-                  locationPanel,
+                  else ...[
+                    upcomingPanel,
+                    const SizedBox(height: 12),
+                    waterChart,
+                    const SizedBox(height: 12),
+                    cropChart,
+                    const SizedBox(height: 12),
+                    locationPanel,
+                  ],
                   if (summary.totalFarms == 0 && !farms.hasError) ...[
                     const SizedBox(height: 12),
                     Card(
@@ -323,11 +337,13 @@ class DashboardHero extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.date,
+    this.height,
   });
 
   final String title;
   final String subtitle;
   final String date;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +355,7 @@ class DashboardHero extends StatelessWidget {
       return ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: SizedBox(
-          height: (wide ? 215.0 : 180.0) + (scale - 1) * 95,
+          height: (height ?? (wide ? 215.0 : 180.0)) + (scale - 1) * 95,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -461,15 +477,27 @@ class DashboardTileGrid extends StatelessWidget {
       final minimum = minTileWidth * textScale.clamp(1.0, 1.6);
       final columns = ((width + gap) / (minimum + gap)).floor().clamp(1, maxColumns).toInt();
       final tileWidth = (width - (columns - 1) * gap) / columns;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < children.length; i++)
-            SizedBox(
-              width: stretchLast && i == children.length - 1 &&
-                  children.length % columns == 1 ? width : tileWidth,
-              child: children[i],
+          for (var start = 0; start < children.length; start += columns)
+            Padding(
+              padding: EdgeInsets.only(bottom: start + columns < children.length ? gap : 0),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = start; i < children.length && i < start + columns; i++) ...[
+                      if (i > start) const SizedBox(width: gap),
+                      SizedBox(
+                        width: stretchLast && i == children.length - 1 && i == start
+                            ? width : tileWidth,
+                        child: children[i],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
         ],
       );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zarai_saathi/viewmodels/settings_viewmodel.dart';
 import 'package:zarai_saathi/views/auth/welcome_view.dart';
@@ -47,6 +48,37 @@ import 'package:zarai_saathi/widgets/cards/crop_card.dart';
 import 'package:zarai_saathi/widgets/common/farm_photos.dart';
 
 final _previewKey = GlobalKey();
+bool _fontsReady = false;
+Future<void> _loadPreviewFonts(WidgetTester tester) async {
+  if (_fontsReady) return;
+  await tester.runAsync(() async {
+    final family = FontLoader('PreviewSans');
+    final normal = Platform.environment['PREVIEW_FONT_PATH']!;
+    family.addFont(Future.value(ByteData.sublistView(File(normal).readAsBytesSync())));
+    final bold = Platform.environment['PREVIEW_BOLD_PATH'];
+    if (bold != null && bold.isNotEmpty && bold != normal) {
+      family.addFont(Future.value(ByteData.sublistView(File(bold).readAsBytesSync())));
+    }
+    await family.load();
+    final root = Platform.environment['FLUTTER_ROOT']!;
+    final material = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (material.existsSync()) {
+      final icons = FontLoader('MaterialIcons');
+      icons.addFont(Future.value(ByteData.sublistView(material.readAsBytesSync())));
+      await icons.load();
+    }
+  });
+  _fontsReady = true;
+}
+ThemeData _previewTheme() {
+  final base = AppTheme.light;
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'PreviewSans'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'PreviewSans'),
+    appBarTheme: base.appBarTheme.copyWith(titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(fontFamily:'PreviewSans')),
+  );
+}
+
 
 const _farm = FarmModel(
   id: 'farm-1', userId: 'farmer-1', name: 'Sahiwal Field',
@@ -222,8 +254,9 @@ Future<_Harness> _open(
     ],
     child: MaterialApp.router(
       routerConfig: router,
+      debugShowCheckedModeBanner: false,
       locale: locale,
-      theme: AppTheme.light,
+      theme: _previewTheme(),
       darkTheme: AppTheme.dark,
       themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -258,12 +291,14 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 void main() {
   testWidgets('capture dashboard and analytics', (tester) async {
+    await _loadPreviewFonts(tester);
     await _open(tester, size: const Size(1280, 850));
     await _capture(tester, 'dashboard');
     await _scrollTo(tester, find.byType(DashboardWaterChart));
     await _capture(tester, 'analytics');
   });
   testWidgets('capture mobile sign-in', (tester) async {
+    await _loadPreviewFonts(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.resetPhysicalSize);
@@ -283,7 +318,7 @@ void main() {
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: auth),
       ],
-      child: MaterialApp.router(routerConfig: router, theme:AppTheme.light,
+      child: MaterialApp.router(routerConfig: router, debugShowCheckedModeBanner: false, theme:_previewTheme(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales),
     )));

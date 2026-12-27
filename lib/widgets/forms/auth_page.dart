@@ -158,7 +158,7 @@ class _AuthPhoto extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const FarmPhoto(FarmPhotos.onboarding, radius: 0, alignment: Alignment.center),
+            FarmPhoto(FarmPhotos.onboarding, radius: 0, alignment: large ? Alignment.center : const Alignment(0, -0.55)),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
               begin: Alignment.topCenter, end: Alignment.bottomCenter,
               colors: [Colors.transparent, Color(0x180B2B1F), Color(0xED0C2E20)],

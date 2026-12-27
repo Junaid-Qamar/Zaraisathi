@@ -1,4 +1,4 @@
-name: Render product UI for visual QA
+name: Render readable product UI for visual QA
 on:
   push:
     branches: ['chore/product-dependency-lock']
@@ -17,14 +17,14 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - run: flutter test test/product_preview_test.dart --reporter expanded
+      - name: Render widget screens with system preview fonts
+        run: |
+          export PREVIEW_FONT_PATH="$(fc-match -f '%{file}' sans)"
+          export PREVIEW_BOLD_PATH="$(fc-match -f '%{file}' 'sans:bold')"
+          flutter test test/product_preview_test.dart --reporter expanded
       - name: Rendered images
         run: |
           for file in preview-*.png; do
-            if command -v convert >/dev/null; then
-              convert "$file" -quality 80 "${file%.png}.jpg"
-              file="${file%.png}.jpg"
-            fi
             echo "ZS_PREVIEW_START $file"
             base64 -w 1000 "$file"
             echo "ZS_PREVIEW_END $file"
