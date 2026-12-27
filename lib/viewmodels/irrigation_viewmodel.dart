@@ -11,9 +11,15 @@ class IrrigationViewModel extends ListViewModel<ScheduleModel> {
     _recordSubscription = _repository.watchRecords(userId).listen(
       (records) {
         _records = records;
+        _recordsLoading = false;
+        _recordsHasError = false;
         notifyListeners();
       },
-      onError: (Object error) {},
+      onError: (Object error) {
+        _recordsLoading = false;
+        _recordsHasError = true;
+        notifyListeners();
+      },
     );
   }
 
@@ -22,6 +28,10 @@ class IrrigationViewModel extends ListViewModel<ScheduleModel> {
 
   late final StreamSubscription<List<WaterRecordModel>> _recordSubscription;
   List<WaterRecordModel> _records = [];
+  bool _recordsLoading = true;
+  bool _recordsHasError = false;
+  bool get recordsLoading => _recordsLoading;
+  bool get recordsHasError => _recordsHasError;
 
   /// Newest first.
   List<WaterRecordModel> get records => _records;

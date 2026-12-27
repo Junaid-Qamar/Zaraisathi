@@ -79,13 +79,19 @@ class WaterBarChart extends StatelessWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 32,
-                            getTitlesWidget: (value, meta) => SideTitleWidget(
+                            getTitlesWidget: (value, meta) {
+                              final index = value.toInt();
+                              if (value != index || index < 0 || index >= data.length) {
+                                return const SizedBox.shrink();
+                              }
+                              return SideTitleWidget(
                               meta: meta,
                               child: Text(
-                                data[value.toInt()].$1,
+                                data[index].$1,
                                 style: const TextStyle(fontSize: 11),
                               ),
-                            ),
+                            );
+                            },
                           ),
                         ),
                       ),

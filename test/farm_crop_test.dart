@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaraisaathi/core/utils/validators.dart';
-import 'package:zaraisaathi/models/crop_model.dart';
-import 'package:zaraisaathi/models/farm_model.dart';
-import 'package:zaraisaathi/repositories/farm_repository.dart';
-import 'package:zaraisaathi/viewmodels/farm_viewmodel.dart';
-import 'package:zaraisaathi/viewmodels/farmer_dashboard_viewmodel.dart';
+import 'package:zarai_saathi/core/utils/validators.dart';
+import 'package:zarai_saathi/models/crop_model.dart';
+import 'package:zarai_saathi/models/farm_model.dart';
+import 'package:zarai_saathi/repositories/farm_repository.dart';
+import 'package:zarai_saathi/viewmodels/farm_viewmodel.dart';
+import 'package:zarai_saathi/viewmodels/farmer_dashboard_viewmodel.dart';
 
 const farm = FarmModel(
   id: 'f1',

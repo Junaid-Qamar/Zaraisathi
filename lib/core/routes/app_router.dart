@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -112,39 +112,42 @@ GoRouter createRouter(
   // Farm data lives only while a farmer is inside the farmer area,
   // so it is cleared on logout.
   final farmerArea = ShellRoute(
-    builder: (context, state, child) => MultiProvider(
+    builder: (context, state, child) {
+      final userId = context.watch<ActingFarmer>().farmer?.uid ??
+          context.watch<AuthViewModel>().user?.uid;
+      if (userId == null) return const SizedBox.shrink();
+      return MultiProvider(
+      key: ValueKey(userId),
       providers: [
         ChangeNotifierProvider(
           create: (context) => FarmViewModel(
             locator<FarmRepository>(),
-            context.read<ActingFarmer>().farmer?.uid ??
-                context.read<AuthViewModel>().user!.uid,
+            userId,
           ),
         ),
         ChangeNotifierProvider(
           create: (context) => CropViewModel(
             locator<CropRepository>(),
-            context.read<ActingFarmer>().farmer?.uid ??
-                context.read<AuthViewModel>().user!.uid,
+            userId,
           ),
         ),
         ChangeNotifierProvider(
           create: (context) => IrrigationViewModel(
             locator<IrrigationRepository>(),
-            context.read<ActingFarmer>().farmer?.uid ??
-                context.read<AuthViewModel>().user!.uid,
+            userId,
           ),
         ),
       ],
       child: child,
-    ),
+    );
+    },
     routes: [roleArea(UserRole.farmer)],
   );
 
   return GoRouter(
     initialLocation: AppRoutes.splashPath,
     // Re-runs "redirect" whenever startup or login state changes.
-    refreshListenable: Listenable.merge([startup, auth]),
+    refreshListenable: Listenable.merge([startup, auth, acting]),
     redirect: (context, state) => appRedirect(
       isReady: startup.isReady,
       session: auth.status,

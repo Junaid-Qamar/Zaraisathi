@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -33,6 +32,9 @@ class FirebaseBackend implements Backend {
         return;
       }
       try {
+        // Keep synchronized multi-tab caching on the supported FlutterFire 5.x API.
+        // The replacement Settings API does not expose the same tab option.
+        // ignore: deprecated_member_use
         await db.enablePersistence(
           const PersistenceSettings(synchronizeTabs: true),
         );
@@ -92,8 +94,9 @@ class FirebaseBackend implements Backend {
   ) async {
     final user = auth.currentUser;
     if (user == null) throw StateError('Sign in first.');
-    if (role == Role.admin)
+    if (role == Role.admin) {
       throw StateError('Administrator access cannot be self-assigned.');
+    }
     final ref = userRef(user.uid);
     await db.runTransaction((transaction) async {
       final existing = await transaction.get(ref);
@@ -228,8 +231,9 @@ class FirebaseBackend implements Backend {
   @override
   Stream<SnapshotData<Profile>> users({String? facilitatorId}) {
     Query<Map<String, dynamic>> q = db.collection('users');
-    if (facilitatorId != null)
+    if (facilitatorId != null) {
       q = q.where('facilitatorId', isEqualTo: facilitatorId);
+    }
     return q
         .snapshots(includeMetadataChanges: true)
         .map(
@@ -271,10 +275,12 @@ class FirebaseBackend implements Backend {
   @override
   Stream<SnapshotData<Entry>> consultations(Profile user) {
     final all = db.collection('consultations');
-    if (user.role == Role.advisor)
+    if (user.role == Role.advisor) {
       return entries(all.where('advisorId', isEqualTo: user.id));
-    if (user.role == Role.farmer)
+    }
+    if (user.role == Role.farmer) {
       return entries(all.where('farmerId', isEqualTo: user.id));
+    }
     return Stream.value(const SnapshotData([]));
   }
 

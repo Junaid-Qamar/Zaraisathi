@@ -63,16 +63,21 @@ String friendlyError(Object error) {
       s.contains('user-not-found')) {
     return 'Email or password is incorrect.';
   }
-  if (s.contains('email-already-in-use'))
+  if (s.contains('email-already-in-use')) {
     return 'An account with this email already exists.';
-  if (s.contains('weak-password'))
+  }
+  if (s.contains('weak-password')) {
     return 'Choose a stronger password (at least 8 characters).';
-  if (s.contains('permission-denied') || s.contains('unauthorized'))
+  }
+  if (s.contains('permission-denied') || s.contains('unauthorized')) {
     return 'You do not have permission for this action.';
-  if (s.contains('network-request-failed') || s.contains('unavailable'))
+  }
+  if (s.contains('network-request-failed') || s.contains('unavailable')) {
     return 'Connection unavailable. Please try again when online.';
-  if (s.contains('too-many-requests'))
+  }
+  if (s.contains('too-many-requests')) {
     return 'Too many attempts. Please wait and retry.';
+  }
   if (s.startsWith('Bad state:')) return s.replaceFirst('Bad state: ', '');
   return 'Something went wrong. Please try again.';
 }

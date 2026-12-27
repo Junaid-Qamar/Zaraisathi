@@ -29,8 +29,9 @@ class _StaffPageState extends State<StaffPage> {
       'Update account role?',
       '${target.name} will have ${value.label.toLowerCase()} access.',
       action: 'Update',
-    ))
+    )) {
       return;
+    }
     try {
       await widget.backend.setRole(target, value, status);
       if (mounted) toast(context, 'Account role updated.');
@@ -120,8 +121,9 @@ class _StaffPageState extends State<StaffPage> {
         stream: stream,
         builder: (context, s) {
           if (s.hasError) return const LoadError();
-          if (!s.hasData)
+          if (!s.hasData) {
             return const Center(child: CircularProgressIndicator());
+          }
           final state = s.data!, all = state.items;
           final list =
               all

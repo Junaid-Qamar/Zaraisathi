@@ -56,7 +56,7 @@ class _FarmListViewState extends State<FarmListView> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<SoilType?>(
-                  initialValue: viewModel.soilFilter,
+                  value: viewModel.soilFilter,
                   decoration: InputDecoration(labelText: text.soilType),
                   items: [
                     DropdownMenuItem(value: null, child: Text(text.all)),

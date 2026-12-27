@@ -172,7 +172,7 @@ class _CropFormState extends State<_CropForm> {
       formKey: _formKey,
       children: [
         DropdownButtonFormField<String>(
-          initialValue: _farmId,
+          value: _farmId,
           decoration: InputDecoration(labelText: text.farmName),
           items: [
             for (final farm in widget.farms)
@@ -182,7 +182,7 @@ class _CropFormState extends State<_CropForm> {
         ),
         gap,
         DropdownButtonFormField<CropType>(
-          initialValue: _type,
+          value: _type,
           decoration: InputDecoration(labelText: text.cropLabel),
           items: [
             for (final type in CropType.values)
@@ -213,7 +213,7 @@ class _CropFormState extends State<_CropForm> {
           ),
         ),
         DropdownButtonFormField<GrowthStage>(
-          initialValue: _stage,
+          value: _stage,
           decoration: InputDecoration(labelText: text.growthStage),
           items: [
             for (final stage in GrowthStage.values)

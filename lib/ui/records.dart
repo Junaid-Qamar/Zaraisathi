@@ -57,17 +57,19 @@ class _RecordsPageState extends State<RecordsPage> {
       'This record will be removed. Historical records linked to its name are retained.',
       action: 'Delete',
       danger: true,
-    ))
+    )) {
       return;
+    }
     try {
       await widget.backend.deleteRecord(widget.owner, widget.kind, item.id);
-      if (mounted)
+      if (mounted) {
         toast(
           context,
           widget.backend.demo
               ? 'Record deleted'
               : 'Delete saved locally; sync when online.',
         );
+      }
     } catch (e) {
       if (mounted) toast(context, friendlyError(e));
     }
@@ -79,8 +81,9 @@ class _RecordsPageState extends State<RecordsPage> {
       'Complete irrigation?',
       'Mark this schedule as completed?',
       action: 'Complete',
-    ))
+    )) {
       return;
+    }
     try {
       await widget.backend.saveRecord(widget.owner, widget.kind, {
         'status': 'Completed',
@@ -141,11 +144,12 @@ class _RecordsPageState extends State<RecordsPage> {
           stream: stream,
           builder: (context, snapshot) {
             if (snapshot.hasError) return const LoadError();
-            if (!snapshot.hasData)
+            if (!snapshot.hasData) {
               return const Padding(
                 padding: EdgeInsets.all(25),
                 child: Center(child: CircularProgressIndicator()),
               );
+            }
             final status = snapshot.data!;
             final all = status.items;
             final filtered =
@@ -454,8 +458,9 @@ class _RecordEditorState extends State<RecordEditor> {
           if (v.isEmpty) return 'Required';
           if (numeric) {
             final n = double.tryParse(v);
-            if (n == null || !n.isFinite || n <= 0 || n > 1000000000)
+            if (n == null || !n.isFinite || n <= 0 || n > 1000000000) {
               return 'Enter a positive number up to 1 billion';
+            }
           }
           return null;
         },
@@ -487,16 +492,18 @@ class _RecordEditorState extends State<RecordEditor> {
   Widget farmField() => StreamBuilder<SnapshotData<Entry>>(
     stream: farmStream,
     builder: (context, s) {
-      if (s.hasError)
+      if (s.hasError) {
         return const Padding(
           padding: EdgeInsets.only(bottom: 12),
           child: Text('Unable to load farms.'),
         );
-      if (!s.hasData)
+      }
+      if (!s.hasData) {
         return const Padding(
           padding: EdgeInsets.all(12),
           child: LinearProgressIndicator(),
         );
+      }
       final farms = s.data!.items;
       final value = farms.any((f) => f.id == farmId) ? farmId : null;
       return Padding(

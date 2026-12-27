@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaraisaathi/models/irrigation_model.dart';
-import 'package:zaraisaathi/services/irrigation/water_predictor.dart';
+import 'package:zarai_saathi/models/irrigation_model.dart';
+import 'package:zarai_saathi/services/irrigation/water_predictor.dart';
 
 void main() {
   final now = DateTime(2026, 12, 26);

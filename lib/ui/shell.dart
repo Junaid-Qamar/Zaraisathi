@@ -77,10 +77,11 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     final backend = widget.backend;
-    if (backend is FirebaseBackend)
+    if (backend is FirebaseBackend) {
       errorSubscription = backend.writeErrors.stream.listen((error) {
         if (mounted) toast(context, error);
       });
+    }
   }
 
   @override
@@ -200,22 +201,26 @@ class _AppShellState extends State<AppShell> {
     ],
   );
   Widget content() {
-    if (page == 'home')
+    if (page == 'home') {
       return DashboardPage(backend: widget.backend, user: user, navigate: go);
-    if (page == 'consultations')
+    }
+    if (page == 'consultations') {
       return ConsultationsPage(backend: widget.backend, user: user);
+    }
     if (page == 'staff') return StaffPage(backend: widget.backend, user: user);
-    if (page == 'profile')
+    if (page == 'profile') {
       return ProfilePage(backend: widget.backend, user: user);
+    }
     if (page == 'about') return const AboutPage();
     final kind = RecordKind.values.where((k) => k.name == page);
-    if (kind.isNotEmpty && user.role == Role.farmer)
+    if (kind.isNotEmpty && user.role == Role.farmer) {
       return RecordsPage(
         key: ValueKey(page),
         backend: widget.backend,
         owner: user.id,
         kind: kind.first,
       );
+    }
     return DashboardPage(backend: widget.backend, user: user, navigate: go);
   }
 
@@ -322,10 +327,11 @@ class _AppShellState extends State<AppShell> {
                 : NavigationBar(
                   selectedIndex: selected < 0 ? bottom.length - 1 : selected,
                   onDestinationSelected: (i) {
-                    if (bottom[i].id == 'more')
+                    if (bottom[i].id == 'more') {
                       scaffold.currentState?.openDrawer();
-                    else
+                    } else {
                       go(bottom[i].id);
+                    }
                   },
                   destinations:
                       bottom
@@ -524,7 +530,7 @@ class AboutPage extends StatelessWidget {
             ),
             SizedBox(height: 18),
             Text(
-              'Version 1.0.0 · University Mobile Application Development project',
+              'Version 1.0.1 · University Mobile Application Development project',
               style: TextStyle(color: muted, fontSize: 13),
             ),
           ],

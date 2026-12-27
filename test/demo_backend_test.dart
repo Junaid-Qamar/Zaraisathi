@@ -40,6 +40,22 @@ void main() {
       before.length,
     );
   });
+  test('dashboard queries support multiple independent listeners', () async {
+    await backend.login('farmer@demo.local', 'Demo1234!');
+    final stream = backend.records('farmer', RecordKind.water);
+    final snapshots = await Future.wait([stream.first, stream.first]);
+    expect(snapshots.first.items, isNotEmpty);
+    expect(
+      snapshots.last.items.map((entry) => entry.id).toList(),
+      snapshots.first.items.map((entry) => entry.id).toList(),
+    );
+    await backend.saveRecord('farmer', RecordKind.water, {
+      'method': 'Drip',
+      'litres': 50,
+    });
+    final latest = await stream.first;
+    expect(latest.items.any((entry) => entry.number('litres') == 50), isTrue);
+  });
   test('a new backend restores local records', () async {
     await backend.login('farmer@demo.local', 'Demo1234!');
     await backend.saveRecord('farmer', RecordKind.activities, {

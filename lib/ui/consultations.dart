@@ -52,8 +52,9 @@ class _ConsultationsPageState extends State<ConsultationsPage> {
           stream: stream,
           builder: (context, snapshot) {
             if (snapshot.hasError) return const LoadError();
-            if (!snapshot.hasData)
+            if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
+            }
             final state = snapshot.data!;
             final rows = [...state.items]..sort(
               (a, b) => (b.date('updatedAt') ?? DateTime(2000)).compareTo(
@@ -315,8 +316,9 @@ class _ThreadScreenState extends State<ThreadScreen> {
       'Resolve consultation?',
       'The conversation will become read-only.',
       action: 'Resolve',
-    ))
+    )) {
       return;
+    }
     try {
       await widget.backend.resolveConsultation(widget.thread.id);
     } catch (e) {
@@ -335,16 +337,18 @@ class _ThreadScreenState extends State<ThreadScreen> {
             stream: conversation,
             builder: (context, s) {
               if (s.hasError) return const LoadError();
-              if (!s.hasData)
+              if (!s.hasData) {
                 return const Center(child: CircularProgressIndicator());
+              }
               final matches = s.data!.items.where(
                 (e) => e.id == widget.thread.id,
               );
-              if (matches.isEmpty)
+              if (matches.isEmpty) {
                 return const EmptyState(
                   title: 'Conversation unavailable',
                   message: 'It may have been removed or your access changed.',
                 );
+              }
               final thread = matches.first,
                   open = thread.text('status') == 'Open';
               final other =
@@ -393,13 +397,15 @@ class _ThreadScreenState extends State<ThreadScreen> {
                       stream: messages,
                       builder: (context, m) {
                         if (m.hasError) return const LoadError();
-                        if (!m.hasData)
+                        if (!m.hasData) {
                           return const Center(
                             child: CircularProgressIndicator(),
                           );
+                        }
                         final rows = m.data!.items;
-                        if (rows.isEmpty)
+                        if (rows.isEmpty) {
                           return const Center(child: Text('No messages yet.'));
+                        }
                         return ListView.builder(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,

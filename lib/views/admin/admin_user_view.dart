@@ -78,7 +78,7 @@ class _UserFormState extends State<_UserForm> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<String>(
         key: ValueKey('$label $current ${options.length}'),
-        initialValue: current,
+        value: current,
         decoration: InputDecoration(labelText: label),
         items: [
           const DropdownMenuItem(value: '', child: Text('-')),
@@ -118,7 +118,7 @@ class _UserFormState extends State<_UserForm> {
           const Divider(height: 32),
           DropdownButtonFormField<UserRole>(
             key: ValueKey(user.role),
-            initialValue: user.role,
+            value: user.role,
             decoration: InputDecoration(labelText: text.roleLabel),
             items: [
               for (final role in UserRole.values)

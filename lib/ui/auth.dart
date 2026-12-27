@@ -91,8 +91,9 @@ class _AuthScreenState extends State<AuthScreen> {
     if (value == null || value.isEmpty) return;
     try {
       await widget.backend.resetPassword(value);
-      if (mounted)
+      if (mounted) {
         toast(context, 'If registered, you will receive a reset email.');
+      }
     } catch (e) {
       if (mounted) toast(context, friendlyError(e));
     }

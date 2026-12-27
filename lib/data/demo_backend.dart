@@ -216,20 +216,36 @@ class DemoBackend implements Backend {
     );
   }
 
-  Stream<T> _watch<T>(T Function() get) async* {
-    yield get();
-    yield* _changes.stream.map((_) => get());
-  }
+  // Flutter may subscribe to the same query from a metric, chart, and
+  // responsive layout. Give each subscriber its own current snapshot and
+  // lifecycle, rather than returning a single-subscription async generator.
+  Stream<T> _observe<T, E>(Stream<E> changes, T Function() read) =>
+      Stream<T>.multi((listener) {
+        void publish() {
+          try {
+            listener.add(read());
+          } catch (error, stack) {
+            listener.addError(error, stack);
+          }
+        }
+
+        final subscription = changes.listen(
+          (_) => publish(),
+          onError: listener.addError,
+          onDone: listener.close,
+        );
+        listener.onCancel = subscription.cancel;
+        publish();
+      }, isBroadcast: true);
+
+  Stream<T> _watch<T>(T Function() read) => _observe(_changes.stream, read);
 
   @override
   bool get demo => true;
   @override
   String? get currentEmail => _profiles[_uid]?.email;
   @override
-  Stream<String?> get session async* {
-    yield _uid;
-    yield* _sessions.stream;
-  }
+  Stream<String?> get session => _observe(_sessions.stream, () => _uid);
 
   @override
   Stream<Profile?> profile(String uid) => _watch(() => _profiles[uid]);
@@ -245,8 +261,9 @@ class DemoBackend implements Backend {
 
   @override
   Future<void> login(String email, String password) async {
-    if (password != 'Demo1234!')
+    if (password != 'Demo1234!') {
       throw StateError('Use Demo1234! for preview accounts.');
+    }
     final matches = _profiles.values.where((p) => p.email == email.trim());
     if (matches.isEmpty) throw StateError('Choose a listed demo account.');
     await _setSession(matches.first.id);
@@ -266,8 +283,9 @@ class DemoBackend implements Backend {
         'Use Demo1234! for demo registration. No real account is created.',
       );
     }
-    if (_profiles.values.any((p) => p.email == email))
+    if (_profiles.values.any((p) => p.email == email)) {
       throw StateError('This demo email already exists.');
+    }
     final id = _newId();
     _profiles[id] = Profile(
       id: id,
@@ -371,8 +389,9 @@ class DemoBackend implements Backend {
     String mimeType,
   ) async {
     _checkOwner(owner);
-    if (data.length > 5 * 1024 * 1024)
+    if (data.length > 5 * 1024 * 1024) {
       throw StateError('Image must be under 5 MB.');
+    }
     final path = 'zs_demo_photo_${_newId()}';
     await prefs.setString(path, base64Encode(data));
     return path;
@@ -418,15 +437,17 @@ class DemoBackend implements Backend {
     ),
   );
   void _admin() {
-    if (_profiles[_uid]?.role != Role.admin)
+    if (_profiles[_uid]?.role != Role.admin) {
       throw StateError('Administrator required.');
+    }
   }
 
   @override
   Future<void> setRole(Profile target, Role role, String requestStatus) async {
     _admin();
-    if (target.id == _uid || role == Role.admin || target.role == Role.admin)
+    if (target.id == _uid || role == Role.admin || target.role == Role.admin) {
       throw StateError('Cannot change administrator accounts.');
+    }
     _profiles[target.id] = Profile.fromMap(target.id, {
       ...target.toMap(),
       'role': role.name,
@@ -470,8 +491,9 @@ class DemoBackend implements Backend {
   ) async {
     if (user.id != _uid ||
         user.role != Role.farmer ||
-        _profiles[advisorId]?.role != Role.advisor)
+        _profiles[advisorId]?.role != Role.advisor) {
       throw StateError('Access denied.');
+    }
     final id = _newId();
     _threads[id] = {
       'farmerId': user.id,
@@ -495,8 +517,9 @@ class DemoBackend implements Backend {
 
   void _checkThread(String id) {
     final t = _threads[id];
-    if (t == null || (t['farmerId'] != _uid && t['advisorId'] != _uid))
+    if (t == null || (t['farmerId'] != _uid && t['advisorId'] != _uid)) {
       throw StateError('Access denied.');
+    }
   }
 
   @override
@@ -518,8 +541,9 @@ class DemoBackend implements Backend {
     String text,
   ) async {
     _checkThread(consultationId);
-    if (_threads[consultationId]?['status'] != 'Open')
+    if (_threads[consultationId]?['status'] != 'Open') {
       throw StateError('This conversation is closed.');
+    }
     _messages[consultationId]!.add({
       'id': _newId(),
       'senderId': user.id,
