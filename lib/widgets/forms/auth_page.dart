@@ -158,7 +158,15 @@ class _AuthPhoto extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            FarmPhoto(FarmPhotos.onboarding, radius: 0, alignment: large ? Alignment.center : const Alignment(0, -0.55)),
+            // Keep the farmer's face in view when the desktop panel crops the
+            // tall source photo; retain the original compact mobile framing.
+            FarmPhoto(
+              FarmPhotos.onboarding,
+              radius: 0,
+              alignment: large
+                  ? const Alignment(0.65, -0.85)
+                  : const Alignment(0, -0.55),
+            ),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
               begin: Alignment.topCenter, end: Alignment.bottomCenter,
               colors: [Colors.transparent, Color(0x180B2B1F), Color(0xED0C2E20)],

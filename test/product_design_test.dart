@@ -19,6 +19,7 @@ import 'package:zarai_saathi/viewmodels/settings_viewmodel.dart';
 import 'package:zarai_saathi/views/auth/welcome_view.dart';
 import 'package:zarai_saathi/views/auth/register_view.dart';
 import 'package:zarai_saathi/widgets/charts/dashboard_charts.dart';
+import 'package:zarai_saathi/widgets/common/farm_photos.dart';
 import 'package:zarai_saathi/widgets/maps/farm_location_panel.dart';
 
 class _Online implements ConnectivityService {
@@ -36,7 +37,12 @@ MaterialApp _app(Widget child, {Locale locale = const Locale('en')}) => Material
 );
 
 void main() {
-  for (final size in [const Size(320, 740), const Size(1280, 850)]) {
+  for (final size in [
+    const Size(320, 740),
+    const Size(1280, 850),
+    const Size(1920, 900),
+    const Size(2560, 1080),
+  ]) {
     testWidgets('compact entry and registration switch at ${size.width}', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
@@ -69,6 +75,21 @@ void main() {
       expect(find.text(text.signInWelcome), findsOneWidget);
       expect(find.text(text.theme), findsNothing);
       expect(find.text(text.applyAdvisor), findsNothing);
+      final photoFinder = find.byWidgetPredicate(
+        (widget) => widget is FarmPhoto && widget.asset == FarmPhotos.onboarding,
+      );
+      final photo = tester.widget<FarmPhoto>(photoFinder);
+      if (size.width >= 850) {
+        // The face spans this region of the bundled 960x1440 portrait.
+        // Verify the actual desktop panel's cover crop keeps it in frame.
+        const source = Size(960, 1440);
+        final fitted = applyBoxFit(BoxFit.cover, source, tester.getSize(photoFinder));
+        final visible = photo.alignment.inscribe(fitted.source, Offset.zero & source);
+        expect(visible.contains(const Offset(630, 175)), isTrue);
+        expect(visible.contains(const Offset(848, 400)), isTrue);
+      } else {
+        expect(photo.alignment, const Alignment(0, -0.55));
+      }
       await tester.tap(find.byKey(const ValueKey('auth-signup-tab')));
       await tester.pumpAndSettle();
       expect(find.text(text.signUpTitle), findsOneWidget);
