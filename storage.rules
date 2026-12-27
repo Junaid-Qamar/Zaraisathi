@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function profile(uid) { return firestore.get(/databases/(default)/documents/users/$(uid)).data; }
+    function allowedOwner(uid) {
+      return request.auth != null && (
+        (request.auth.uid == uid && profile(uid).role == 'farmer') ||
+        (profile(request.auth.uid).role == 'facilitator' && profile(uid).role == 'farmer' &&
+          profile(uid).facilitatorId == request.auth.uid)
+      );
+    }
+    match /farmPhotos/{uid}/{file} {
+      allow read: if allowedOwner(uid);
+      allow create: if allowedOwner(uid) && request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)') &&
+        file.matches('^[0-9]+[.](jpeg|png|webp)$');
+      allow update: if false;
+      allow delete: if allowedOwner(uid);
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

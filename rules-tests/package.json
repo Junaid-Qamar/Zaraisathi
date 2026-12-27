@@ -1,0 +1,7 @@
+{
+  "name": "zaraisaathi-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test firestore.test.mjs"},
+  "devDependencies": {"@firebase/rules-unit-testing": "^4.0.1", "firebase": "^11.6.0"}
+}

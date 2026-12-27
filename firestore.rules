@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function self(uid) { return signedIn() && request.auth.uid == uid; }
+    function user(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function hasRole(role) {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && user(request.auth.uid).role == role;
+    }
+    function admin() { return hasRole('admin'); }
+    function facilitatorOf(uid) {
+      return hasRole('facilitator') && user(uid).role == 'farmer' && user(uid).facilitatorId == request.auth.uid;
+    }
+    function canFarm(uid) { return (self(uid) && hasRole('farmer')) || facilitatorOf(uid); }
+    function bounded(v,n) { return v is string && v.size() <= n; }
+    function nonempty(v,n) { return bounded(v,n) && v.size() > 0; }
+    function validDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function positive(v) { return v is number && v > 0 && v <= 1000000000; }
+    function baseProfile(d) {
+      return d.keys().hasAll(['name','email','phone','district','role','requestedRole','facilitatorId','requestStatus'])
+        && d.keys().hasOnly(['name','email','phone','district','role','requestedRole','facilitatorId','requestStatus'])
+        && nonempty(d.name,100) && nonempty(d.email,320) && bounded(d.phone,25) && nonempty(d.district,100)
+        && d.role in ['farmer','advisor','facilitator','admin'] && d.requestedRole in ['farmer','advisor','facilitator']
+        && bounded(d.facilitatorId,128) && d.requestStatus in ['none','pending','approved','rejected'];
+    }
+    function validAssignment(d) {
+      return d.facilitatorId == '' ||
+        (d.role == 'farmer' && exists(/databases/$(database)/documents/users/$(d.facilitatorId)) && user(d.facilitatorId).role == 'facilitator');
+    }
+    match /users/{uid} {
+      allow get: if self(uid) || admin() || facilitatorOf(uid);
+      // Facilitators must query only profiles assigned to their UID.
+      allow list: if admin() || (hasRole('facilitator') && resource.data.facilitatorId == request.auth.uid);
+      allow create: if self(uid) && baseProfile(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'farmer' && request.resource.data.facilitatorId == ''
+        && ((request.resource.data.requestedRole == 'farmer' && request.resource.data.requestStatus == 'none') ||
+            (request.resource.data.requestedRole in ['advisor','facilitator'] && request.resource.data.requestStatus == 'pending'));
+      allow update: if baseProfile(request.resource.data) && (
+        (self(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','district','phone'])) ||
+        (admin() && !self(uid) && resource.data.role != 'admin' &&
+          request.resource.data.role in ['farmer','advisor','facilitator'] &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','requestStatus','facilitatorId']) &&
+          validAssignment(request.resource.data))
+      );
+      allow delete: if false;
+      match /{kind}/{id} {
+        function knownKind() { return kind in ['farms','crops','irrigation','water','expenses','activities']; }
+        function farmLink(d) {
+          return nonempty(d.farmId,128) && nonempty(d.farmName,100)
+            && validDate(d.date);
+        }
+        function common(d) {
+          return bounded(d.notes,600) && d.updatedAt == request.time && d.createdAt is timestamp;
+        }
+        function farmFields(d) {
+          return d.keys().hasOnly(['name','area','district','village','notes','createdAt','updatedAt']) &&
+            nonempty(d.name,100) && positive(d.area) && nonempty(d.district,120) && bounded(d.village,120);
+        }
+        function cropFields(d) {
+          return d.keys().hasOnly(['farmId','farmName','date','name','area','season','status','notes','photoPath','createdAt','updatedAt']) &&
+            farmLink(d) && nonempty(d.name,120) && positive(d.area) &&
+            d.season in ['Rabi','Kharif','Other'] && d.status in ['Planned','Growing','Harvested','Failed'] &&
+            bounded(d.photoPath,400) && (d.photoPath == '' || d.photoPath.matches('^farmPhotos/' + uid + '/[0-9]+[.](jpeg|png|webp)$'));
+        }
+        function waterFields(d, schedule) {
+          return farmLink(d) && positive(d.litres) && d.method in ['Canal','Tube well','Drip','Sprinkler','Rainwater','Other'] &&
+            (schedule ?
+              (d.keys().hasOnly(['farmId','farmName','date','method','litres','status','notes','createdAt','updatedAt']) &&
+                d.status in ['Scheduled','Completed','Cancelled']) :
+              d.keys().hasOnly(['farmId','farmName','date','method','litres','notes','createdAt','updatedAt']));
+        }
+        function expenseFields(d) {
+          return d.keys().hasOnly(['farmId','farmName','date','title','amount','type','notes','createdAt','updatedAt']) &&
+            farmLink(d) && nonempty(d.title,120) && positive(d.amount) && d.type in ['Expense','Income'];
+        }
+        function activityFields(d) {
+          return d.keys().hasOnly(['farmId','farmName','date','title','category','notes','createdAt','updatedAt']) &&
+            farmLink(d) && nonempty(d.title,120) &&
+            d.category in ['Land preparation','Planting','Fertilizer','Pest observation','Harvest','Other'];
+        }
+        function validRecord(d) {
+          return knownKind() && common(d) &&
+            ((kind == 'farms' && farmFields(d)) ||
+             (kind == 'crops' && cropFields(d)) ||
+             (kind == 'irrigation' && waterFields(d,true)) ||
+             (kind == 'water' && waterFields(d,false)) ||
+             (kind == 'expenses' && expenseFields(d)) ||
+             (kind == 'activities' && activityFields(d)));
+        }
+        function farmExists(d) {
+          return kind == 'farms' || exists(/databases/$(database)/documents/users/$(uid)/farms/$(d.farmId));
+        }
+        allow read: if knownKind() && canFarm(uid);
+        allow create: if canFarm(uid) && validRecord(request.resource.data) && request.resource.data.createdAt == request.time && farmExists(request.resource.data);
+        allow update: if canFarm(uid) && validRecord(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt &&
+          (kind == 'farms' || request.resource.data.farmId == resource.data.farmId || farmExists(request.resource.data));
+        allow delete: if knownKind() && canFarm(uid);
+      }
+    }
+    match /staff/{uid} {
+      allow read: if signedIn();
+      function approvedDirectory(d) {
+        return d.keys().hasOnly(['name','role','district']) && nonempty(d.name,100) && nonempty(d.district,100) &&
+          d.role == 'advisor' && getAfter(/databases/$(database)/documents/users/$(uid)).data.role == 'advisor' &&
+          d.name == getAfter(/databases/$(database)/documents/users/$(uid)).data.name &&
+          d.district == getAfter(/databases/$(database)/documents/users/$(uid)).data.district;
+      }
+      allow create, update: if (admin() || self(uid)) && approvedDirectory(request.resource.data);
+      allow delete: if admin();
+    }
+    match /consultations/{id} {
+      function participant(d) {
+        return (hasRole('farmer') && self(d.farmerId)) || (hasRole('advisor') && self(d.advisorId));
+      }
+      function threadFields(d) {
+        return d.keys().hasOnly(['farmerId','farmerName','advisorId','advisorName','subject','status','createdAt','updatedAt']) &&
+          nonempty(d.farmerName,100) && nonempty(d.advisorName,100) && nonempty(d.subject,120) &&
+          d.status in ['Open','Resolved'] && d.createdAt is timestamp && d.updatedAt == request.time;
+      }
+      allow read: if signedIn() && participant(resource.data);
+      allow create: if hasRole('farmer') && self(request.resource.data.farmerId) &&
+        threadFields(request.resource.data) && request.resource.data.createdAt == request.time && request.resource.data.status == 'Open' &&
+        request.resource.data.farmerName == user(request.auth.uid).name &&
+        exists(/databases/$(database)/documents/staff/$(request.resource.data.advisorId)) &&
+        user(request.resource.data.advisorId).role == 'advisor' &&
+        request.resource.data.advisorName == get(/databases/$(database)/documents/staff/$(request.resource.data.advisorId)).data.name;
+      allow update: if participant(resource.data) && resource.data.status == 'Open' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) &&
+        threadFields(request.resource.data);
+      allow delete: if false;
+      match /messages/{messageId} {
+        function thread() { return get(/databases/$(database)/documents/consultations/$(id)).data; }
+        function newThread() { return getAfter(/databases/$(database)/documents/consultations/$(id)).data; }
+        allow read: if signedIn() && participant(thread());
+        allow create: if signedIn() && participant(newThread()) && newThread().status == 'Open' &&
+          request.resource.data.keys().hasOnly(['senderId','text','createdAt']) &&
+          self(request.resource.data.senderId) && nonempty(request.resource.data.text,2000) &&
+          request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
