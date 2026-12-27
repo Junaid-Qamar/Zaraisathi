@@ -1,0 +1,24 @@
+name: Resolve product dependency lock
+on:
+  push:
+    branches: ['chore/product-dependency-lock']
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Print resolved project lock
+        run: |
+          echo 'ZARAI_LOCK_START'
+          cat pubspec.lock
+          echo 'ZARAI_LOCK_END'
+          git hash-object pubspec.lock
