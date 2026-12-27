@@ -13,6 +13,21 @@ class AiSetupException implements Exception {
   String toString() => 'AI setup: $reason';
 }
 
+/// Run before Firebase.initializeApp: the FlutterFire web plugin may restore
+/// a previously activated App Check provider from browser session storage.
+void prepareWebAiAppCheck() {
+  const requestedDebug = bool.fromEnvironment('APPCHECK_DEBUG');
+  const emulators = bool.fromEnvironment('USE_EMULATORS');
+  if (kIsWeb && kDebugMode && requestedDebug && !emulators && _isLoopback) {
+    enableWebAppCheckDebug();
+  }
+}
+
+bool get _isLoopback {
+  final host = Uri.base.host;
+  return host == 'localhost' || host == '127.0.0.1' || host == '::1';
+}
+
 /// Initialize App Check before the first AI request. Keeping this separate
 /// means an unconfigured AI service cannot prevent the farmer from signing in.
 class AiAppCheck {
@@ -51,8 +66,7 @@ class AiAppCheck {
     // Debug attestation is opt-in and unavailable in release builds.
     final debug = kDebugMode && requestedDebug;
     if (kIsWeb && debug) {
-      final host = Uri.base.host;
-      if (host != 'localhost' && host != '127.0.0.1' && host != '::1') {
+      if (!_isLoopback) {
         throw const AiSetupException('Web App Check debug requires localhost.');
       }
       enableWebAppCheckDebug();
