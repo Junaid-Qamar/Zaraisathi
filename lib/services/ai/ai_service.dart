@@ -1,6 +1,8 @@
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
+import 'ai_app_check.dart';
+
 /// Abstract so tests and other AI providers can be swapped in.
 abstract class AiService {
   Future<String> ask(String prompt, {Uint8List? image, String? mimeType});
@@ -8,6 +10,8 @@ abstract class AiService {
 
 /// Google Gemini through Firebase AI Logic. No API key is stored in the app.
 class GeminiAiService implements AiService {
+  final _appCheck = AiAppCheck();
+
   /// The second name is used if the first is unavailable.
   /// Check these against the Firebase AI Logic model list before release.
   static const _models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
@@ -24,10 +28,11 @@ class GeminiAiService implements AiService {
   @override
   Future<String> ask(String prompt,
       {Uint8List? image, String? mimeType}) async {
+    final check = await _appCheck.ready();
     Object? lastError;
     for (final name in _models) {
       try {
-        final model = FirebaseAI.googleAI().generativeModel(
+        final model = FirebaseAI.googleAI(appCheck: check).generativeModel(
           model: name,
           systemInstruction: Content.system(_rules),
         );

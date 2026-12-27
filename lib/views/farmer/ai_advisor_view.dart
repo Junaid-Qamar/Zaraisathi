@@ -148,7 +148,8 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
             const SizedBox(height: 16),
             if (_viewModel.isLoading)
               const Center(child: CircularProgressIndicator()),
-            if (_viewModel.failed) Text(text.aiError),
+            if (_viewModel.failed)
+              Text(_viewModel.needsSetup ? text.aiSetupRequired : text.aiError),
             if (_viewModel.answer.isNotEmpty)
               Card(
                 child: Padding(

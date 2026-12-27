@@ -701,6 +701,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The AI is not available. Check your internet, or ask the administrator to enable AI in Firebase.';
 
   @override
+  String get aiSetupRequired =>
+      'AI setup is incomplete. Ask the administrator to configure Firebase AI Logic and App Check.';
+
+  @override
   String get aiDisclaimer =>
       'AI can be wrong. Your question, photo and farm details are sent to Google\'s AI. Confirm important decisions with an agriculture officer.';
 
