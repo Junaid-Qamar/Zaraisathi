@@ -921,10 +921,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get privacyText =>
-      'ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google\'s Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.';
-  @override
-  String get farmOverview => 'Farm overview';
+  String get privacyText => "ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google's Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain. Farm locations are optional and are saved with farm records. Device location is requested only on your action. Opening Google Maps or the optional MapTiler preview shares the selected location with that provider.";
 
   @override
   String get quickActions => 'Quick actions';

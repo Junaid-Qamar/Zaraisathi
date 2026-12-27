@@ -156,7 +156,7 @@ class FarmerDashboardView extends StatelessWidget {
                   Text(text.farmOverview, style: headline?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   DashboardTileGrid(
-                    minTileWidth: 140,
+                    minTileWidth: 132,
                     maxColumns: 4,
                     stretchLast: false,
                     children: [
