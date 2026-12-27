@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "701595959941",
+    "project_id": "zaraisaathi",
+    "storage_bucket": "zaraisaathi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701595959941:android:707d0c6b78de292d889fec",
+        "android_client_info": {
+          "package_name": "pk.zaraisaathi.zaraisaathi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-mPPR0dJKqZbTttiPvSLFXbyGnGtHqFY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
