@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaraisaathi/models/crop_model.dart';
-import 'package:zaraisaathi/models/farm_model.dart';
-import 'package:zaraisaathi/models/irrigation_model.dart';
-import 'package:zaraisaathi/services/irrigation/recommendation_engine.dart';
-import 'package:zaraisaathi/services/irrigation/water_analytics.dart';
+import 'package:zarai_saathi/models/crop_model.dart';
+import 'package:zarai_saathi/models/farm_model.dart';
+import 'package:zarai_saathi/models/irrigation_model.dart';
+import 'package:zarai_saathi/services/irrigation/recommendation_engine.dart';
+import 'package:zarai_saathi/services/irrigation/water_analytics.dart';
 
 const farm = FarmModel(
   id: 'f1',

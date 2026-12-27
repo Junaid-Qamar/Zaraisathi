@@ -1,0 +1,69 @@
+name: ZaraiSaathi quality checks
+on:
+  push:
+    branches: [main, 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - name: Fetch dependencies
+        run: flutter pub get
+      - name: Generate bilingual localization
+        run: flutter gen-l10n
+      - name: Analyzer
+        run: flutter analyze --no-fatal-infos
+      - name: Unit and widget tests
+        run: flutter test
+      - name: Domain smoke checks
+        run: dart tools/domain_smoke.dart
+      - name: Original web application
+        run: flutter build web --release --dart-define=USE_EMULATORS=true
+      - name: Demo web application
+        run: flutter build web --release --dart-define=DEMO_MODE=true
+      - name: Android debug build
+        run: flutter build apk --debug --dart-define=USE_EMULATORS=true
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zaraisaathi-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Upload resolved dependency lock
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-pubspec-lock
+          path: pubspec.lock
+  records-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install emulator dependencies
+        run: |
+          npm install --prefix rules-tests
+          npm install -g firebase-tools
+      - name: Records workspace isolation rules
+        run: firebase emulators:exec --only firestore --config firebase.records.json --project demo-zaraisaathi "npm --prefix rules-tests test"

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zaraisaathi/models/farm_model.dart';
-import 'package:zaraisaathi/services/ai/farm_context.dart';
+import 'package:zarai_saathi/models/farm_model.dart';
+import 'package:zarai_saathi/services/ai/farm_context.dart';
 
 void main() {
   test('land units convert to acres', () {

@@ -67,13 +67,14 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget roleSummary() {
     final role = widget.user.role;
-    if (role == Role.advisor)
+    if (role == Role.advisor) {
       return StreamBuilder<SnapshotData<Entry>>(
         stream: consultations,
         builder: (context, s) {
           if (s.hasError) return const LoadError();
-          if (!s.hasData)
+          if (!s.hasData) {
             return const Center(child: CircularProgressIndicator());
+          }
           final all = s.data!.items;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,6 +135,7 @@ class _DashboardPageState extends State<DashboardPage> {
           );
         },
       );
+    }
     return StreamBuilder<SnapshotData<Profile>>(
       stream: staff,
       builder: (context, s) {
@@ -477,8 +479,9 @@ class WaterChart extends StatelessWidget {
           stream: stream,
           builder: (context, s) {
             if (s.hasError) return const Text('Water data unavailable.');
-            if (!s.hasData)
+            if (!s.hasData) {
               return const Center(child: CircularProgressIndicator());
+            }
             final now = DateTime.now();
             final dates = List.generate(
               7,
@@ -584,14 +587,15 @@ class SchedulePreview extends StatelessWidget {
           stream: stream,
           builder: (context, s) {
             if (s.hasError) return const Text('Schedule unavailable.');
-            if (!s.hasData)
+            if (!s.hasData) {
               return const Center(child: CircularProgressIndicator());
+            }
             final list =
                 s.data!.items
                     .where((e) => e.text('status') == 'Scheduled')
                     .toList()
                   ..sort((a, b) => a.text('date').compareTo(b.text('date')));
-            if (list.isEmpty)
+            if (list.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(17),
                 child: Text(
@@ -599,6 +603,7 @@ class SchedulePreview extends StatelessWidget {
                   style: TextStyle(color: muted),
                 ),
               );
+            }
             return Column(
               children:
                   list

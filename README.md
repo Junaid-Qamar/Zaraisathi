@@ -1,5 +1,7 @@
 # ZaraiSaathi — Smart Farming, Better Future.
 
+**Repository recovery:** Start with [the original bilingual application setup](docs/REPOSITORY_RECOVERY.md). Its MVVM design is restored as the default. The detailed guide below describes the separately retained records workspace; use its explicit mode and distinct Firebase configuration.
+
 ZaraiSaathi is a Flutter agriculture management application for a university Mobile Application Development project. It targets Android and responsive Flutter Web (mobile, tablet and desktop browsers).
 
 **Start here:** There are two explicitly separated modes. Firebase mode is the default and requires a real Firebase configuration; demo mode is a local, persistent sample workspace and does not contact Firebase. A local Firebase Emulator mode also exists for development.

@@ -58,9 +58,11 @@ class FarmerScaffold extends StatelessWidget {
         (
           Icons.arrow_back,
           text.backToFarmers,
-          () => context.goNamed(AppRoutes.homeName(
-              context.read<AuthViewModel>().profile?.role.name ??
-                  'facilitator'))
+          () {
+            final role = context.read<AuthViewModel>().profile?.role.name ?? 'facilitator';
+            context.read<ActingFarmer>().select(null);
+            context.goNamed(AppRoutes.homeName(role));
+          }
         )
       else ...[
         (
@@ -79,17 +81,38 @@ class FarmerScaffold extends StatelessWidget {
 
     void open(int index) => context.goNamed(pages[index].$1);
 
+    void invoke(VoidCallback action) {
+      if (!wide) Navigator.of(context).pop();
+      action();
+    }
+
     List<Widget> menu() => [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
+            child: Row(children: [
+              Image.asset('assets/images/logo.png', width: 42, height: 42,
+                errorBuilder: (_, _, _) => const Icon(Icons.agriculture, size: 36)),
+              const SizedBox(width: 10),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(text.appName, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(text.tagline, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              )),
+            ]),
+          ),
+          const Divider(),
           for (var i = 0; i < pages.length; i++)
             ListTile(
               selected: i == selected,
               leading: Icon(pages[i].$2),
               title: Text(pages[i].$3),
-              onTap: () => open(i),
+              onTap: () => invoke(() => open(i)),
             ),
           const Divider(),
           for (final (icon, label, onTap) in links)
-            ListTile(leading: Icon(icon), title: Text(label), onTap: onTap),
+            ListTile(leading: Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
         ];
 
     final content = Column(
