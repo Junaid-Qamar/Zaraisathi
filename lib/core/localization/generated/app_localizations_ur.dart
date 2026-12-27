@@ -1,0 +1,749 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Urdu (`ur`).
+class AppLocalizationsUr extends AppLocalizations {
+  AppLocalizationsUr([String locale = 'ur']) : super(locale);
+
+  @override
+  String get appName => 'زرعی ساتھی';
+
+  @override
+  String get tagline => 'جدید کاشتکاری، بہتر مستقبل۔';
+
+  @override
+  String get welcomeMessage =>
+      'اپنے کھیتوں کا انتظام کریں، آبپاشی کی منصوبہ بندی کریں اور زرعی مشیروں سے رابطہ کریں۔';
+
+  @override
+  String get login => 'لاگ اِن';
+
+  @override
+  String get registerFarmer => 'کسان کے طور پر رجسٹر ہوں';
+
+  @override
+  String get applyAdvisor => 'مشیر کے لیے درخواست دیں';
+
+  @override
+  String get applyFacilitator => 'گاؤں کے معاون کے لیے درخواست دیں';
+
+  @override
+  String get theme => 'تھیم';
+
+  @override
+  String get themeSystem => 'سسٹم';
+
+  @override
+  String get themeLight => 'روشن';
+
+  @override
+  String get themeDark => 'گہرا';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get offlineNotice => 'نیٹ ورک کنکشن موجود نہیں۔';
+
+  @override
+  String get startingUp => 'زرعی ساتھی شروع ہو رہا ہے';
+
+  @override
+  String get startupFailed =>
+      'فائر بیس سے رابطہ نہیں ہو سکا۔ سیٹ اپ کے مراحل docs/FIREBASE_SETUP.md میں دیکھیں۔';
+
+  @override
+  String get retry => 'دوبارہ کوشش کریں';
+
+  @override
+  String get pageNotFound => 'صفحہ نہیں ملا';
+
+  @override
+  String get backHome => 'مرکزی صفحے پر جائیں';
+
+  @override
+  String get email => 'ای میل';
+
+  @override
+  String get password => 'پاس ورڈ';
+
+  @override
+  String get confirmPassword => 'پاس ورڈ کی تصدیق';
+
+  @override
+  String get currentPassword => 'موجودہ پاس ورڈ';
+
+  @override
+  String get newPassword => 'نیا پاس ورڈ';
+
+  @override
+  String get fullName => 'پورا نام';
+
+  @override
+  String get phone => 'موبائل نمبر';
+
+  @override
+  String get village => 'گاؤں';
+
+  @override
+  String get district => 'ضلع';
+
+  @override
+  String get createAccount => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get forgotPassword => 'پاس ورڈ بھول گئے؟';
+
+  @override
+  String get sendResetLink => 'ری سیٹ لنک بھیجیں';
+
+  @override
+  String get resetSent =>
+      'اگر اس ای میل کا اکاؤنٹ موجود ہے تو ری سیٹ لنک بھیج دیا گیا ہے۔';
+
+  @override
+  String get verifyEmail => 'اپنی ای میل کی تصدیق کریں';
+
+  @override
+  String get verifyEmailMessage =>
+      'ہماری ای میل میں دیا گیا لنک کھولیں، پھر یہاں واپس آئیں۔ اسپیم فولڈر بھی دیکھیں۔';
+
+  @override
+  String get iHaveVerified => 'میں نے تصدیق کر لی ہے';
+
+  @override
+  String get resendEmail => 'ای میل دوبارہ بھیجیں';
+
+  @override
+  String get verificationSent => 'تصدیقی ای میل بھیج دی گئی ہے۔';
+
+  @override
+  String get completeProfile => 'اپنی پروفائل مکمل کریں';
+
+  @override
+  String get accountType => 'اکاؤنٹ کی قسم';
+
+  @override
+  String get approvalPending => 'منظوری کا انتظار';
+
+  @override
+  String get pendingMessage => 'آپ کی درخواست کو منتظم کی منظوری درکار ہے۔';
+
+  @override
+  String get accountSuspended => 'اکاؤنٹ معطل ہے';
+
+  @override
+  String get suspendedMessage => 'براہ کرم منتظم سے رابطہ کریں۔';
+
+  @override
+  String get welcomeUser => 'خوش آمدید';
+
+  @override
+  String get editProfile => 'پروفائل میں ترمیم';
+
+  @override
+  String get changePassword => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get logout => 'لاگ آؤٹ';
+
+  @override
+  String get logoutQuestion => 'کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟';
+
+  @override
+  String get cancel => 'منسوخ کریں';
+
+  @override
+  String get save => 'محفوظ کریں';
+
+  @override
+  String get saved => 'محفوظ ہو گیا۔';
+
+  @override
+  String get roleFarmer => 'کسان';
+
+  @override
+  String get roleAdvisor => 'زرعی مشیر';
+
+  @override
+  String get roleFacilitator => 'گاؤں کا معاون';
+
+  @override
+  String get roleAdmin => 'منتظم';
+
+  @override
+  String get errorRequired => 'یہ خانہ ضروری ہے۔';
+
+  @override
+  String get errorInvalidEmail => 'درست ای میل درج کریں۔';
+
+  @override
+  String get errorWeakPassword =>
+      'کم از کم 8 حروف، جن میں بڑا حرف، چھوٹا حرف اور ہندسہ ہو۔';
+
+  @override
+  String get errorPasswordMismatch => 'پاس ورڈ ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get errorInvalidPhone => 'موبائل نمبر اس طرح لکھیں: 03001234567';
+
+  @override
+  String get errorCredentials => 'ای میل یا پاس ورڈ غلط ہے۔';
+
+  @override
+  String get errorEmailInUse => 'اس ای میل سے اکاؤنٹ پہلے سے موجود ہے۔';
+
+  @override
+  String get errorUserDisabled => 'یہ اکاؤنٹ بند ہے۔';
+
+  @override
+  String get errorTooManyRequests => 'بہت زیادہ کوششیں۔ کچھ دیر بعد کوشش کریں۔';
+
+  @override
+  String get errorNetwork => 'نیٹ ورک کا مسئلہ۔ اپنا کنکشن چیک کریں۔';
+
+  @override
+  String get errorUnknown => 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get dashboard => 'ڈیش بورڈ';
+
+  @override
+  String get farms => 'کھیت';
+
+  @override
+  String get crops => 'فصلیں';
+
+  @override
+  String get addFarm => 'کھیت شامل کریں';
+
+  @override
+  String get addCrop => 'فصل شامل کریں';
+
+  @override
+  String get totalFarms => 'کل کھیت';
+
+  @override
+  String get cultivatedArea => 'زیر کاشت رقبہ';
+
+  @override
+  String get activeCrops => 'موجودہ فصلیں';
+
+  @override
+  String get recentActivity => 'حالیہ سرگرمیاں';
+
+  @override
+  String get noActivity => 'ابھی کوئی سرگرمی نہیں۔ پہلا کھیت شامل کریں۔';
+
+  @override
+  String get searchFarms => 'نام یا گاؤں سے تلاش کریں';
+
+  @override
+  String get all => 'تمام';
+
+  @override
+  String get noFarms => 'کوئی کھیت نہیں ملا۔';
+
+  @override
+  String get noCrops => 'ابھی کوئی فصل نہیں۔';
+
+  @override
+  String get addFarmFirst => 'فصل سے پہلے کھیت شامل کریں۔';
+
+  @override
+  String get notFound => 'یہ ریکارڈ نہیں ملا۔';
+
+  @override
+  String get farmName => 'کھیت کا نام';
+
+  @override
+  String get province => 'صوبہ';
+
+  @override
+  String get landArea => 'زمین کا رقبہ';
+
+  @override
+  String get landUnit => 'رقبے کی اکائی';
+
+  @override
+  String get soilType => 'مٹی کی قسم';
+
+  @override
+  String get waterSource => 'آبپاشی کا ذریعہ';
+
+  @override
+  String get latitude => 'عرض بلد (اختیاری)';
+
+  @override
+  String get longitude => 'طول بلد (اختیاری)';
+
+  @override
+  String get coordinates => 'مقام';
+
+  @override
+  String get createdOn => 'اندراج کی تاریخ';
+
+  @override
+  String get edit => 'ترمیم';
+
+  @override
+  String get delete => 'حذف کریں';
+
+  @override
+  String get deleteFarmQuestion =>
+      'یہ کھیت اور اس کی تمام فصلیں حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get deleteCropQuestion => 'یہ فصل حذف کریں؟ یہ واپس نہیں ہو سکتا۔';
+
+  @override
+  String get cropLabel => 'فصل';
+
+  @override
+  String get customName => 'قسم یا نام (اختیاری)';
+
+  @override
+  String get growthStage => 'نشوونما کا مرحلہ';
+
+  @override
+  String get plantingDate => 'بوائی کی تاریخ';
+
+  @override
+  String get harvestDate => 'متوقع کٹائی کی تاریخ';
+
+  @override
+  String get irrigationNeeds => 'آبپاشی کی ضرورت';
+
+  @override
+  String get notes => 'نوٹس';
+
+  @override
+  String get history => 'ریکارڈ';
+
+  @override
+  String get moveTo => 'اگلا مرحلہ';
+
+  @override
+  String get unitAcre => 'ایکڑ';
+
+  @override
+  String get unitKanal => 'کنال';
+
+  @override
+  String get unitHectare => 'ہیکٹر';
+
+  @override
+  String get soilLoam => 'میرا مٹی';
+
+  @override
+  String get soilClay => 'چکنی مٹی';
+
+  @override
+  String get soilSandy => 'ریتلی مٹی';
+
+  @override
+  String get soilSilt => 'گادھ مٹی';
+
+  @override
+  String get soilSaline => 'کلراٹھی مٹی';
+
+  @override
+  String get soilUnknown => 'معلوم نہیں';
+
+  @override
+  String get sourceCanal => 'نہر';
+
+  @override
+  String get sourceTubewell => 'ٹیوب ویل';
+
+  @override
+  String get sourceRain => 'بارش';
+
+  @override
+  String get sourceRiver => 'دریا';
+
+  @override
+  String get sourceOther => 'دیگر';
+
+  @override
+  String get cropWheat => 'گندم';
+
+  @override
+  String get cropRice => 'چاول';
+
+  @override
+  String get cropCotton => 'کپاس';
+
+  @override
+  String get cropSugarcane => 'گنا';
+
+  @override
+  String get cropMaize => 'مکئی';
+
+  @override
+  String get cropPotato => 'آلو';
+
+  @override
+  String get cropVegetables => 'سبزیاں';
+
+  @override
+  String get cropOther => 'دیگر';
+
+  @override
+  String get stageSowing => 'بوائی';
+
+  @override
+  String get stageGermination => 'اگاؤ';
+
+  @override
+  String get stageVegetative => 'بڑھوتری';
+
+  @override
+  String get stageFlowering => 'پھول آنا';
+
+  @override
+  String get stageMaturity => 'پکنا';
+
+  @override
+  String get stageHarvested => 'کٹائی ہو گئی';
+
+  @override
+  String get errorInvalidNumber => 'درست عدد درج کریں۔';
+
+  @override
+  String get errorAreaTooLarge => 'فصل کا رقبہ کھیت سے بڑا نہیں ہو سکتا۔';
+
+  @override
+  String get errorHarvestDate => 'کٹائی کی تاریخ بوائی کے بعد ہونی چاہیے۔';
+
+  @override
+  String get irrigation => 'آبپاشی';
+
+  @override
+  String get water => 'پانی';
+
+  @override
+  String get scheduleIrrigation => 'آبپاشی طے کریں';
+
+  @override
+  String get recordWater => 'پانی کا اندراج';
+
+  @override
+  String get upcoming => 'اگلی آبپاشی';
+
+  @override
+  String get nothingScheduled => 'کوئی آبپاشی طے نہیں۔';
+
+  @override
+  String get overdue => 'تاخیر';
+
+  @override
+  String get markDone => 'مکمل (تخمینہ استعمال کریں)';
+
+  @override
+  String get reschedule => 'تاریخ بدلیں';
+
+  @override
+  String get estimated => 'تخمینہ';
+
+  @override
+  String get recorded => 'آپ کا اندراج';
+
+  @override
+  String get litres => 'لیٹر';
+
+  @override
+  String get thousandLitres => '(ہزار لیٹر)';
+
+  @override
+  String get noWaterData => 'اس مدت کا کوئی ریکارڈ نہیں۔';
+
+  @override
+  String get deleteRecordQuestion => 'یہ ریکارڈ حذف کریں؟';
+
+  @override
+  String get deletedItem => 'حذف شدہ';
+
+  @override
+  String get addCropFirst => 'پہلے کوئی فصل شامل کریں۔';
+
+  @override
+  String get estimate => 'تخمینہ';
+
+  @override
+  String get lastIrrigation => 'آخری آبپاشی (یا بوائی)';
+
+  @override
+  String get intervalDays => 'تجویز کردہ وقفہ (دن)';
+
+  @override
+  String get nextSuggested => 'تجویز کردہ تاریخ';
+
+  @override
+  String get estimateWarning =>
+      'یہ صرف نمونے کے اصولوں پر مبنی تخمینہ ہے، ماہرانہ مشورہ نہیں۔ مٹی دیکھیں اور زرعی مشیر سے پوچھیں۔';
+
+  @override
+  String get tipClay => 'مشورہ: چکنی مٹی پانی روکتی ہے۔ پانی کھڑا نہ ہونے دیں۔';
+
+  @override
+  String get tipSandy =>
+      'مشورہ: ریتلی مٹی سے پانی جلد نکلتا ہے۔ تھوڑا پانی زیادہ بار دیں۔';
+
+  @override
+  String get tipGeneral =>
+      'مشورہ: صبح سویرے یا شام کو پانی دیں، اور پہلے مٹی کی نمی دیکھیں۔';
+
+  @override
+  String get date => 'تاریخ';
+
+  @override
+  String get usePump => 'پمپ سے حساب لگائیں';
+
+  @override
+  String get pumpFlow => 'پمپ کا بہاؤ (لیٹر فی سیکنڈ)';
+
+  @override
+  String get hoursRun => 'چلنے کے گھنٹے';
+
+  @override
+  String get waterLitres => 'پانی (لیٹر)';
+
+  @override
+  String get daily => 'روزانہ';
+
+  @override
+  String get weekly => 'ہفتہ وار';
+
+  @override
+  String get monthly => 'ماہانہ';
+
+  @override
+  String get byFarm => 'کھیت کے لحاظ سے';
+
+  @override
+  String get water30Days => 'پانی، پچھلے 30 دن';
+
+  @override
+  String get reminderNotice =>
+      'آبپاشی کا وقت ہونے پر ڈیش بورڈ پر یاد دہانی نظر آئے گی۔';
+
+  @override
+  String get askAdvisor => 'مشیر سے پوچھیں';
+
+  @override
+  String get guidance => 'زرعی رہنمائی';
+
+  @override
+  String get backToFarmers => 'میرے کسانوں پر واپس';
+
+  @override
+  String get requests => 'سوالات';
+
+  @override
+  String get farmers => 'کسان';
+
+  @override
+  String get search => 'تلاش';
+
+  @override
+  String get publish => 'شائع کریں';
+
+  @override
+  String get details => 'تفصیل';
+
+  @override
+  String get titleLabel => 'عنوان';
+
+  @override
+  String get nothingYet => 'ابھی کچھ نہیں۔';
+
+  @override
+  String get question => 'سوال';
+
+  @override
+  String get reply => 'جواب دیں';
+
+  @override
+  String get startReview => 'جائزہ شروع کریں';
+
+  @override
+  String get closeQuestion => 'سوال بند کریں';
+
+  @override
+  String get chooseAdvisor => 'آپ کا مشیر';
+
+  @override
+  String get advisorConsent =>
+      'منتخب مشیر آپ کے کھیت، فصلیں اور آبپاشی دیکھ سکے گا۔';
+
+  @override
+  String get noAdvisors => 'ابھی کوئی منظور شدہ مشیر نہیں۔';
+
+  @override
+  String get advisorNote => 'مشیر کا نوٹ';
+
+  @override
+  String get consent => 'کسان نے اپنی معلومات درج کرنے کی اجازت دی ہے۔';
+
+  @override
+  String get users => 'صارفین';
+
+  @override
+  String get content => 'مواد';
+
+  @override
+  String get logs => 'سرگرمی';
+
+  @override
+  String get activate => 'منظور / بحال کریں';
+
+  @override
+  String get suspend => 'معطل کریں';
+
+  @override
+  String get assignTo => 'ذمہ داری دیں';
+
+  @override
+  String get announcements => 'اعلانات';
+
+  @override
+  String get villages => 'دیہات';
+
+  @override
+  String get categories => 'زمرے';
+
+  @override
+  String get addVillage => 'گاؤں شامل کریں';
+
+  @override
+  String get addCategory => 'زمرہ شامل کریں';
+
+  @override
+  String get categoryPest => 'کیڑے اور بیماریاں';
+
+  @override
+  String get categorySoil => 'مٹی';
+
+  @override
+  String get categoryFertilizer => 'کھاد';
+
+  @override
+  String get statusPending => 'زیر التوا';
+
+  @override
+  String get statusUnderReview => 'زیر جائزہ';
+
+  @override
+  String get statusAnswered => 'جواب دیا گیا';
+
+  @override
+  String get statusClosed => 'بند';
+
+  @override
+  String get syncDone => 'تمام تبدیلیاں محفوظ ہیں';
+
+  @override
+  String get syncing => 'ہم آہنگی جاری ہے...';
+
+  @override
+  String get syncWaiting => 'انٹرنیٹ پر بھیجنا باقی ہے';
+
+  @override
+  String get irrigationDue => 'آج یا پچھلی تاریخ کی آبپاشی باقی ہے';
+
+  @override
+  String get predictionTitle => 'اگلے ہفتے پانی کے استعمال کا اندازہ';
+
+  @override
+  String get predictionNeedsData =>
+      'پیش گوئی دیکھنے کے لیے کم از کم تین مختلف ہفتوں کا پانی درج کریں۔';
+
+  @override
+  String get predictionNote =>
+      'آپ کے درج کردہ پانی پر مبنی شماریاتی اندازہ (لینیئر ریگریشن)۔';
+
+  @override
+  String get aiAdvisor => 'اے آئی زرعی مشیر';
+
+  @override
+  String get aiIntro =>
+      'اپنی فصل کے بارے میں پوچھیں یا بیمار پودے کی تصویر بھیجیں۔';
+
+  @override
+  String get aiPromptWeek => 'اس ہفتے مجھے کیا کرنا چاہیے؟';
+
+  @override
+  String get aiPromptWater => 'مجھے پانی کب دینا چاہیے؟';
+
+  @override
+  String get aiPromptPest => 'کن کیڑوں پر نظر رکھوں؟';
+
+  @override
+  String get aiCheckPhoto => 'اس پودے کو کیا مسئلہ ہے؟';
+
+  @override
+  String get camera => 'تصویر کھینچیں';
+
+  @override
+  String get gallery => 'تصویر منتخب کریں';
+
+  @override
+  String get askAi => 'اے آئی سے مشورہ لیں';
+
+  @override
+  String get aiError =>
+      'اے آئی دستیاب نہیں۔ انٹرنیٹ چیک کریں یا ایڈمن سے کہیں کہ فائر بیس میں اے آئی آن کرے۔';
+
+  @override
+  String get aiDisclaimer =>
+      'اے آئی سے غلطی ہو سکتی ہے۔ آپ کا سوال، تصویر اور کھیت کی تفصیل گوگل اے آئی کو بھیجی جاتی ہے۔ اہم فیصلہ زرعی افسر سے پوچھ کر کریں۔';
+
+  @override
+  String get startHere => 'یہاں سے شروع کریں: اپنا پہلا کھیت شامل کریں۔';
+
+  @override
+  String get areaHelp =>
+      'پہلے اکائی چنیں، پھر رقبہ لکھیں۔ 1 ایکڑ (کلہ) = 8 کنال = 160 مرلہ = 43,560 مربع فٹ = 4,047 مربع میٹر۔ یہاں 1 مرلہ = 272.25 مربع فٹ ہے؛ اگر آپ کے علاقے میں 225 فٹ کا مرلہ ہے تو مربع فٹ میں لکھیں۔';
+
+  @override
+  String get areaExample => 'مثال: 2.5';
+
+  @override
+  String get unitMarla => 'مرلہ';
+
+  @override
+  String get unitSquareFoot => 'مربع فٹ';
+
+  @override
+  String get unitSquareMeter => 'مربع میٹر';
+
+  @override
+  String get roleLabel => 'کردار';
+
+  @override
+  String get manageFarm => 'کھیت، فصلیں اور پانی سنبھالیں';
+
+  @override
+  String get deleteUserData => 'اس صارف کا ڈیٹا حذف کریں';
+
+  @override
+  String get deleteAccount => 'میرا اکاؤنٹ حذف کریں';
+
+  @override
+  String get deleteAccountWarning =>
+      'اس سے آپ کا اکاؤنٹ اور ریکارڈ ہمیشہ کے لیے حذف ہو جائے گا۔';
+
+  @override
+  String get accountDeleted => 'اکاؤنٹ حذف ہو گیا';
+
+  @override
+  String get privacyPolicy => 'رازداری کی پالیسی';
+
+  @override
+  String get privacyText =>
+      'زرعی ساتھی ایپ چلانے کے لیے آپ کا نام، ای میل، فون، گاؤں، ضلع اور کھیت، فصل، آبپاشی اور سوالات کا ریکارڈ گوگل فائر بیس میں رکھتی ہے۔ آپ کا منتخب مشیر، گاؤں کا سہولت کار اور ایڈمن آپ کا ریکارڈ دیکھ سکتے ہیں۔ اے آئی مشیر استعمال کرنے پر آپ کا سوال، تصویر اور کھیت کی تفصیل (نام، فون اور جی پی ایس کے بغیر) گوگل جیمنائی کو بھیجی جاتی ہے۔ ہم آپ کا ڈیٹا فروخت نہیں کرتے اور اشتہار نہیں دکھاتے۔ آپ پروفائل سے اپنا اکاؤنٹ اور ریکارڈ حذف کر سکتے ہیں۔ ایڈمن کا سرگرمی ریکارڈ باقی رہ سکتا ہے۔';
+}

@@ -1,0 +1,751 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'ZaraiSaathi';
+
+  @override
+  String get tagline => 'Smart Farming, Better Future.';
+
+  @override
+  String get welcomeMessage =>
+      'Manage your farms, plan irrigation and talk to agriculture advisors.';
+
+  @override
+  String get login => 'Log in';
+
+  @override
+  String get registerFarmer => 'Register as farmer';
+
+  @override
+  String get applyAdvisor => 'Apply as advisor';
+
+  @override
+  String get applyFacilitator => 'Apply as village facilitator';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get offlineNotice => 'No network connection.';
+
+  @override
+  String get startingUp => 'Starting ZaraiSaathi';
+
+  @override
+  String get startupFailed =>
+      'Could not connect to Firebase. Check the setup steps in docs/FIREBASE_SETUP.md.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get backHome => 'Back to home';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get phone => 'Mobile number';
+
+  @override
+  String get village => 'Village';
+
+  @override
+  String get district => 'District';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get sendResetLink => 'Send reset link';
+
+  @override
+  String get resetSent =>
+      'If an account exists for this email, a reset link has been sent.';
+
+  @override
+  String get verifyEmail => 'Verify your email';
+
+  @override
+  String get verifyEmailMessage =>
+      'Open the link we emailed you, then come back here. Check the spam folder too.';
+
+  @override
+  String get iHaveVerified => 'I have verified';
+
+  @override
+  String get resendEmail => 'Send email again';
+
+  @override
+  String get verificationSent => 'Verification email sent.';
+
+  @override
+  String get completeProfile => 'Complete your profile';
+
+  @override
+  String get accountType => 'Account type';
+
+  @override
+  String get approvalPending => 'Waiting for approval';
+
+  @override
+  String get pendingMessage =>
+      'An administrator must approve your application.';
+
+  @override
+  String get accountSuspended => 'Account suspended';
+
+  @override
+  String get suspendedMessage => 'Please contact the administrator.';
+
+  @override
+  String get welcomeUser => 'Welcome';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get logoutQuestion => 'Do you want to log out?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get roleFarmer => 'Farmer';
+
+  @override
+  String get roleAdvisor => 'Agriculture advisor';
+
+  @override
+  String get roleFacilitator => 'Village facilitator';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get errorRequired => 'This field is required.';
+
+  @override
+  String get errorInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get errorWeakPassword =>
+      'Use 8 or more characters with a capital letter, a small letter and a number.';
+
+  @override
+  String get errorPasswordMismatch => 'Passwords do not match.';
+
+  @override
+  String get errorInvalidPhone => 'Enter a mobile number like 03001234567.';
+
+  @override
+  String get errorCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get errorEmailInUse => 'An account with this email already exists.';
+
+  @override
+  String get errorUserDisabled => 'This account is disabled.';
+
+  @override
+  String get errorTooManyRequests => 'Too many attempts. Try again later.';
+
+  @override
+  String get errorNetwork => 'Network error. Check your connection.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get farms => 'Farms';
+
+  @override
+  String get crops => 'Crops';
+
+  @override
+  String get addFarm => 'Add farm';
+
+  @override
+  String get addCrop => 'Add crop';
+
+  @override
+  String get totalFarms => 'Total farms';
+
+  @override
+  String get cultivatedArea => 'Cultivated area';
+
+  @override
+  String get activeCrops => 'Active crops';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String get noActivity => 'No activity yet. Add your first farm.';
+
+  @override
+  String get searchFarms => 'Search by name or village';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get noFarms => 'No farms found.';
+
+  @override
+  String get noCrops => 'No crops here yet.';
+
+  @override
+  String get addFarmFirst => 'Add a farm before adding a crop.';
+
+  @override
+  String get notFound => 'This record was not found.';
+
+  @override
+  String get farmName => 'Farm';
+
+  @override
+  String get province => 'Province';
+
+  @override
+  String get landArea => 'Land area';
+
+  @override
+  String get landUnit => 'Land unit';
+
+  @override
+  String get soilType => 'Soil type';
+
+  @override
+  String get waterSource => 'Irrigation source';
+
+  @override
+  String get latitude => 'Latitude (optional)';
+
+  @override
+  String get longitude => 'Longitude (optional)';
+
+  @override
+  String get coordinates => 'Location';
+
+  @override
+  String get createdOn => 'Added on';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteFarmQuestion =>
+      'Delete this farm and all its crops? This cannot be undone.';
+
+  @override
+  String get deleteCropQuestion => 'Delete this crop? This cannot be undone.';
+
+  @override
+  String get cropLabel => 'Crop';
+
+  @override
+  String get customName => 'Variety or name (optional)';
+
+  @override
+  String get growthStage => 'Growth stage';
+
+  @override
+  String get plantingDate => 'Planting date';
+
+  @override
+  String get harvestDate => 'Expected harvest date';
+
+  @override
+  String get irrigationNeeds => 'Irrigation requirements';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get moveTo => 'Move to';
+
+  @override
+  String get unitAcre => 'acre';
+
+  @override
+  String get unitKanal => 'kanal';
+
+  @override
+  String get unitHectare => 'hectare';
+
+  @override
+  String get soilLoam => 'Loam';
+
+  @override
+  String get soilClay => 'Clay';
+
+  @override
+  String get soilSandy => 'Sandy';
+
+  @override
+  String get soilSilt => 'Silt';
+
+  @override
+  String get soilSaline => 'Saline';
+
+  @override
+  String get soilUnknown => 'Not sure';
+
+  @override
+  String get sourceCanal => 'Canal';
+
+  @override
+  String get sourceTubewell => 'Tubewell';
+
+  @override
+  String get sourceRain => 'Rain';
+
+  @override
+  String get sourceRiver => 'River';
+
+  @override
+  String get sourceOther => 'Other';
+
+  @override
+  String get cropWheat => 'Wheat';
+
+  @override
+  String get cropRice => 'Rice';
+
+  @override
+  String get cropCotton => 'Cotton';
+
+  @override
+  String get cropSugarcane => 'Sugarcane';
+
+  @override
+  String get cropMaize => 'Maize';
+
+  @override
+  String get cropPotato => 'Potato';
+
+  @override
+  String get cropVegetables => 'Vegetables';
+
+  @override
+  String get cropOther => 'Other';
+
+  @override
+  String get stageSowing => 'Sowing';
+
+  @override
+  String get stageGermination => 'Germination';
+
+  @override
+  String get stageVegetative => 'Vegetative growth';
+
+  @override
+  String get stageFlowering => 'Flowering';
+
+  @override
+  String get stageMaturity => 'Maturity';
+
+  @override
+  String get stageHarvested => 'Harvested';
+
+  @override
+  String get errorInvalidNumber => 'Enter a valid number.';
+
+  @override
+  String get errorAreaTooLarge =>
+      'The crop area cannot be larger than the farm.';
+
+  @override
+  String get errorHarvestDate => 'Harvest date must be after planting date.';
+
+  @override
+  String get irrigation => 'Irrigation';
+
+  @override
+  String get water => 'Water';
+
+  @override
+  String get scheduleIrrigation => 'Schedule irrigation';
+
+  @override
+  String get recordWater => 'Record water';
+
+  @override
+  String get upcoming => 'Next irrigation';
+
+  @override
+  String get nothingScheduled => 'Nothing scheduled.';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String get markDone => 'Mark as done (use estimate)';
+
+  @override
+  String get reschedule => 'Reschedule';
+
+  @override
+  String get estimated => 'Estimated';
+
+  @override
+  String get recorded => 'Entered by you';
+
+  @override
+  String get litres => 'litres';
+
+  @override
+  String get thousandLitres => '(thousand litres)';
+
+  @override
+  String get noWaterData => 'No water records for this period.';
+
+  @override
+  String get deleteRecordQuestion => 'Delete this water record?';
+
+  @override
+  String get deletedItem => 'Deleted item';
+
+  @override
+  String get addCropFirst => 'Add an active crop first.';
+
+  @override
+  String get estimate => 'Estimate';
+
+  @override
+  String get lastIrrigation => 'Last irrigation (or planting)';
+
+  @override
+  String get intervalDays => 'Suggested gap in days';
+
+  @override
+  String get nextSuggested => 'Suggested date';
+
+  @override
+  String get estimateWarning =>
+      'This is only an estimate from sample rules, not expert advice. Check your soil and ask an agriculture advisor.';
+
+  @override
+  String get tipClay => 'Tip: clay holds water. Avoid standing water.';
+
+  @override
+  String get tipSandy =>
+      'Tip: sandy soil drains fast. Give less water more often.';
+
+  @override
+  String get tipGeneral =>
+      'Tip: irrigate in the early morning or evening, and check soil moisture first.';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get usePump => 'Calculate from pump';
+
+  @override
+  String get pumpFlow => 'Pump flow (litres per second)';
+
+  @override
+  String get hoursRun => 'Hours run';
+
+  @override
+  String get waterLitres => 'Water (litres)';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get weekly => 'Weekly';
+
+  @override
+  String get monthly => 'Monthly';
+
+  @override
+  String get byFarm => 'By farm';
+
+  @override
+  String get water30Days => 'Water, last 30 days';
+
+  @override
+  String get reminderNotice =>
+      'A reminder appears on your dashboard when irrigation is due.';
+
+  @override
+  String get askAdvisor => 'Ask advisor';
+
+  @override
+  String get guidance => 'Guidance';
+
+  @override
+  String get backToFarmers => 'Back to my farmers';
+
+  @override
+  String get requests => 'Questions';
+
+  @override
+  String get farmers => 'Farmers';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get nothingYet => 'Nothing here yet.';
+
+  @override
+  String get question => 'Question';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get startReview => 'Start review';
+
+  @override
+  String get closeQuestion => 'Close question';
+
+  @override
+  String get chooseAdvisor => 'Your advisor';
+
+  @override
+  String get advisorConsent =>
+      'The advisor you choose can see your farms, crops and irrigation.';
+
+  @override
+  String get noAdvisors => 'No approved advisor yet.';
+
+  @override
+  String get advisorNote => 'Advisor note';
+
+  @override
+  String get consent =>
+      'The farmer has agreed that I record their information.';
+
+  @override
+  String get users => 'Users';
+
+  @override
+  String get content => 'Content';
+
+  @override
+  String get logs => 'Activity';
+
+  @override
+  String get activate => 'Approve / reactivate';
+
+  @override
+  String get suspend => 'Suspend';
+
+  @override
+  String get assignTo => 'Assign to';
+
+  @override
+  String get announcements => 'Announcements';
+
+  @override
+  String get villages => 'Villages';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get addVillage => 'Add village';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get categoryPest => 'Pests and disease';
+
+  @override
+  String get categorySoil => 'Soil';
+
+  @override
+  String get categoryFertilizer => 'Fertilizer';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusUnderReview => 'Under review';
+
+  @override
+  String get statusAnswered => 'Answered';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get syncDone => 'All changes are saved';
+
+  @override
+  String get syncing => 'Syncing...';
+
+  @override
+  String get syncWaiting => 'Waiting to sync';
+
+  @override
+  String get irrigationDue => 'Irrigation due today or overdue';
+
+  @override
+  String get predictionTitle => 'Predicted water use next week';
+
+  @override
+  String get predictionNeedsData =>
+      'Record water in at least 3 different weeks to see a prediction.';
+
+  @override
+  String get predictionNote =>
+      'Linear regression on your recorded water. It is an estimate only.';
+
+  @override
+  String get aiAdvisor => 'AI crop advisor';
+
+  @override
+  String get aiIntro => 'Ask about your crops or send a photo of a sick plant.';
+
+  @override
+  String get aiPromptWeek => 'What should I do this week?';
+
+  @override
+  String get aiPromptWater => 'When should I irrigate?';
+
+  @override
+  String get aiPromptPest => 'Which pests should I watch for?';
+
+  @override
+  String get aiCheckPhoto => 'What is wrong with this plant?';
+
+  @override
+  String get camera => 'Take photo';
+
+  @override
+  String get gallery => 'Choose photo';
+
+  @override
+  String get askAi => 'Get AI advice';
+
+  @override
+  String get aiError =>
+      'The AI is not available. Check your internet, or ask the administrator to enable AI in Firebase.';
+
+  @override
+  String get aiDisclaimer =>
+      'AI can be wrong. Your question, photo and farm details are sent to Google\'s AI. Confirm important decisions with an agriculture officer.';
+
+  @override
+  String get startHere => 'Start here: add your first farm.';
+
+  @override
+  String get areaHelp =>
+      'First choose the unit, then type the area. 1 acre (killa) = 8 kanal = 160 marla = 43,560 sq ft = 4,047 sq m. Here 1 marla = 272.25 sq ft; if your area uses 225 sq ft marla, enter square feet.';
+
+  @override
+  String get areaExample => 'Example: 2.5';
+
+  @override
+  String get unitMarla => 'Marla';
+
+  @override
+  String get unitSquareFoot => 'Square feet';
+
+  @override
+  String get unitSquareMeter => 'Square metres';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get manageFarm => 'Manage farms, crops and water';
+
+  @override
+  String get deleteUserData => 'Delete this user\'s data';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your account and records.';
+
+  @override
+  String get accountDeleted => 'Account deleted';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyText =>
+      'ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google\'s Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.';
+}
