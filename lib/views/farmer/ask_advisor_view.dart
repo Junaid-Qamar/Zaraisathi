@@ -145,7 +145,7 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
                 if (!_form.currentState!.validate()) return;
                 final draft = _question.text.trim();
                 final ok = await reportLiveWrite(context, requests, () => widget.repository.ask(
-                  AdviceRequest(farmerId: widget.farmerId, farmerName: farmer!.name,
+                  AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
                     advisorId: selected, category: _category, question: draft)),
                   success: text.questionSent);
                 if (ok && mounted) _question.clear();

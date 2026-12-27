@@ -75,7 +75,9 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
       final farmer = await transaction.get(_db.collection('users').doc(r.farmerId));
       final advisor = await transaction.get(_db.collection('advisors').doc(r.advisorId));
       if (!farmer.exists || farmer.data()?['advisorId'] != r.advisorId ||
-          !advisor.exists) throw StateError('Selected advisor is unavailable');
+          !advisor.exists) {
+        throw StateError('Selected advisor is unavailable');
+      }
       transaction.set(ref, {
         'farmerId': r.farmerId,
         'farmerName': farmer.data()!['name'],

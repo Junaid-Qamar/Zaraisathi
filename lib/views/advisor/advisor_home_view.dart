@@ -26,7 +26,9 @@ class AdvisorHomeView extends StatelessWidget {
     final auth = context.watch<AuthViewModel>();
     final profile = auth.profile;
     if (profile == null || profile.role != UserRole.advisor ||
-        auth.status != SessionStatus.active) return const Scaffold();
+        auth.status != SessionStatus.active) {
+      return const Scaffold();
+    }
     final uid = profile.uid;
     return MultiProvider(key: ValueKey(uid), providers: [
       ChangeNotifierProvider(create: (_) => LiveList<AdviceRequest>(
