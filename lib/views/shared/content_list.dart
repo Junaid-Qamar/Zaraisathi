@@ -24,6 +24,7 @@ class ContentList extends StatelessWidget {
     this.tag = '',
     this.managementStyle = false,
     this.repository,
+    this.editorUid,
   });
 
   final String collection;
@@ -35,6 +36,8 @@ class ContentList extends StatelessWidget {
   final String tag;
   final bool managementStyle;
   final ContentRepository? repository;
+  /// When set, only the author can delete their own announcement.
+  final String? editorUid;
 
   @override
   Widget build(BuildContext context) {
@@ -57,13 +60,13 @@ class ContentList extends StatelessWidget {
             final input = await askText(context, title: addLabel,
                 label: text.titleLabel, secondLabel: detailLabel);
             if (input != null && context.mounted) {
-              await report(context, list.run(() => store.add(collection,
-                title: input.$1, detail: input.$2, tag: tag)));
+              await reportLiveWrite(context, list, () => store.add(collection,
+                title: input.$1, detail: input.$2, tag: tag), success: text.saved);
             }
           }
           Future<void> remove(ContentItem item) async {
             if (await confirmDelete(context, item.title) && context.mounted) {
-              await report(context, list.run(() => store.delete(collection, item.id)));
+              await reportLiveWrite(context, list, () => store.delete(collection, item.id), success: text.saved);
             }
           }
           final addButton = FilledButton.icon(icon: const Icon(Icons.add),
@@ -97,7 +100,7 @@ class ContentList extends StatelessWidget {
                           ? DateFormat.yMMMd(locale).add_jm().format(item.createdAt!.toLocal())
                           : formatDate(item.createdAt!),
                       ].join(' · ');
-                      final deleteButton = canEdit ? IconButton(
+                      final deleteButton = canEdit && (editorUid == null || item.createdBy == editorUid) ? IconButton(
                         tooltip: text.delete, icon: Icon(managementStyle ? Icons.delete_outline : Icons.delete),
                         onPressed: list.isSaving ? null : () => remove(item),
                       ) : null;

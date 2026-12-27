@@ -4,6 +4,12 @@
 
 ZaraiSaathi is a Flutter agriculture management application for a university Mobile Application Development project. It targets Android and responsive Flutter Web (mobile, tablet and desktop browsers).
 
+**For the default, original bilingual app (ZaraiSaathi):** follow [Firebase setup](docs/FIREBASE_SETUP.md). After authenticating the Firebase CLI, deploy only its rules:
+```bash
+firebase deploy --config firebase.json --only firestore:rules --project YOUR_PROJECT_ID
+```
+Do not deploy `firebase.records.json` to the same project: its user and advisor collections are incompatible.
+
 **Start here:** There are two explicitly separated modes. The alternate records Firebase mode requires a real Firebase configuration and RECORDS_WORKSPACE=true; demo mode is a local, persistent sample workspace and does not contact Firebase. A local Firebase Emulator mode also exists for development.
 
 ## 1. Quick demonstration (no Firebase credentials)
@@ -40,7 +46,7 @@ The generated APK will be in `build/app/outputs/flutter-apk/app-debug.apk`. The 
 
 Demo data is stored with SharedPreferences on the device. All demo accounts share the explicitly labeled demo dataset; do not put real personal data in demo mode. New demo accounts use the same preview password. Reset the demo by clearing application/browser site data. A pending staff request is seeded for the admin demonstration.
 
-## 2. Connect your real Firebase project
+## 2. Connect the alternate records workspace to its own Firebase project
 
 1. Create a Firebase project in the Firebase console. Use a location appropriate for your deployment.
 2. In Authentication, enable the **Email/Password** provider.
@@ -63,7 +69,7 @@ flutterfire configure --project=YOUR_PROJECT_ID --platforms=android,web --androi
 
 Choose the matching Android app and the web app. The Android application ID is `pk.zaraisaathi.zarai_saathi`. The command generates `lib/firebase_options.dart` using the real Firebase client settings. Ensure any CLI-generated platform config files match the same project.
 
-6. Deploy the supplied security rules before real use:
+6. Deploy rules to the **separate records workspace project only**. Do not use this command for the original bilingual app.
 
 ```bash
 firebase deploy --config firebase.records.json --only firestore:rules,firestore:indexes,storage --project YOUR_PROJECT_ID
@@ -74,9 +80,9 @@ If prompted by Firebase when deploying Storage rules that access Firestore, enab
 7. Run the real application (no demo flag):
 
 ```bash
-flutter run -d chrome
+flutter run -d chrome --dart-define=RECORDS_WORKSPACE=true
 # or for Android:
-flutter run
+flutter run --dart-define=RECORDS_WORKSPACE=true
 ```
 
 If the generated configuration is absent, a setup-required screen appears. There is deliberately no automatic fallback to demo mode.

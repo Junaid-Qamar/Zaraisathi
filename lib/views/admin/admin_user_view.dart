@@ -67,8 +67,8 @@ class _UserFormState extends State<_UserForm> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) =>
-      report(context, widget.list.run(action));
+  Future<bool> _run(Future<void> Function() action) =>
+      reportLiveWrite(context, widget.list, action, success: AppLocalizations.of(context).saved);
 
   Widget _person(String label, String value, UserRole role,
       void Function(String) onChanged) {
@@ -162,8 +162,9 @@ class _UserFormState extends State<_UserForm> {
               Text(text.adminAccountStatus), AdminStatusBadge(user.status),
             ]),
             const SizedBox(height: 12),
-            if (user.status != AccountStatus.active)
-              FilledButton.icon(icon: const Icon(Icons.check_circle_outline), label: Text(text.activate),
+            if (user.status != AccountStatus.active || user.role == UserRole.advisor)
+              FilledButton.icon(icon: const Icon(Icons.check_circle_outline),
+                label: Text(user.status == AccountStatus.active ? text.restoreAdvisorDirectory : text.activate),
                 onPressed: saving ? null : () => _run(() => repository.setAccountStatus(user, AccountStatus.active))),
             if (user.status != AccountStatus.suspended) ...[
               const SizedBox(height: 8),

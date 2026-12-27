@@ -50,7 +50,7 @@ class RequestView extends StatelessWidget {
             if (requests.isLoading)
               const Center(child: CircularProgressIndicator())
             else
-              Text(text.notFound),
+              Text(requests.hasError ? text.errorUnknown : text.notFound),
           ]);
         }
         final request = matches.first;
@@ -59,6 +59,7 @@ class RequestView extends StatelessWidget {
 
         return FormPage(
           title: text.categoryName(request.category),
+          maxWidth: 760,
           children: [
             Text('${request.farmerName} · ${text.statusName(request.status)}'),
             const SizedBox(height: 8),
@@ -75,37 +76,31 @@ class RequestView extends StatelessWidget {
               ),
             if (replies.hasError) Text(text.errorUnknown),
             const SizedBox(height: 12),
+            if (requests.isSaving || replies.isSaving) const LinearProgressIndicator(),
             if (isAdvisor && open)
               FilledButton(
-                onPressed: () async {
+                onPressed: replies.isSaving || requests.isSaving ? null : () async {
                   final input = await askText(context,
-                      title: text.reply, label: text.reply);
+                      title: text.reply, label: text.reply, firstMaxLength: 1000);
                   if (input != null && context.mounted) {
-                    await report(
-                      context,
-                      replies.run(
-                          () => repository.respond(request, input.$1)),
-                    );
+                    await reportLiveWrite(context, replies,
+                      () => repository.respond(request, input.$1), success: text.saved);
                   }
                 },
                 child: Text(text.reply),
               ),
             if (isAdvisor && request.status == RequestStatus.pending)
               TextButton(
-                onPressed: () => report(
-                  context,
-                  requests.run(() => repository.setStatus(
-                      request.id, RequestStatus.underReview)),
-                ),
+                onPressed: requests.isSaving || replies.isSaving ? null : () => reportLiveWrite(
+                  context, requests, () => repository.setStatus(
+                    request.id, RequestStatus.underReview), success: text.saved),
                 child: Text(text.startReview),
               ),
             if (!isAdvisor && open)
               OutlinedButton(
-                onPressed: () => report(
-                  context,
-                  requests.run(() => repository.setStatus(
-                      request.id, RequestStatus.closed)),
-                ),
+                onPressed: requests.isSaving || replies.isSaving ? null : () => reportLiveWrite(
+                  context, requests, () => repository.setStatus(
+                    request.id, RequestStatus.closed), success: text.saved),
                 child: Text(text.closeQuestion),
               ),
           ],

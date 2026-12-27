@@ -37,6 +37,19 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(id)).data;
     }
 
+    function approvedAdvisor(id) {
+      return id is string && id.size() > 0
+        && exists(/databases/$(database)/documents/advisors/$(id))
+        && userDoc(id).role == 'advisor' && userDoc(id).status == 'active';
+    }
+
+    function validAdvisorSelection() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['advisorId'])
+        || (request.resource.data.role == 'farmer' && request.resource.data.status == 'active'
+          && (request.resource.data.advisorId == ''
+            || approvedAdvisor(request.resource.data.advisorId)));
+    }
+
     // The farmer, or the facilitator assigned to that farmer.
     // Administrators can manage every farmer's records.
     function canManage(ownerId) {
@@ -126,6 +139,11 @@ service cloud.firestore {
         && validSchedule(request.resource.data);
       // The chosen advisor may adjust the date and add a note.
       allow update: if canView(resource.data.userId) && isActive('advisor')
+        && resource.data.status == 'scheduled'
+        && request.resource.data.date is timestamp
+        && request.resource.data.advisorNote is string
+        && request.resource.data.advisorNote.size() <= 1000
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
              ['date', 'advisorNote', 'updatedAt', 'updatedBy'])
         && request.resource.data.updatedBy == request.auth.uid;
@@ -154,42 +172,70 @@ service cloud.firestore {
     match /advisor_requests/{id} {
       allow delete: if resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId);
-      allow read: if isAdmin() || (signedIn() && (resource.data.advisorId == request.auth.uid
+      allow read: if isAdmin() || (signedIn() && (
+        (isActive('advisor') && resource.data.advisorId == request.auth.uid)
         || resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId)));
       allow create: if canManage(request.resource.data.farmerId) && signedBy()
+        && userDoc(request.resource.data.farmerId).role == 'farmer'
+        && userDoc(request.resource.data.farmerId).status == 'active'
+        && request.resource.data.farmerName == userDoc(request.resource.data.farmerId).name
         && request.resource.data.status == 'pending'
+        && request.resource.data.category in ['irrigation', 'pest', 'soil', 'fertilizer', 'other']
         && request.resource.data.question is string
+        && request.resource.data.question.size() > 0
         && request.resource.data.question.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && approvedAdvisor(request.resource.data.advisorId)
         && userDoc(request.resource.data.farmerId).get('advisorId', '')
              == request.resource.data.advisorId;
-      // Only the status changes: the advisor reviews, the farmer side closes.
-      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+      // A closed conversation cannot be reopened by a reply or review action.
+      allow update: if resource.data.status != 'closed'
+        && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
         && ((isActive('advisor') && resource.data.advisorId == request.auth.uid
-              && request.resource.data.status in ['underReview', 'answered'])
+              && (request.resource.data.status == 'answered'
+                || (resource.data.status == 'pending' && request.resource.data.status == 'underReview')))
           || (canManage(resource.data.farmerId)
               && request.resource.data.status == 'closed'));
     }
 
     match /advisor_responses/{id} {
+      function thread() {
+        return get(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data;
+      }
       allow delete: if resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId);
-      allow read: if signedIn() && (resource.data.advisorId == request.auth.uid
+      allow read: if signedIn() && ((isActive('advisor') && resource.data.advisorId == request.auth.uid)
         || resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId));
       allow create: if isActive('advisor') && signedBy()
         && request.resource.data.advisorId == request.auth.uid
-        && get(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.advisorId
-             == request.auth.uid
-        && get(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.farmerId
-             == request.resource.data.farmerId;
+        && thread().advisorId == request.auth.uid
+        && thread().farmerId == request.resource.data.farmerId
+        && thread().status != 'closed'
+        && request.resource.data.message is string && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.status == 'answered';
     }
 
     match /advisors/{id} {
+      function profileAfter() {
+        return getAfter(/databases/$(database)/documents/users/$(id)).data;
+      }
+      // The directory contains only approved advisors and public display fields.
       allow read: if signedIn();
-      allow delete: if signedIn() && request.auth.uid == id;
-      allow write: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == id);
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'district'])
+        && profileAfter().role == 'advisor' && profileAfter().status == 'active'
+        && request.resource.data.name == profileAfter().name
+        && request.resource.data.district == profileAfter().district;
     }
 
     match /announcements/{id} {
@@ -249,7 +295,7 @@ service cloud.firestore {
         && request.resource.data.updatedBy == userId;
 
       // Owners edit their details only. Role and status are protected.
-      allow update: if (signedIn()
+      allow update: if validAdvisorSelection() && ((signedIn()
           && request.auth.uid == userId
           && resource.data.status != 'suspended'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
@@ -267,7 +313,9 @@ service cloud.firestore {
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
                ['name', 'phone', 'village', 'district', 'role', 'status',
-                'advisorId', 'facilitatorId', 'updatedAt', 'updatedBy']));
+                'advisorId', 'facilitatorId', 'updatedAt', 'updatedBy'])
+          && request.resource.data.role in ['farmer', 'advisor', 'facilitator', 'admin']
+          && request.resource.data.status in ['active', 'pending', 'suspended']));
 
       // Suspended users cannot delete themselves and sign up again.
       allow delete: if isAdmin()

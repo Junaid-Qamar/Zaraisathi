@@ -84,11 +84,15 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
 
   @override
   Future<void> advise(String scheduleId, DateTime date, String note) =>
-      finishWrite(_schedules.doc(scheduleId).update({
-        'date': Timestamp.fromDate(date),
-        'advisorNote': note,
-        ...stamps(isNew: false),
-      }));
+      _db.runTransaction<void>((transaction) async {
+        final ref = _schedules.doc(scheduleId);
+        final schedule = await transaction.get(ref);
+        if (!schedule.exists || schedule.data()?['status'] != 'scheduled') {
+          throw StateError('Schedule no longer available');
+        }
+        transaction.update(ref, {'date': Timestamp.fromDate(date),
+          'advisorNote': note, ...stamps(isNew: false)});
+      }, timeout: const Duration(seconds: 20));
 
   @override
   Future<void> deleteSchedule(String id) =>

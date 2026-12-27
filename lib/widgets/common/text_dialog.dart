@@ -9,19 +9,21 @@ Future<(String, String)?> askText(
   required String label,
   String? secondLabel,
   bool obscure = false,
+  int firstMaxLength = 120,
 }) =>
     showDialog<(String, String)>(
       context: context,
-      builder: (_) => _TextDialog(title, label, secondLabel, obscure),
+      builder: (_) => _TextDialog(title, label, secondLabel, obscure, firstMaxLength),
     );
 
 class _TextDialog extends StatefulWidget {
-  const _TextDialog(this.title, this.label, this.secondLabel, this.obscure);
+  const _TextDialog(this.title, this.label, this.secondLabel, this.obscure, this.firstMaxLength);
 
   final String title;
   final String label;
   final String? secondLabel;
   final bool obscure;
+  final int firstMaxLength;
 
   @override
   State<_TextDialog> createState() => _TextDialogState();
@@ -43,12 +45,15 @@ class _TextDialogState extends State<_TextDialog> {
     final text = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(widget.title),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
             controller: _first,
-            maxLength: 120,
+            maxLength: widget.firstMaxLength,
+            minLines: widget.firstMaxLength > 120 ? 3 : 1,
+            maxLines: widget.firstMaxLength > 120 ? 5 : 1,
             obscureText: widget.obscure,
             decoration: InputDecoration(labelText: widget.label),
           ),
