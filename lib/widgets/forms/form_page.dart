@@ -9,11 +9,13 @@ class FormPage extends StatelessWidget {
     required this.title,
     required this.children,
     this.formKey,
+    this.maxWidth = 420,
   });
 
   final String title;
   final List<Widget> children;
   final GlobalKey<FormState>? formKey;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,7 @@ class FormPage extends StatelessWidget {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
+                    constraints: BoxConstraints(maxWidth: maxWidth),
                     child: Form(
                       key: formKey,
                       child: Column(

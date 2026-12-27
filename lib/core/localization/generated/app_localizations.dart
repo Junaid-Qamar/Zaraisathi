@@ -95,6 +95,48 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
+  /// No description provided for @farmOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm overview'**
+  String get farmOverview;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActions;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @aiOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI advisor needs internet. Your question and photo can wait until you reconnect.'**
+  String get aiOffline;
+
+  /// No description provided for @aiPhotoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo smaller than 8 MB.'**
+  String get aiPhotoTooLarge;
+
+  /// No description provided for @aiPhotoUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a readable JPG, PNG or WebP image.'**
+  String get aiPhotoUnsupported;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

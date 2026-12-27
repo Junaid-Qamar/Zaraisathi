@@ -750,4 +750,24 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get privacyText =>
       'زرعی ساتھی ایپ چلانے کے لیے آپ کا نام، ای میل، فون، گاؤں، ضلع اور کھیت، فصل، آبپاشی اور سوالات کا ریکارڈ گوگل فائر بیس میں رکھتی ہے۔ آپ کا منتخب مشیر، گاؤں کا سہولت کار اور ایڈمن آپ کا ریکارڈ دیکھ سکتے ہیں۔ اے آئی مشیر استعمال کرنے پر آپ کا سوال، تصویر اور کھیت کی تفصیل (نام، فون اور جی پی ایس کے بغیر) گوگل جیمنائی کو بھیجی جاتی ہے۔ ہم آپ کا ڈیٹا فروخت نہیں کرتے اور اشتہار نہیں دکھاتے۔ آپ پروفائل سے اپنا اکاؤنٹ اور ریکارڈ حذف کر سکتے ہیں۔ ایڈمن کا سرگرمی ریکارڈ باقی رہ سکتا ہے۔';
+  @override
+  String get farmOverview => 'کھیت کا جائزہ';
+
+  @override
+  String get quickActions => 'فوری کام';
+
+  @override
+  String get viewAll => 'سب دیکھیں';
+
+  @override
+  String get aiOffline => 'اے آئی مشیر کے لیے انٹرنیٹ ضروری ہے۔ دوبارہ انٹرنیٹ آنے تک اپنا سوال اور تصویر رکھ سکتے ہیں۔';
+
+  @override
+  String get aiPhotoTooLarge => '۸ ایم بی سے چھوٹی تصویر منتخب کریں۔';
+
+  @override
+  String get aiPhotoUnsupported => 'درست JPG، PNG یا WebP تصویر منتخب کریں۔';
+
+  @override
+  String get removePhoto => 'تصویر ہٹائیں';
 }

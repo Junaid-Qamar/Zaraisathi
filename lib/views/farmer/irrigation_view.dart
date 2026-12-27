@@ -9,6 +9,8 @@ import '../../models/irrigation_model.dart';
 import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/common/confirm_delete.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/image_banner.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 
 /// Upcoming irrigations and history.
@@ -60,18 +62,22 @@ class IrrigationView extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const ImageBanner(FarmPhotos.irrigation, height: 168),
+                const SizedBox(height: 16),
                 if (irrigation.hasError) Text(text.errorUnknown),
                 Wrap(
                   spacing: 12,
                   runSpacing: 12,
                   children: [
                     FilledButton.icon(
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                       onPressed: () =>
                           context.goNamed(AppRoutes.scheduleNew),
                       icon: const Icon(Icons.event),
                       label: Text(text.scheduleIrrigation),
                     ),
                     FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                       onPressed: () => context.goNamed(AppRoutes.recordNew),
                       icon: const Icon(Icons.water_drop),
                       label: Text(text.recordWater),

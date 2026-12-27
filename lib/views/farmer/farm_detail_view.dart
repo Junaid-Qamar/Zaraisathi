@@ -9,6 +9,8 @@ import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../widgets/cards/crop_card.dart';
 import '../../widgets/common/confirm_delete.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/image_banner.dart';
 import '../../widgets/forms/form_page.dart';
 
 class FarmDetailView extends StatelessWidget {
@@ -57,8 +59,11 @@ class FarmDetailView extends StatelessWidget {
         );
 
     return FormPage(
+      maxWidth: 680,
       title: farm.name,
       children: [
+        const ImageBanner(FarmPhotos.landscape, height: 200),
+        const SizedBox(height: 10),
         row(text.village, farm.village),
         row(text.district, farm.district),
         row(text.province, farm.province),

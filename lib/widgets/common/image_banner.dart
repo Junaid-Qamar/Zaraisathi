@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// A rounded illustration, cropped to fit its space.
+import 'farm_photos.dart';
+
+/// An edge-to-edge photograph, cropped to fit a responsive content panel.
 class ImageBanner extends StatelessWidget {
   const ImageBanner(this.asset, {super.key, this.height = 150});
 
@@ -8,11 +10,10 @@ class ImageBanner extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Image.asset(asset,
-          height: height, width: double.infinity, fit: BoxFit.cover),
-    );
-  }
+  Widget build(BuildContext context) => FarmPhoto(
+        asset,
+        width: double.infinity,
+        height: height,
+        radius: 22,
+      );
 }

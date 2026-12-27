@@ -86,9 +86,14 @@ class WaterBarChart extends StatelessWidget {
                               }
                               return SideTitleWidget(
                               meta: meta,
-                              child: Text(
-                                data[index].$1,
-                                style: const TextStyle(fontSize: 11),
+                              child: SizedBox(
+                                width: 67,
+                                child: Text(
+                                  data[index].$1,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(fontSize: 11),
+                                ),
                               ),
                             );
                             },
