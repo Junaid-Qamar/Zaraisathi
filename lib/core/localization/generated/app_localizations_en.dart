@@ -752,4 +752,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyText =>
       'ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google\'s Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.';
+  @override
+  String get farmOverview => 'Farm overview';
+
+  @override
+  String get quickActions => 'Quick actions';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get aiOffline => 'The AI advisor needs internet. Your question and photo can wait until you reconnect.';
+
+  @override
+  String get aiPhotoTooLarge => 'Choose a photo smaller than 8 MB.';
+
+  @override
+  String get aiPhotoUnsupported => 'Choose a readable JPG, PNG or WebP image.';
+
+  @override
+  String get removePhoto => 'Remove photo';
 }

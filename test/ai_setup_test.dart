@@ -7,9 +7,11 @@ import 'package:zarai_saathi/viewmodels/ai_viewmodel.dart';
 
 class _FakeAi implements AiService {
   Object? error;
+  int requests = 0;
 
   @override
   Future<String> ask(String prompt, {Uint8List? image, String? mimeType}) async {
+    requests++;
     if (error != null) throw error!;
     return 'Water when the soil needs it.';
   }
@@ -38,6 +40,22 @@ void main() {
     await model.ask('When should I water?');
     expect(model.failed, isFalse);
     expect(model.needsSetup, isFalse);
+    expect(model.answer, isNotEmpty);
+  });
+
+  test('offline requests never call AI and keep the last answer', () async {
+    final service = _FakeAi();
+    final model = AiViewModel(service);
+    addTearDown(model.dispose);
+    await model.ask('First question');
+    final previous = model.answer;
+    await model.ask('Offline question', online: false);
+    expect(service.requests, 1);
+    expect(model.offline, isTrue);
+    expect(model.answer, previous);
+    await model.ask('Retry after reconnecting');
+    expect(service.requests, 2);
+    expect(model.offline, isFalse);
     expect(model.answer, isNotEmpty);
   });
 }

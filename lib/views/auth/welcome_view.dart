@@ -6,6 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../../widgets/common/brand_header.dart';
 import '../../widgets/common/offline_banner.dart';
 import '../../widgets/common/image_banner.dart';
+import '../../widgets/common/farm_photos.dart';
 import '../../widgets/forms/preference_selectors.dart';
 import '../common/privacy_view.dart';
 
@@ -74,7 +75,7 @@ class _Introduction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const ImageBanner('assets/images/village.png', height: 190),
+        const ImageBanner(FarmPhotos.landscape, height: 240),
         const SizedBox(height: 16),
         const BrandHeader(),
         const SizedBox(height: 16),

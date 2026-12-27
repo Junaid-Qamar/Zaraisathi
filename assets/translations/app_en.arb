@@ -240,5 +240,12 @@
   "deleteAccountWarning": "This permanently deletes your account and records.",
   "accountDeleted": "Account deleted",
   "privacyPolicy": "Privacy policy",
-  "privacyText": "ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google's Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain."
+  "privacyText": "ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google's Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.",
+  "farmOverview": "Farm overview",
+  "quickActions": "Quick actions",
+  "viewAll": "View all",
+  "aiOffline": "The AI advisor needs internet. Your question and photo can wait until you reconnect.",
+  "aiPhotoTooLarge": "Choose a photo smaller than 8 MB.",
+  "aiPhotoUnsupported": "Choose a readable JPG, PNG or WebP image.",
+  "removePhoto": "Remove photo"
 }

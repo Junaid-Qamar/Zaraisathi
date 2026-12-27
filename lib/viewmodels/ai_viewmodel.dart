@@ -14,10 +14,24 @@ class AiViewModel extends ChangeNotifier {
   bool isLoading = false;
   bool failed = false;
   bool needsSetup = false;
+  bool offline = false;
   String answer = '';
 
-  Future<void> ask(String prompt, {Uint8List? image, String? mimeType}) async {
-    if (isLoading) return;
+  Future<void> ask(String prompt, {
+    Uint8List? image,
+    String? mimeType,
+    bool online = true,
+  }) async {
+    if (isLoading || _disposed) return;
+    if (!online) {
+      offline = true;
+      failed = false;
+      needsSetup = false;
+      // Keep a previous answer visible and never send data while offline.
+      notifyListeners();
+      return;
+    }
+    offline = false;
     isLoading = true;
     failed = false;
     needsSetup = false;

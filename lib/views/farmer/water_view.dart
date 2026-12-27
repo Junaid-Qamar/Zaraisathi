@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/localization/generated/app_localizations.dart';
 import '../../core/utils/farm_labels.dart';
@@ -47,6 +48,10 @@ class _WaterViewState extends State<WaterView> {
     final recorded = periods.values.fold(0.0, (sum, t) => sum + t.recorded);
     final estimated = periods.values.fold(0.0, (sum, t) => sum + t.estimated);
     final headline = Theme.of(context).textTheme.titleLarge;
+    final colors = Theme.of(context).colorScheme;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     final prediction =
         WaterPredictor.nextWeekLitres(irrigation.records, DateTime.now());
 
@@ -56,8 +61,12 @@ class _WaterViewState extends State<WaterView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
+          if (!irrigation.recordsLoading && !irrigation.recordsHasError)
+            Card(
+            color: colors.primaryContainer,
             child: ListTile(
+              iconColor: colors.onPrimaryContainer,
+              textColor: colors.onPrimaryContainer,
               leading: const Icon(Icons.auto_graph),
               title: Text(prediction == null
                   ? text.predictionNeedsData
@@ -83,12 +92,57 @@ class _WaterViewState extends State<WaterView> {
             onSelectionChanged: (v) => setState(() => _period = v.first),
           ),
           const SizedBox(height: 12),
-          Text('${text.recorded}: ${recorded.round()} ${text.litres}'),
-          Text('${text.estimated}: ${estimated.round()} ${text.litres}'),
-          const SizedBox(height: 16),
-          if (records.isEmpty)
-            Text(text.noWaterData)
+          if (irrigation.recordsLoading)
+            const LinearProgressIndicator()
+          else if (irrigation.recordsHasError)
+            Card(
+              color: colors.errorContainer,
+              child: ListTile(
+                leading: Icon(Icons.error_outline, color: colors.onErrorContainer),
+                title: Text(text.errorUnknown,
+                    style: TextStyle(color: colors.onErrorContainer)),
+              ),
+            )
           else ...[
+            LayoutBuilder(builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final tile = width >= 280 ? (width - 12) / 2 : width;
+              return Wrap(
+                spacing: 12, runSpacing: 12,
+                children: [
+                  for (final (icon, label, value, color) in [
+                    (Icons.water_drop_outlined, text.recorded, recorded, colors.primary),
+                    (Icons.calculate_outlined, text.estimated, estimated, colors.tertiary),
+                  ])
+                    SizedBox(
+                      width: tile,
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(icon, color: color),
+                              const SizedBox(height: 8),
+                              Text(number.format(value.round()),
+                                  style: headline?.copyWith(fontWeight: FontWeight.w800)),
+                              Text(text.litres),
+                              const SizedBox(height: 4),
+                              Text(label, style: Theme.of(context).textTheme.labelMedium),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            }),
+            const SizedBox(height: 16),
+            if (records.isEmpty) Text(text.noWaterData),
+          ],
+          if (!irrigation.recordsLoading && !irrigation.recordsHasError &&
+              records.isNotEmpty) ...[
             WaterBarChart(data: [
               for (final entry in periods.entries)
                 ('${entry.key.day}/${entry.key.month}', entry.value),

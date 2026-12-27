@@ -14,6 +14,7 @@ class SyncViewModel extends ChangeNotifier {
   final SyncService _service;
   final ConnectivityViewModel _connectivity;
 
+  bool _disposed = false;
   SyncStatus _status = SyncStatus.synced;
   SyncStatus get status =>
       _connectivity.isOnline ? _status : SyncStatus.waiting;
@@ -27,16 +28,21 @@ class SyncViewModel extends ChangeNotifier {
   }
 
   Future<void> sync() async {
-    if (!_connectivity.isOnline || _status == SyncStatus.syncing) return;
+    if (_disposed || !_connectivity.isOnline || _status == SyncStatus.syncing) return;
     _status = SyncStatus.syncing;
     notifyListeners();
-    final done = await _service.waitForUpload();
-    _status = done ? SyncStatus.synced : SyncStatus.waiting;
-    notifyListeners();
+    try {
+      final done = await _service.waitForUpload();
+      _status = done ? SyncStatus.synced : SyncStatus.waiting;
+    } catch (_) {
+      _status = SyncStatus.waiting;
+    }
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _connectivity.removeListener(_onConnectivity);
     super.dispose();
   }

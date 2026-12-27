@@ -8,6 +8,7 @@ import '../../core/utils/farm_labels.dart';
 import '../../models/farm_model.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../widgets/cards/list_state.dart';
+import '../../widgets/common/farm_photos.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 
 class FarmListView extends StatefulWidget {
@@ -80,14 +81,42 @@ class _FarmListViewState extends State<FarmListView> {
                 children: [
                   for (final farm in farms)
                     Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.agriculture),
-                        title: Text(farm.name),
-                        subtitle: Text(
-                            '${farm.village} · ${farm.area} ${text.unitName(farm.unit)}'),
+                      clipBehavior: Clip.antiAlias,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: InkWell(
                         onTap: () => context.goNamed(
                           AppRoutes.farmDetail,
                           pathParameters: {'farmId': farm.id},
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              const FarmPhoto(FarmPhotos.landscape,
+                                  width: 78, height: 78, radius: 12),
+                              const SizedBox(width: 12),
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(farm.name,
+                                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text('${farm.village} · ${farm.area} ${text.unitName(farm.unit)}'),
+                                  const SizedBox(height: 4),
+                                  Text(text.soilName(farm.soil),
+                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              )),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
                         ),
                       ),
                     ),

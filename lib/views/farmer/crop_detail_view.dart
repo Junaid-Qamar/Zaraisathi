@@ -9,6 +9,8 @@ import '../../models/crop_model.dart';
 import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../widgets/common/confirm_delete.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/image_banner.dart';
 import '../../widgets/forms/form_page.dart';
 
 class CropDetailView extends StatelessWidget {
@@ -55,9 +57,17 @@ class CropDetailView extends StatelessWidget {
         );
 
     return FormPage(
+      maxWidth: 680,
       title: text.cropTitle(crop),
       children: [
-        LinearProgressIndicator(value: crop.progress, minHeight: 8),
+        ImageBanner(FarmPhotos.crop(crop.type), height: 210),
+        const SizedBox(height: 16),
+        LinearProgressIndicator(
+          value: crop.progress,
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(6),
+          semanticsLabel: text.growthStage,
+        ),
         row(text.growthStage, text.stageName(crop.stage)),
         if (farm != null) ...[
           row(text.farmName, farm.name),
