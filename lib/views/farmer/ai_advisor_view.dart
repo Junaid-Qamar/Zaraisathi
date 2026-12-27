@@ -208,6 +208,7 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
                       ],
                       const SizedBox(height: 16),
                       FilledButton.icon(
+                        key: const ValueKey('ai-submit'),
                         onPressed: canSend ? () => _send(_question.text) : null,
                         icon: _viewModel.isLoading
                             ? SizedBox(

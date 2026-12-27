@@ -303,8 +303,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(selectedSource, ImageSource.gallery);
     expect(find.byTooltip(strings.removePhoto), findsOneWidget);
-    await _scrollTo(tester, find.widgetWithText(FilledButton, strings.askAi));
-    final send = find.widgetWithText(FilledButton, strings.askAi);
+    final send = find.byKey(const ValueKey('ai-submit'));
+    await _scrollTo(tester, send);
     expect(tester.widget<FilledButton>(send).onPressed, isNull);
     expect(app.ai.requests, 0);
 
