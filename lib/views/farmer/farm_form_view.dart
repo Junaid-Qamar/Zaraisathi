@@ -111,7 +111,7 @@ class _FarmFormState extends State<_FarmForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<T>(
-        initialValue: value,
+        value: value,
         decoration: InputDecoration(labelText: label),
         items: [
           for (final item in values)

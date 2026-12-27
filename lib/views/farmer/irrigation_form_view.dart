@@ -152,7 +152,7 @@ class _IrrigationFormViewState extends State<IrrigationFormView> {
       formKey: _formKey,
       children: [
         DropdownButtonFormField<String>(
-          initialValue: crop.id,
+          value: crop.id,
           decoration: InputDecoration(labelText: text.cropLabel),
           items: [
             for (final item in usable)

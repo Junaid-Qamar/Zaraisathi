@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (const bool.fromEnvironment('USE_EMULATORS')) {
-      return FirebaseOptions(
+      return const FirebaseOptions(
         apiKey: 'demo-api-key',
         appId: kIsWeb ? '1:123456789:web:demo' : '1:123456789:android:demo',
         messagingSenderId: '123456789',

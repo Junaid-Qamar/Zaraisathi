@@ -36,7 +36,7 @@ class _CompleteProfileViewState extends State<CompleteProfileView> {
       children: [
         ProfileFields(controllers: _profile),
         DropdownButtonFormField<UserRole>(
-          initialValue: _role,
+          value: _role,
           decoration: InputDecoration(labelText: text.accountType),
           items: [
             for (final role in UserRole.values)

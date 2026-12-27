@@ -4,7 +4,7 @@
 
 ZaraiSaathi is a Flutter agriculture management application for a university Mobile Application Development project. It targets Android and responsive Flutter Web (mobile, tablet and desktop browsers).
 
-**Start here:** There are two explicitly separated modes. Firebase mode is the default and requires a real Firebase configuration; demo mode is a local, persistent sample workspace and does not contact Firebase. A local Firebase Emulator mode also exists for development.
+**Start here:** There are two explicitly separated modes. The alternate records Firebase mode requires a real Firebase configuration and RECORDS_WORKSPACE=true; demo mode is a local, persistent sample workspace and does not contact Firebase. A local Firebase Emulator mode also exists for development.
 
 ## 1. Quick demonstration (no Firebase credentials)
 
@@ -66,7 +66,7 @@ Choose the matching Android app and the web app. The Android application ID is `
 6. Deploy the supplied security rules before real use:
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes,storage --project YOUR_PROJECT_ID
+firebase deploy --config firebase.records.json --only firestore:rules,firestore:indexes,storage --project YOUR_PROJECT_ID
 ```
 
 If prompted by Firebase when deploying Storage rules that access Firestore, enable the required cross-service rules permissions. Review the deployment output. Do not put a service account JSON private key into Flutter.
@@ -103,13 +103,13 @@ Firestore disk persistence is enabled by default on Android and explicitly enabl
 With the shipped **placeholder** `firebase_options.dart` (before FlutterFire configuration), start the local emulators:
 
 ```bash
-firebase emulators:start --project demo-zaraisaathi
+firebase emulators:start --config firebase.records.json --project demo-zaraisaathi
 ```
 
 Then in another terminal:
 
 ```bash
-flutter run -d chrome --dart-define=USE_EMULATORS=true
+flutter run -d chrome --dart-define=RECORDS_WORKSPACE=true --dart-define=USE_EMULATORS=true
 ```
 
 On the Android Studio emulator, use the same define and select the emulator device. The default Android host is `10.0.2.2`; web uses localhost. Override the host with `--dart-define=EMULATOR_HOST=HOST` if using a suitable authorized development device. The emulator must be reachable from that device, and debug builds permit local HTTP for this purpose. Do not expose emulator ports publicly.
@@ -154,7 +154,7 @@ For security rules tests, install dependencies and run the Firebase emulator:
 cd rules-tests
 npm install
 cd ..
-firebase emulators:exec --only firestore --project demo-zaraisaathi "npm --prefix rules-tests test"
+firebase emulators:exec --config firebase.records.json --only firestore --project demo-zaraisaathi "npm --prefix rules-tests test"
 ```
 
 See `docs/TESTING.md` for performed checks versus remaining execution and a full acceptance checklist. Do not publish until the remaining Flutter/Firebase tests pass on your target configuration.
@@ -164,13 +164,13 @@ See `docs/TESTING.md` for performed checks versus remaining execution and a full
 After successful Firebase configuration and tests:
 
 ```bash
-flutter build web --release
-firebase deploy --only hosting --project YOUR_PROJECT_ID
+flutter build web --release --dart-define=RECORDS_WORKSPACE=true
+firebase deploy --config firebase.records.json --only hosting --project YOUR_PROJECT_ID
 ```
 
 For local APK build:
 ```bash
-flutter build apk --release
+flutter build apk --release --dart-define=RECORDS_WORKSPACE=true
 ```
 For public distribution, configure your own Android signing credentials first. Do not ship the demo flag with a production build.
 

@@ -74,7 +74,7 @@ class AskAdvisorView extends StatelessWidget {
                 children: [
                   DropdownButtonFormField<String>(
                     key: ValueKey('$advisorId $known'),
-                    initialValue: known ? advisorId : null,
+                    value: known ? advisorId : null,
                     decoration:
                         InputDecoration(labelText: text.chooseAdvisor),
                     items: [

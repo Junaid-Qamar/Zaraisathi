@@ -31,8 +31,9 @@ class _StartupState extends State<Startup> {
   }
 
   Future<Backend> initialize() async {
-    if (const bool.fromEnvironment('DEMO_MODE'))
+    if (const bool.fromEnvironment('DEMO_MODE')) {
       return DemoBackend(await SharedPreferences.getInstance());
+    }
     final options = DefaultFirebaseOptions.currentPlatform;
     if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: options);
     final b = FirebaseBackend();
@@ -42,7 +43,8 @@ class _StartupState extends State<Startup> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'ZaraiSaathi',
+    onGenerateTitle:
+        (context) => AppLocalizations.of(context)?.appTitle ?? 'ZaraiSaathi',
     debugShowCheckedModeBanner: false,
     theme: appTheme(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -50,7 +52,7 @@ class _StartupState extends State<Startup> {
     home: FutureBuilder<Backend>(
       future: backend,
       builder: (context, snapshot) {
-        if (snapshot.hasError)
+        if (snapshot.hasError) {
           return Scaffold(
             body: Center(
               child: Padding(
@@ -91,6 +93,7 @@ class _StartupState extends State<Startup> {
               ),
             ),
           );
+        }
         if (!snapshot.hasData) return const Splash();
         return SessionGate(backend: snapshot.data!);
       },
@@ -147,8 +150,9 @@ class _SessionGateState extends State<SessionGate> {
   Widget build(BuildContext context) => StreamBuilder<String?>(
     stream: session,
     builder: (context, s) {
-      if (s.hasError)
+      if (s.hasError) {
         return Scaffold(body: Center(child: Text(friendlyError(s.error!))));
+      }
       if (s.connectionState == ConnectionState.waiting) return const Splash();
       final uid = s.data;
       if (uid == null) {
@@ -164,7 +168,7 @@ class _SessionGateState extends State<SessionGate> {
         stream: profile,
         key: ValueKey(uid),
         builder: (context, p) {
-          if (p.hasError)
+          if (p.hasError) {
             return Scaffold(
               body: Center(
                 child: Padding(
@@ -184,11 +188,14 @@ class _SessionGateState extends State<SessionGate> {
                 ),
               ),
             );
-          if (p.connectionState == ConnectionState.waiting)
+          }
+          if (p.connectionState == ConnectionState.waiting) {
             return const Splash();
+          }
           final user = p.data;
-          if (user == null)
+          if (user == null) {
             return AuthScreen(backend: widget.backend, complete: true);
+          }
           return AppShell(
             key: ValueKey('${user.id}-${user.role.name}'),
             backend: widget.backend,
