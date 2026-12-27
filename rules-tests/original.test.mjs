@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, setDoc, getDoc, getCountFromServer, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 let env;
 const profile = (name, role = 'farmer', extra = {}) => ({
@@ -33,6 +33,8 @@ beforeEach(async () => {
       setDoc(doc(fs, 'users/admin'), profile('Admin', 'admin')),
       setDoc(doc(fs, 'users/pending'), profile('Pending', 'advisor', { status: 'pending' })),
       setDoc(doc(fs, 'farms/one'), farm('ali')),
+      setDoc(doc(fs, 'crops/one'), { userId: 'ali', farmId: 'one' }),
+      setDoc(doc(fs, 'advisor_requests/one'), { farmerId: 'ali', advisorId: 'adv' }),
     ]);
   });
 });
@@ -58,4 +60,14 @@ test('self-promotion denied; admin may grant approved role', async () => {
   await assertFails(updateDoc(doc(db('ali'), 'users/ali'), { role: 'admin' }));
   await assertFails(updateDoc(doc(db('pending'), 'users/pending'), { status: 'active' }));
   await assertSucceeds(updateDoc(doc(db('admin'), 'users/pending'), { status: 'active' }));
+});
+
+test('administrator can count platform records, other roles cannot count across users', async () => {
+  for (const name of ['farms', 'crops', 'advisor_requests']) {
+    const result = await assertSucceeds(getCountFromServer(collection(db('admin'), name)));
+    if (result.data().count !== 1) throw new Error(`Incorrect ${name} count`);
+    await assertFails(getCountFromServer(collection(db('bilal'), name)));
+    await assertFails(getCountFromServer(collection(db('admin', false), name)));
+    await assertFails(getCountFromServer(collection(db('pending'), name)));
+  }
 });

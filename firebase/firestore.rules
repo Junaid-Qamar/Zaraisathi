@@ -88,7 +88,8 @@ service cloud.firestore {
     }
 
     match /farms/{farmId} {
-      allow read: if resource.data.userId == request.auth.uid
+      // An active, verified administrator may query the entire collection.
+      allow read: if isAdmin() || resource.data.userId == request.auth.uid
         || canView(resource.data.userId);
       allow create: if validNew()
         && validFarm(request.resource.data);
@@ -99,7 +100,8 @@ service cloud.firestore {
     }
 
     match /crops/{cropId} {
-      allow read: if resource.data.userId == request.auth.uid
+      // An active, verified administrator may query the entire collection.
+      allow read: if isAdmin() || resource.data.userId == request.auth.uid
         || canView(resource.data.userId);
       allow create: if validNew()
         && validCrop(request.resource.data);
@@ -152,9 +154,9 @@ service cloud.firestore {
     match /advisor_requests/{id} {
       allow delete: if resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId);
-      allow read: if signedIn() && (resource.data.advisorId == request.auth.uid
+      allow read: if isAdmin() || (signedIn() && (resource.data.advisorId == request.auth.uid
         || resource.data.farmerId == request.auth.uid
-        || canManage(resource.data.farmerId) || isAdmin());
+        || canManage(resource.data.farmerId)));
       allow create: if canManage(request.resource.data.farmerId) && signedBy()
         && request.resource.data.status == 'pending'
         && request.resource.data.question is string
