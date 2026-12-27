@@ -45,7 +45,7 @@ class _Sync implements SyncService {
 }
 
 class _Users extends FirestoreUserRepository {
-  final profiles = StreamController<UserModel?>();
+  final profiles = StreamController<UserModel?>.broadcast();
   String? chosen;
   @override
   Stream<UserModel?> watchProfile(String uid) => profiles.stream;
@@ -59,7 +59,7 @@ class _Users extends FirestoreUserRepository {
 }
 
 class _Advisors extends FirestoreAdvisorRepository {
-  final questions = StreamController<List<AdviceRequest>>();
+  final questions = StreamController<List<AdviceRequest>>.broadcast();
   bool fail = true;
   AdviceRequest? sent;
   @override
@@ -77,7 +77,7 @@ class _Advisors extends FirestoreAdvisorRepository {
 }
 
 class _Content extends FirestoreContentRepository {
-  final changes = StreamController<List<ContentItem>>();
+  final changes = StreamController<List<ContentItem>>.broadcast();
   List<ContentItem> items = const [
     ContentItem(id: 'other', title: 'Admin announcement', createdBy: 'admin'),
   ];
@@ -116,9 +116,9 @@ void main() {
     final directory = LiveList<AdvisorEntry>(repository.watchDirectory());
     final requests = LiveList<AdviceRequest>(repository.watchRequests('farmerId', _farmer.uid));
     final connection = ConnectivityViewModel(_Online());
-    addTearDown(() async {
+    addTearDown(() {
       directory.dispose(); requests.dispose(); connection.dispose();
-      await users.profiles.close(); await repository.questions.close();
+      unawaited(users.profiles.close()); unawaited(repository.questions.close());
     });
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider.value(value: directory),
@@ -211,6 +211,7 @@ void main() {
     expect(find.text('New guidance'), findsNothing);
     expect(find.text('Admin announcement'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-    await repo.changes.close();
+    unawaited(repo.changes.close());
+    await tester.pump();
   });
 }

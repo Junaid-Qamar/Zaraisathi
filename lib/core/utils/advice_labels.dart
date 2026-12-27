@@ -56,6 +56,9 @@ Future<bool> reportLiveWrite<T>(BuildContext context, LiveList<T> list,
     message = text.errorUnknown;
   }
   if (message != null && messenger.mounted) {
+    // Replace a previous success message so an immediate failure is visible.
+    messenger.clearSnackBars();
+    messenger.removeCurrentSnackBar();
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
   return ok;
