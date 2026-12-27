@@ -12,6 +12,8 @@ import '../../widgets/common/confirm_delete.dart';
 import '../../widgets/common/farm_photos.dart';
 import '../../widgets/common/image_banner.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/maps/farm_location_panel.dart';
+import '../../services/location/farm_location.dart';
 
 class FarmDetailView extends StatelessWidget {
   const FarmDetailView({super.key, required this.farmId});
@@ -70,8 +72,10 @@ class FarmDetailView extends StatelessWidget {
         row(text.landArea, '${farm.area} ${text.unitName(farm.unit)}'),
         row(text.soilType, text.soilName(farm.soil)),
         row(text.waterSource, text.sourceName(farm.waterSource)),
-        if (farm.latitude != null && farm.longitude != null)
-          row(text.coordinates, '${farm.latitude}, ${farm.longitude}'),
+        FarmLocationSummary(
+          point: FarmCoordinates.fromValues(farm.latitude, farm.longitude),
+          onEdit: () => context.goNamed(AppRoutes.farmEdit, pathParameters: {'farmId': farm.id}),
+        ),
         if (farm.createdAt != null)
           row(text.createdOn, formatDate(farm.createdAt!)),
         const Divider(),

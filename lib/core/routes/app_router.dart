@@ -47,12 +47,30 @@ import '../di/service_locator.dart';
 import 'app_routes.dart';
 import 'startup_redirect.dart';
 
+Page<void> _authTransition(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 250),
+      reverseTransitionDuration: const Duration(milliseconds: 200),
+      transitionsBuilder: (context, animation, secondary, page) {
+        final curve = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curve,
+          child: SlideTransition(
+            position: Tween<Offset>(begin: const Offset(0.035, 0), end: Offset.zero).animate(curve),
+            child: page,
+          ),
+        );
+      },
+    );
+
 GoRouter createRouter(
     AppStartupViewModel startup, AuthViewModel auth, ActingFarmer acting) {
   GoRoute register(String name, String path, UserRole role) => GoRoute(
         name: name,
         path: path,
-        builder: (context, state) => RegisterView(role: role),
+        pageBuilder: (context, state) => _authTransition(state, RegisterView(role: role)),
       );
 
   GoRoute roleArea(UserRole role) => GoRoute(
@@ -171,7 +189,7 @@ GoRouter createRouter(
           GoRoute(
             name: AppRoutes.login,
             path: 'login',
-            builder: (context, state) => const LoginView(),
+            pageBuilder: (context, state) => _authTransition(state, const LoginView()),
           ),
           GoRoute(
             name: AppRoutes.forgotPassword,

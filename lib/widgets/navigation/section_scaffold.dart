@@ -6,6 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../common/account_actions.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
+import '../common/brand_header.dart';
 
 /// Advisor, facilitator and admin homes: sidebar on desktop, bottom bar on phones.
 class SectionScaffold extends StatefulWidget {
@@ -77,6 +78,7 @@ class _SectionScaffoldState extends State<SectionScaffold> {
               children: [
                 NavigationRail(
                   extended: true,
+                  leading: const SizedBox(width: 200, child: Padding(padding: EdgeInsets.all(12), child: BrandHeader(markSize: 34, showTagline: false))),
                   selectedIndex: _index,
                   onDestinationSelected: (i) => setState(() => _index = i),
                   destinations: [

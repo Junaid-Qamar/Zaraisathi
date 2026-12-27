@@ -5,7 +5,7 @@ import '../../core/utils/validators.dart';
 import '../../models/user_model.dart';
 import '../../widgets/common/account_actions.dart';
 import '../../widgets/forms/app_fields.dart';
-import '../../widgets/forms/form_page.dart';
+import '../../widgets/forms/auth_page.dart';
 import '../../widgets/forms/profile_fields.dart';
 
 /// Farmer registration, and advisor or facilitator applications.
@@ -50,11 +50,14 @@ class _RegisterViewState extends State<RegisterView> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return FormPage(
+    return AuthPage(
+      signUp: true,
+      professional: widget.role != UserRole.farmer,
+      subtitle: widget.role == UserRole.farmer ? text.signUpSubtitle : text.partnerSubtitle,
       title: switch (widget.role) {
         UserRole.advisor => text.applyAdvisor,
         UserRole.facilitator => text.applyFacilitator,
-        _ => text.registerFarmer,
+        _ => text.signUpTitle,
       },
       formKey: _formKey,
       children: [
@@ -64,11 +67,14 @@ class _RegisterViewState extends State<RegisterView> {
           label: text.email,
           validator: Validators.email,
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          prefixIcon: Icons.mail_outline,
         ),
         PasswordField(
           controller: _password,
           label: text.password,
           validator: Validators.newPassword,
+          autofillHints: const [AutofillHints.newPassword],
         ),
         PasswordField(
           controller: _confirm,

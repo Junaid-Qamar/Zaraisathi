@@ -14,12 +14,16 @@ class AppTextField extends StatelessWidget {
     required this.label,
     required this.validator,
     this.keyboardType,
+    this.autofillHints,
+    this.prefixIcon,
   });
 
   final TextEditingController controller;
   final String label;
   final ValidationError? Function(String?) validator;
   final TextInputType? keyboardType;
+  final Iterable<String>? autofillHints;
+  final IconData? prefixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,8 @@ class AppTextField extends StatelessWidget {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
-        decoration: InputDecoration(labelText: label),
+        autofillHints: autofillHints,
+        decoration: InputDecoration(labelText: label, prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20)),
         validator: (value) =>
             AppLocalizations.of(context).validation(validator(value)),
       ),
@@ -43,11 +48,13 @@ class PasswordField extends StatefulWidget {
     required this.controller,
     required this.label,
     required this.validator,
+    this.autofillHints,
   });
 
   final TextEditingController controller;
   final String label;
   final ValidationError? Function(String?) validator;
+  final Iterable<String>? autofillHints;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -63,8 +70,12 @@ class _PasswordFieldState extends State<PasswordField> {
       child: TextFormField(
         controller: widget.controller,
         obscureText: _hidden,
+        autofillHints: widget.autofillHints,
+        autocorrect: false,
+        enableSuggestions: false,
         decoration: InputDecoration(
           labelText: widget.label,
+          prefixIcon: const Icon(Icons.lock_outline, size: 20),
           errorMaxLines: 3,
           suffixIcon: IconButton(
             icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),

@@ -137,6 +137,342 @@ abstract class AppLocalizations {
   /// **'Remove photo'**
   String get removePhoto;
 
+  /// No description provided for @zoomIn.
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  String get zoomOut;
+
+  /// No description provided for @signInWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **"Welcome back"**
+  String get signInWelcome;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Sign in to manage your farms and stay on top of your season."**
+  String get signInSubtitle;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Start growing smarter"**
+  String get signUpTitle;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Create your account and bring all your farming records together."**
+  String get signUpSubtitle;
+
+  /// No description provided for @signInTab.
+  ///
+  /// In en, this message translates to:
+  /// **"Sign in"**
+  String get signInTab;
+
+  /// No description provided for @signUpTab.
+  ///
+  /// In en, this message translates to:
+  /// **"Sign up"**
+  String get signUpTab;
+
+  /// No description provided for @joinTeam.
+  ///
+  /// In en, this message translates to:
+  /// **"Join as a farming professional"**
+  String get joinTeam;
+
+  /// No description provided for @partnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Make a difference in agriculture"**
+  String get partnerTitle;
+
+  /// No description provided for @partnerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Apply to support farmers. Your application will be reviewed by an administrator."**
+  String get partnerSubtitle;
+
+  /// No description provided for @authPhotoHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **"Grow with confidence."**
+  String get authPhotoHeadline;
+
+  /// No description provided for @authPhotoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **"Your fields, crops and decisions — all in one place."**
+  String get authPhotoSubtitle;
+
+  /// No description provided for @dashboardIntro.
+  ///
+  /// In en, this message translates to:
+  /// **"Here is how your farm is doing today."**
+  String get dashboardIntro;
+
+  /// No description provided for @waterTrend.
+  ///
+  /// In en, this message translates to:
+  /// **"Water usage"**
+  String get waterTrend;
+
+  /// No description provided for @last7Days.
+  ///
+  /// In en, this message translates to:
+  /// **"7 days"**
+  String get last7Days;
+
+  /// No description provided for @last30Days.
+  ///
+  /// In en, this message translates to:
+  /// **"30 days"**
+  String get last30Days;
+
+  /// No description provided for @waterTrendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **"Recorded and estimated water use"**
+  String get waterTrendHelp;
+
+  /// No description provided for @cropMix.
+  ///
+  /// In en, this message translates to:
+  /// **"Crop portfolio"**
+  String get cropMix;
+
+  /// No description provided for @cropMixHelp.
+  ///
+  /// In en, this message translates to:
+  /// **"Active crops by type"**
+  String get cropMixHelp;
+
+  /// No description provided for @noWaterTrend.
+  ///
+  /// In en, this message translates to:
+  /// **"Record an irrigation to start seeing your water usage."**
+  String get noWaterTrend;
+
+  /// No description provided for @geminiAdvisor.
+  ///
+  /// In en, this message translates to:
+  /// **"Gemini crop advisor"**
+  String get geminiAdvisor;
+
+  /// No description provided for @geminiPowered.
+  ///
+  /// In en, this message translates to:
+  /// **"Powered by Google Gemini"**
+  String get geminiPowered;
+
+  /// No description provided for @askGemini.
+  ///
+  /// In en, this message translates to:
+  /// **"Ask Gemini"**
+  String get askGemini;
+
+  /// No description provided for @farmLocation.
+  ///
+  /// In en, this message translates to:
+  /// **"Farm location"**
+  String get farmLocation;
+
+  /// No description provided for @locationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **"Save the coordinates of your field to inspect its surroundings and satellite imagery."**
+  String get locationDescription;
+
+  /// No description provided for @locationNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **"No location saved yet"**
+  String get locationNotSet;
+
+  /// No description provided for @locationSavedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **"Location selected"**
+  String get locationSavedLabel;
+
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **"Use current location"**
+  String get useCurrentLocation;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **"Getting location…"**
+  String get locating;
+
+  /// No description provided for @locationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **"Allow location access to use your device position, or enter coordinates manually."**
+  String get locationPermission;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **"Device location is unavailable. Turn on location services or enter coordinates manually."**
+  String get locationUnavailable;
+
+  /// No description provided for @locationOffline.
+  ///
+  /// In en, this message translates to:
+  /// **"Map imagery requires an internet connection. You can still save coordinates."**
+  String get locationOffline;
+
+  /// No description provided for @openSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **"Open satellite map"**
+  String get openSatellite;
+
+  /// No description provided for @openMapSearch.
+  ///
+  /// In en, this message translates to:
+  /// **"Find farm on map"**
+  String get openMapSearch;
+
+  /// No description provided for @satelliteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **"Explore your field in Google Maps satellite view. Copy coordinates back here to save them."**
+  String get satelliteHelp;
+
+  /// No description provided for @coordinatePairRequired.
+  ///
+  /// In en, this message translates to:
+  /// **"Enter both latitude and longitude, or leave both empty."**
+  String get coordinatePairRequired;
+
+  /// No description provided for @copyCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **"Copy coordinates"**
+  String get copyCoordinates;
+
+  /// No description provided for @coordinatesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **"Coordinates copied"**
+  String get coordinatesCopied;
+
+  /// No description provided for @mapOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **"Could not open the map. Check your browser or connection."**
+  String get mapOpenFailed;
+
+  /// No description provided for @mapIllustration.
+  ///
+  /// In en, this message translates to:
+  /// **"Illustrative field photo, not satellite imagery."**
+  String get mapIllustration;
+
+  /// No description provided for @viewSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **"Satellite view"**
+  String get viewSatellite;
+
+  /// No description provided for @locationPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **"Location is requested only when you tap the button. Opening the map sends the selected location to Google Maps."**
+  String get locationPrivacy;
+
+  /// No description provided for @farmDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **"Farm overview"**
+  String get farmDashboard;
+
+  /// No description provided for @farmLocationManage.
+  ///
+  /// In en, this message translates to:
+  /// **"Locate your fields"**
+  String get farmLocationManage;
+
+  /// No description provided for @farmLocationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **"Save field coordinates and explore satellite imagery."**
+  String get farmLocationDesc;
+
+  /// No description provided for @fieldMapSetup.
+  ///
+  /// In en, this message translates to:
+  /// **"Field mapping"**
+  String get fieldMapSetup;
+
+  /// No description provided for @locationAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **"Device location is an estimate, not a surveyed boundary."**
+  String get locationAccuracy;
+
+  /// No description provided for @editLocation.
+  ///
+  /// In en, this message translates to:
+  /// **"Edit location"**
+  String get editLocation;
+
+  /// No description provided for @locationInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **"Paste coordinates (latitude, longitude)"**
+  String get locationInputHint;
+
+  /// No description provided for @locationUseCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **"Use coordinates"**
+  String get locationUseCoordinates;
+
+  /// No description provided for @locationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **"Enter valid latitude and longitude."**
+  String get locationInvalid;
+
+  /// No description provided for @farmAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **"Farm analytics"**
+  String get farmAnalytics;
+
+  /// No description provided for @fieldCount.
+  ///
+  /// In en, this message translates to:
+  /// **"Mapped fields"**
+  String get fieldCount;
+
+  /// No description provided for @upcomingIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **"Next irrigation"**
+  String get upcomingIrrigation;
+
+  /// No description provided for @farmMapNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **"Open Google Maps for satellite imagery. No map API key is required."**
+  String get farmMapNoKey;
+
+  /// No description provided for @authPartnerApply.
+  ///
+  /// In en, this message translates to:
+  /// **"Apply for a professional role"**
+  String get authPartnerApply;
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

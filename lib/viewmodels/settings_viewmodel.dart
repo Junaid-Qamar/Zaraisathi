@@ -6,7 +6,7 @@ class SettingsViewModel extends ChangeNotifier {
   SettingsViewModel(this._preferences)
       : _themeMode = ThemeMode.values.firstWhere(
           (mode) => mode.name == _preferences.getString(_themeKey),
-          orElse: () => ThemeMode.system,
+          orElse: () => ThemeMode.light,
         ),
         _locale = Locale(_preferences.getString(_languageKey) ?? 'en');
 

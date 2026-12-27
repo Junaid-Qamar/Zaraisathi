@@ -13,7 +13,7 @@ import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/common/farm_photos.dart';
-import '../../widgets/common/image_banner.dart';
+import '../../widgets/common/gemini_badge.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 
 /// Ask the AI about crops, with an optional validated photo of a sick plant.
@@ -98,7 +98,7 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
     final colors = theme.colorScheme;
     final isOnline = context.watch<ConnectivityViewModel>().isOnline;
     return FarmerScaffold(
-      title: text.aiAdvisor,
+      title: text.geminiAdvisor,
       selected: null,
       body: ListenableBuilder(
         listenable: _viewModel,
@@ -108,7 +108,22 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const ImageBanner(FarmPhotos.landscape, height: 168),
+              Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.all(13),
+                  child: Row(children: [
+                    const FarmPhoto('assets/images/photos/other.jpg', width: 88, height: 90),
+                    const SizedBox(width: 13),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(text.geminiAdvisor, style: theme.textTheme.titleLarge),
+                      const SizedBox(height: 8),
+                      const GeminiBadge(),
+                    ])),
+                  ]),
+                ),
+              ),
               const SizedBox(height: 16),
               Text(text.aiIntro, style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
@@ -135,7 +150,7 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
                     text.aiPromptPest,
                   ])
                     ActionChip(
-                      avatar: Icon(Icons.auto_awesome, size: 18, color: colors.primary),
+                      avatar: const GeminiMark(size: 17),
                       label: Text(prompt),
                       onPressed: canSend ? () => _send(prompt) : null,
                     ),
@@ -243,9 +258,9 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          Icon(Icons.auto_awesome, color: colors.primary),
+                          const GeminiMark(),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(text.aiAdvisor,
+                          Expanded(child: Text(text.geminiAdvisor,
                               style: theme.textTheme.titleMedium)),
                         ]),
                         const SizedBox(height: 12),

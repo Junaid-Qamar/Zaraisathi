@@ -6,6 +6,8 @@ import '../../models/crop_model.dart';
 /// farmer's actual field or diagnosis. The existing logo is unchanged.
 abstract final class FarmPhotos {
   static const landscape = 'assets/images/photos/punjab_farm.jpg';
+  static const aerial = 'assets/images/photos/fields_aerial.jpg';
+  static const onboarding = 'assets/images/photos/farmer_onboarding.jpg';
   static const irrigation = 'assets/images/photos/irrigation.jpg';
 
   static String crop(CropType type) =>

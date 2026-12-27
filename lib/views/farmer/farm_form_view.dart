@@ -11,6 +11,8 @@ import '../../models/farm_model.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../widgets/forms/app_fields.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/maps/farm_location_panel.dart';
+import '../../services/location/farm_location.dart';
 
 /// Adds a farm, or edits one when [farmId] is given.
 class FarmFormView extends StatelessWidget {
@@ -81,6 +83,7 @@ class _FarmFormState extends State<_FarmForm> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final point = FarmCoordinates.parse(_latitude.text, _longitude.text);
     final viewModel = context.read<FarmViewModel>();
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -97,8 +100,8 @@ class _FarmFormState extends State<_FarmForm> {
       unit: _unit,
       soil: _soil,
       waterSource: _source,
-      latitude: double.tryParse(_latitude.text.trim()),
-      longitude: double.tryParse(_longitude.text.trim()),
+      latitude: point?.latitude,
+      longitude: point?.longitude,
     ));
     messenger.showSnackBar(
       SnackBar(content: Text(ok ? text.saved : text.errorUnknown)),
@@ -134,6 +137,7 @@ class _FarmFormState extends State<_FarmForm> {
     return FormPage(
       title: _old == null ? text.addFarm : text.edit,
       formKey: _formKey,
+      maxWidth: 720,
       children: [
         AppTextField(
             controller: _name,
@@ -186,16 +190,13 @@ class _FarmFormState extends State<_FarmForm> {
             (v) => _soil = v),
         _choice(text.waterSource, _source, WaterSource.values,
             text.sourceName, (v) => _source = v),
-        AppTextField(
-            controller: _latitude,
-            label: text.latitude,
-            validator: (v) => Validators.optionalRange(v, 90),
-            keyboardType: number),
-        AppTextField(
-            controller: _longitude,
-            label: text.longitude,
-            validator: (v) => Validators.optionalRange(v, 180),
-            keyboardType: number),
+        FarmLocationEditor(
+          latitude: _latitude, longitude: _longitude,
+          searchQuery: () => [
+            _village.text.trim(), _district.text.trim(), _province.text.trim(), 'Pakistan',
+          ].where((value) => value.isNotEmpty).join(', '),
+        ),
+        const SizedBox(height: 16),
         FilledButton(
           onPressed: saving ? null : _submit,
           child: Text(text.save),

@@ -9,6 +9,177 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get zoomIn => "Zoom in";
+
+  @override
+  String get zoomOut => "Zoom out";
+
+  @override
+  String get signInWelcome => "Welcome back";
+
+  @override
+  String get signInSubtitle => "Sign in to manage your farms and stay on top of your season.";
+
+  @override
+  String get signUpTitle => "Start growing smarter";
+
+  @override
+  String get signUpSubtitle => "Create your account and bring all your farming records together.";
+
+  @override
+  String get signInTab => "Sign in";
+
+  @override
+  String get signUpTab => "Sign up";
+
+  @override
+  String get joinTeam => "Join as a farming professional";
+
+  @override
+  String get partnerTitle => "Make a difference in agriculture";
+
+  @override
+  String get partnerSubtitle => "Apply to support farmers. Your application will be reviewed by an administrator.";
+
+  @override
+  String get authPhotoHeadline => "Grow with confidence.";
+
+  @override
+  String get authPhotoSubtitle => "Your fields, crops and decisions — all in one place.";
+
+  @override
+  String get dashboardIntro => "Here is how your farm is doing today.";
+
+  @override
+  String get waterTrend => "Water usage";
+
+  @override
+  String get last7Days => "7 days";
+
+  @override
+  String get last30Days => "30 days";
+
+  @override
+  String get waterTrendHelp => "Recorded and estimated water use";
+
+  @override
+  String get cropMix => "Crop portfolio";
+
+  @override
+  String get cropMixHelp => "Active crops by type";
+
+  @override
+  String get noWaterTrend => "Record an irrigation to start seeing your water usage.";
+
+  @override
+  String get geminiAdvisor => "Gemini crop advisor";
+
+  @override
+  String get geminiPowered => "Powered by Google Gemini";
+
+  @override
+  String get askGemini => "Ask Gemini";
+
+  @override
+  String get farmLocation => "Farm location";
+
+  @override
+  String get locationDescription => "Save the coordinates of your field to inspect its surroundings and satellite imagery.";
+
+  @override
+  String get locationNotSet => "No location saved yet";
+
+  @override
+  String get locationSavedLabel => "Location selected";
+
+  @override
+  String get useCurrentLocation => "Use current location";
+
+  @override
+  String get locating => "Getting location…";
+
+  @override
+  String get locationPermission => "Allow location access to use your device position, or enter coordinates manually.";
+
+  @override
+  String get locationUnavailable => "Device location is unavailable. Turn on location services or enter coordinates manually.";
+
+  @override
+  String get locationOffline => "Map imagery requires an internet connection. You can still save coordinates.";
+
+  @override
+  String get openSatellite => "Open satellite map";
+
+  @override
+  String get openMapSearch => "Find farm on map";
+
+  @override
+  String get satelliteHelp => "Explore your field in Google Maps satellite view. Copy coordinates back here to save them.";
+
+  @override
+  String get coordinatePairRequired => "Enter both latitude and longitude, or leave both empty.";
+
+  @override
+  String get copyCoordinates => "Copy coordinates";
+
+  @override
+  String get coordinatesCopied => "Coordinates copied";
+
+  @override
+  String get mapOpenFailed => "Could not open the map. Check your browser or connection.";
+
+  @override
+  String get mapIllustration => "Illustrative field photo, not satellite imagery.";
+
+  @override
+  String get viewSatellite => "Satellite view";
+
+  @override
+  String get locationPrivacy => "Location is requested only when you tap the button. Opening the map sends the selected location to Google Maps.";
+
+  @override
+  String get farmDashboard => "Farm overview";
+
+  @override
+  String get farmLocationManage => "Locate your fields";
+
+  @override
+  String get farmLocationDesc => "Save field coordinates and explore satellite imagery.";
+
+  @override
+  String get fieldMapSetup => "Field mapping";
+
+  @override
+  String get locationAccuracy => "Device location is an estimate, not a surveyed boundary.";
+
+  @override
+  String get editLocation => "Edit location";
+
+  @override
+  String get locationInputHint => "Paste coordinates (latitude, longitude)";
+
+  @override
+  String get locationUseCoordinates => "Use coordinates";
+
+  @override
+  String get locationInvalid => "Enter valid latitude and longitude.";
+
+  @override
+  String get farmAnalytics => "Farm analytics";
+
+  @override
+  String get fieldCount => "Mapped fields";
+
+  @override
+  String get upcomingIrrigation => "Next irrigation";
+
+  @override
+  String get farmMapNoKey => "Open Google Maps for satellite imagery. No map API key is required.";
+
+  @override
+  String get authPartnerApply => "Apply for a professional role";
+
+  @override
   String get appName => 'ZaraiSaathi';
 
   @override
@@ -750,10 +921,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get privacyText =>
-      'ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google\'s Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain.';
-  @override
-  String get farmOverview => 'Farm overview';
+  String get privacyText => "ZaraiSaathi stores your name, email, phone, village, district and your farm, crop, irrigation and question records in Google Firebase, to run the app. An advisor you choose, your village facilitator and the administrator can see your records. When you use the AI advisor, your question, any photo you attach and farm details (without your name, phone or GPS) are sent to Google's Gemini service. We do not sell your data or show adverts. You can delete your account and records from your profile screen. Activity log entries kept by administrators may remain. Farm locations are optional and are saved with farm records. Device location is requested only on your action. Opening Google Maps or the optional MapTiler preview shares the selected location with that provider.";
 
   @override
   String get quickActions => 'Quick actions';
