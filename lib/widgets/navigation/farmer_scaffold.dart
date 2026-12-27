@@ -7,6 +7,8 @@ import '../../core/routes/app_routes.dart';
 import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../common/account_actions.dart';
+import '../common/brand_header.dart';
+import '../common/gemini_badge.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
 
@@ -33,14 +35,16 @@ class FarmerScaffold extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final pages = [
-      (AppRoutes.homeName('farmer'), Icons.dashboard, text.dashboard),
-      (AppRoutes.farms, Icons.agriculture, text.farms),
+      (AppRoutes.homeName('farmer'), Icons.space_dashboard_outlined, text.dashboard),
+      (AppRoutes.farms, Icons.landscape_outlined, text.farms),
       (AppRoutes.crops, Icons.grass, text.crops),
-      (AppRoutes.irrigation, Icons.water_drop, text.irrigation),
-      (AppRoutes.water, Icons.bar_chart, text.water),
+      (AppRoutes.irrigation, Icons.water_drop_outlined, text.irrigation),
+      (AppRoutes.water, Icons.insights_outlined, text.water),
     ];
     // A facilitator sees "back" instead of the farmer's account links.
     final acting = context.watch<ActingFarmer>().farmer;
+    final colors = Theme.of(context).colorScheme;
+    final profile = context.watch<AuthViewModel>().profile;
 
     final links = <(IconData, String, VoidCallback)>[
       (Icons.auto_awesome, text.aiAdvisor, () => context.goNamed(AppRoutes.ai)),
@@ -87,20 +91,9 @@ class FarmerScaffold extends StatelessWidget {
     }
 
     List<Widget> menu() => [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-            child: Row(children: [
-              Image.asset('assets/images/logo.png', width: 42, height: 42,
-                errorBuilder: (_, _, _) => const Icon(Icons.agriculture, size: 36)),
-              const SizedBox(width: 10),
-              Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(text.appName, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                  Text(text.tagline, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              )),
-            ]),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(12, 20, 12, 22),
+            child: BrandHeader(markSize: 37, showTagline: false),
           ),
           const Divider(),
           for (var i = 0; i < pages.length; i++)
@@ -112,7 +105,7 @@ class FarmerScaffold extends StatelessWidget {
             ),
           const Divider(),
           for (final (icon, label, onTap) in links)
-            ListTile(leading: Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
+            ListTile(leading: icon == Icons.auto_awesome ? const GeminiMark() : Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
         ];
 
     final content = Column(
@@ -122,7 +115,7 @@ class FarmerScaffold extends StatelessWidget {
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
+              constraints: const BoxConstraints(maxWidth: 1440),
               child: body,
             ),
           ),
@@ -130,20 +123,59 @@ class FarmerScaffold extends StatelessWidget {
       ],
     );
 
+    Widget profileAction() => IconButton(
+      tooltip: text.editProfile,
+      onPressed: () => context.goNamed(AppRoutes.profileName('farmer')),
+      icon: CircleAvatar(
+        radius: 17,
+        backgroundColor: colors.primaryContainer,
+        child: Text((profile?.name.trim().isNotEmpty ?? false)
+          ? profile!.name.trim().characters.first.toUpperCase() : 'F',
+          style: TextStyle(color: colors.onPrimaryContainer, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(acting == null ? title : '$title - ${acting.name}'),
-        actions: const [SyncButton()],
+      appBar: wide ? null : AppBar(
+        title: Text(acting == null ? title : '$title – ${acting.name}'),
+        actions: [const SyncButton(), if (acting == null) profileAction()],
       ),
       floatingActionButton: floatingActionButton,
-      drawer: wide ? null : Drawer(child: ListView(children: menu())),
+      drawer: wide ? null : Drawer(
+        backgroundColor: colors.surface,
+        child: SafeArea(child: ListView(padding: const EdgeInsets.all(10), children: menu())),
+      ),
       body: wide
-          ? Row(
-              children: [
-                SizedBox(width: 240, child: ListView(children: menu())),
-                const VerticalDivider(width: 1),
-                Expanded(child: content),
-              ],
+          ? SafeArea(
+              child: Row(
+                children: [
+                  Container(
+                    width: 235,
+                    color: colors.surface,
+                    child: ListView(padding: const EdgeInsets.all(11), children: menu()),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Container(
+                          color: colors.surface,
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                          child: Row(children: [
+                            Expanded(child: Text(acting == null ? title : '$title – ${acting.name}',
+                              style: Theme.of(context).textTheme.titleLarge)),
+                            const SyncButton(),
+                            if (acting == null) profileAction(),
+                          ]),
+                        ),
+                        const Divider(height: 1),
+                        Expanded(child: content),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             )
           : content,
       bottomNavigationBar: wide || selected == null

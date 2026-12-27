@@ -6,6 +6,7 @@ import '../../core/localization/generated/app_localizations.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/utils/farm_labels.dart';
 import '../../models/farm_model.dart';
+import '../../services/location/farm_location.dart';
 import '../../viewmodels/farm_viewmodel.dart';
 import '../../widgets/cards/list_state.dart';
 import '../../widgets/common/farm_photos.dart';
@@ -92,7 +93,7 @@ class _FarmListViewState extends State<FarmListView> {
                           padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
-                              const FarmPhoto(FarmPhotos.landscape,
+                              const FarmPhoto(FarmPhotos.aerial,
                                   width: 78, height: 78, radius: 12),
                               const SizedBox(width: 12),
                               Expanded(child: Column(
@@ -111,6 +112,12 @@ class _FarmListViewState extends State<FarmListView> {
                                       color: Theme.of(context).colorScheme.primary,
                                     ),
                                   ),
+                                  if (FarmCoordinates.fromValues(farm.latitude, farm.longitude) != null)
+                                    Row(children: [
+                                      Icon(Icons.location_on_outlined, size: 13, color: Theme.of(context).colorScheme.primary),
+                                      const SizedBox(width: 3),
+                                      Flexible(child: Text(text.locationSavedLabel, style: Theme.of(context).textTheme.labelSmall)),
+                                    ]),
                                 ],
                               )),
                               const SizedBox(width: 8),

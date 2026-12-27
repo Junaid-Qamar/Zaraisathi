@@ -9,6 +9,177 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get zoomIn => "قریب کریں";
+
+  @override
+  String get zoomOut => "دور کریں";
+
+  @override
+  String get signInWelcome => "خوش آمدید";
+
+  @override
+  String get signInSubtitle => "اپنے کھیتوں اور فصلوں کی دیکھ بھال کے لیے سائن ان کریں۔";
+
+  @override
+  String get signUpTitle => "بہتر کاشت کا آغاز کریں";
+
+  @override
+  String get signUpSubtitle => "اکاؤنٹ بنائیں اور اپنی کاشت کے تمام ریکارڈ ایک جگہ رکھیں۔";
+
+  @override
+  String get signInTab => "سائن ان";
+
+  @override
+  String get signUpTab => "سائن اپ";
+
+  @override
+  String get joinTeam => "زرعی ماہر کے طور پر شامل ہوں";
+
+  @override
+  String get partnerTitle => "زراعت کی بہتری میں اپنا کردار ادا کریں";
+
+  @override
+  String get partnerSubtitle => "کسانوں کی مدد کے لیے درخواست دیں۔ منتظم آپ کی درخواست کا جائزہ لے گا۔";
+
+  @override
+  String get authPhotoHeadline => "اعتماد کے ساتھ کاشت کریں۔";
+
+  @override
+  String get authPhotoSubtitle => "آپ کے کھیت، فصلیں اور فیصلے — سب ایک جگہ۔";
+
+  @override
+  String get dashboardIntro => "آج اپنے کھیتوں کی صورتحال دیکھیں۔";
+
+  @override
+  String get waterTrend => "پانی کا استعمال";
+
+  @override
+  String get last7Days => "۷ دن";
+
+  @override
+  String get last30Days => "۳۰ دن";
+
+  @override
+  String get waterTrendHelp => "درج شدہ اور تخمینی پانی کا استعمال";
+
+  @override
+  String get cropMix => "فصلوں کی اقسام";
+
+  @override
+  String get cropMixHelp => "زیرِ کاشت فصلوں کی تعداد";
+
+  @override
+  String get noWaterTrend => "پانی کے استعمال کا گراف دیکھنے کے لیے آبپاشی کا ریکارڈ شامل کریں۔";
+
+  @override
+  String get geminiAdvisor => "جیمینائی فصل مشیر";
+
+  @override
+  String get geminiPowered => "گوگل جیمینائی کی مدد سے";
+
+  @override
+  String get askGemini => "جیمینائی سے پوچھیں";
+
+  @override
+  String get farmLocation => "کھیت کا مقام";
+
+  @override
+  String get locationDescription => "کھیت کے ارد گرد کی جگہ اور سیٹلائٹ تصویر دیکھنے کے لیے اس کے نقاط محفوظ کریں۔";
+
+  @override
+  String get locationNotSet => "ابھی مقام محفوظ نہیں ہوا";
+
+  @override
+  String get locationSavedLabel => "مقام منتخب ہے";
+
+  @override
+  String get useCurrentLocation => "موجودہ مقام استعمال کریں";
+
+  @override
+  String get locating => "مقام حاصل کیا جا رہا ہے…";
+
+  @override
+  String get locationPermission => "مقام کی اجازت دیں یا نقاط خود درج کریں۔";
+
+  @override
+  String get locationUnavailable => "مقام دستیاب نہیں۔ مقام کی سہولت آن کریں یا نقاط خود درج کریں۔";
+
+  @override
+  String get locationOffline => "نقشے کی تصویر کے لیے انٹرنیٹ ضروری ہے۔ آپ پھر بھی نقاط محفوظ کر سکتے ہیں۔";
+
+  @override
+  String get openSatellite => "سیٹلائٹ نقشہ کھولیں";
+
+  @override
+  String get openMapSearch => "نقشے پر کھیت تلاش کریں";
+
+  @override
+  String get satelliteHelp => "گوگل نقشے میں کھیت کی سیٹلائٹ تصویر دیکھیں۔ نقاط یہاں درج کر کے محفوظ کریں۔";
+
+  @override
+  String get coordinatePairRequired => "عرض بلد اور طول بلد دونوں درج کریں یا دونوں خالی چھوڑ دیں۔";
+
+  @override
+  String get copyCoordinates => "نقاط نقل کریں";
+
+  @override
+  String get coordinatesCopied => "نقاط نقل ہو گئے";
+
+  @override
+  String get mapOpenFailed => "نقشہ نہیں کھل سکا۔ براؤزر یا انٹرنیٹ چیک کریں۔";
+
+  @override
+  String get mapIllustration => "یہ کھیت کی مثالی تصویر ہے، سیٹلائٹ تصویر نہیں۔";
+
+  @override
+  String get viewSatellite => "سیٹلائٹ منظر";
+
+  @override
+  String get locationPrivacy => "مقام صرف بٹن دبانے پر حاصل کیا جاتا ہے۔ نقشہ کھولنے پر منتخب مقام گوگل نقشے کو بھیجا جاتا ہے۔";
+
+  @override
+  String get farmDashboard => "کھیتوں کا جائزہ";
+
+  @override
+  String get farmLocationManage => "اپنے کھیت تلاش کریں";
+
+  @override
+  String get farmLocationDesc => "کھیت کے نقاط محفوظ کریں اور سیٹلائٹ تصاویر دیکھیں۔";
+
+  @override
+  String get fieldMapSetup => "کھیت کا نقشہ";
+
+  @override
+  String get locationAccuracy => "ڈیوائس کا مقام تخمینہ ہے، زمین کی پیمائش نہیں۔";
+
+  @override
+  String get editLocation => "مقام تبدیل کریں";
+
+  @override
+  String get locationInputHint => "نقاط پیسٹ کریں (عرض بلد، طول بلد)";
+
+  @override
+  String get locationUseCoordinates => "نقاط استعمال کریں";
+
+  @override
+  String get locationInvalid => "درست عرض بلد اور طول بلد درج کریں۔";
+
+  @override
+  String get farmAnalytics => "زرعی تجزیہ";
+
+  @override
+  String get fieldCount => "نقشے پر محفوظ کھیت";
+
+  @override
+  String get upcomingIrrigation => "اگلی آبپاشی";
+
+  @override
+  String get farmMapNoKey => "سیٹلائٹ تصویر کے لیے گوگل نقشہ کھولیں۔ نقشے کی API کلید ضروری نہیں۔";
+
+  @override
+  String get authPartnerApply => "پیشہ ورانہ کردار کے لیے درخواست دیں";
+
+  @override
   String get appName => 'زرعی ساتھی';
 
   @override

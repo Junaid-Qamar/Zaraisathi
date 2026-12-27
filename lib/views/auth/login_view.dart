@@ -6,7 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/utils/validators.dart';
 import '../../widgets/common/account_actions.dart';
 import '../../widgets/forms/app_fields.dart';
-import '../../widgets/forms/form_page.dart';
+import '../../widgets/forms/auth_page.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -39,8 +39,10 @@ class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return FormPage(
-      title: text.login,
+    return AuthPage(
+      signUp: false,
+      title: text.signInWelcome,
+      subtitle: text.signInSubtitle,
       formKey: _formKey,
       children: [
         AppTextField(
@@ -48,17 +50,24 @@ class _LoginViewState extends State<LoginView> {
           label: text.email,
           validator: Validators.email,
           keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          prefixIcon: Icons.mail_outline,
         ),
         PasswordField(
           controller: _password,
           label: text.password,
           validator: Validators.required,
+          autofillHints: const [AutofillHints.password],
         ),
-        SubmitButton(label: text.login, onPressed: _submit),
-        TextButton(
-          onPressed: () => context.goNamed(AppRoutes.forgotPassword),
-          child: Text(text.forgotPassword),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: () => context.goNamed(AppRoutes.forgotPassword),
+            child: Text(text.forgotPassword),
+          ),
         ),
+        const SizedBox(height: 8),
+        SubmitButton(label: text.signInTab, onPressed: _submit),
       ],
     );
   }

@@ -206,3 +206,8 @@ ZaraiSaathi/
 ```
 
 No real Firebase credentials or student personal data are included. The interface is built in Flutter; it is not a static dashboard template.
+
+### Farm mapping
+The original Flutter app supports optional farm GPS coordinates and Google
+Maps satellite links without a map API key. For optional inline satellite
+preview and manual acceptance checks, see [Field mapping](docs/FIELD_MAPPING.md).

@@ -16,6 +16,10 @@ import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 import '../../widgets/cards/crop_card.dart';
 import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/gemini_badge.dart';
+import '../../widgets/charts/dashboard_charts.dart';
+import '../../core/theme/app_theme.dart';
+import '../../services/location/farm_location.dart';
 import '../../models/crop_model.dart';
 
 class FarmerDashboardView extends StatelessWidget {
@@ -36,13 +40,14 @@ class FarmerDashboardView extends StatelessWidget {
     final headline = Theme.of(context).textTheme.titleLarge;
 
     final upcoming = irrigation.upcoming
-        .where((s) => crops.byId(s.cropId) != null);
+        .where((s) => crops.byId(s.cropId) != null).toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
     // In-app reminder: anything planned for today or earlier.
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     final due = upcoming.where((s) => s.date.isBefore(tomorrow)).length;
     final monthWater = WaterAnalytics.inRange(irrigation.records,
-            now.subtract(const Duration(days: 30)), now)
+            DateTime(now.year, now.month, now.day - 29), now)
         .fold(0.0, (sum, r) => sum + r.litres);
 
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -56,19 +61,34 @@ class FarmerDashboardView extends StatelessWidget {
       (Icons.support_agent, text.askAdvisor, AppRoutes.askAdvisor),
       (Icons.menu_book_outlined, text.guidance, AppRoutes.guidance),
     ];
-    final metrics = <(IconData, String, String, String)>[
-      (Icons.agriculture_outlined, text.totalFarms, number.format(summary.totalFarms), AppRoutes.farms),
-      (Icons.square_foot, text.cultivatedArea, '${area.format(summary.cultivatedAcres)} ${text.unitAcre}', AppRoutes.farms),
-      (Icons.grass, text.activeCrops, number.format(summary.activeCrops), AppRoutes.crops),
-      (Icons.event_outlined, text.upcoming,
-        irrigation.isLoading || irrigation.hasError || upcoming.isEmpty
-            ? '—' : DateFormat.yMMMd(locale).format(upcoming.first.date),
-        AppRoutes.irrigation),
+    final metrics = <(IconData, String, String, String, Color)>[
+      (Icons.landscape_outlined, text.totalFarms, farms.hasError ? '—' : number.format(summary.totalFarms), AppRoutes.farms, AppTheme.deepGreen),
+      (Icons.square_foot, text.cultivatedArea, farms.hasError || crops.hasError ? '—' : '${area.format(summary.cultivatedAcres)} ${text.unitAcre}', AppRoutes.farms, AppTheme.harvestGold),
+      (Icons.grass, text.activeCrops, crops.hasError ? '—' : number.format(summary.activeCrops), AppRoutes.crops, AppTheme.jade),
       (Icons.water_drop_outlined, text.water30Days,
         irrigation.recordsLoading || irrigation.recordsHasError
             ? '—' : '${number.format(monthWater.round())} ${text.litres}',
-        AppRoutes.water),
+        AppRoutes.water, AppTheme.waterBlue),
     ];
+    final mapped = farms.items.where((farm) => FarmCoordinates.fromValues(farm.latitude, farm.longitude) != null).length;
+    final greeting = name.isEmpty ? text.welcomeUser : '${text.welcomeUser}, $name';
+    final aiPanel = DashboardAiPanel(title: text.geminiAdvisor, subtitle: text.aiIntro,
+      onTap: () => context.goNamed(AppRoutes.ai));
+    final waterChart = DashboardWaterChart(
+      records: irrigation.records, now: now,
+      loading: irrigation.recordsLoading, error: irrigation.recordsHasError,
+      onOpen: () => context.goNamed(AppRoutes.water),
+      onRecord: () => context.goNamed(AppRoutes.recordNew),
+    );
+    final cropChart = DashboardCropChart(
+      crops: crops.items, onOpen: () => context.goNamed(AppRoutes.crops),
+      onAdd: () => context.goNamed(AppRoutes.cropNew),
+    );
+    final locationPanel = _FarmMapCard(
+      count: farms.hasError ? '—' : number.format(mapped),
+      onTap: () => context.goNamed(farms.items.isEmpty ? AppRoutes.farmNew : AppRoutes.farms),
+    );
+
 
     return FarmerScaffold(
       title: text.dashboard,
@@ -76,15 +96,41 @@ class FarmerDashboardView extends StatelessWidget {
       body: farms.isLoading || crops.isLoading
           ? const Center(child: CircularProgressIndicator())
           : LayoutBuilder(builder: (context, constraints) {
-              final desktop = constraints.maxWidth >= 700;
+              final desktop = constraints.maxWidth >= 760;
               return ListView(
                 padding: EdgeInsets.symmetric(horizontal: desktop ? 28 : 16, vertical: 20),
                 children: [
-                  DashboardHero(
-                    title: name.isEmpty ? text.welcomeUser : '${text.welcomeUser}, $name',
-                    subtitle: text.tagline,
-                    date: DateFormat.yMMMMd(locale).format(now),
+                  Row(
+                    children: [
+                      Expanded(child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(greeting, style: Theme.of(context).textTheme.headlineMedium,
+                            maxLines: 2, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 4),
+                          Text(text.dashboardIntro, style: TextStyle(color: colors.onSurfaceVariant)),
+                        ],
+                      )),
+                      if (desktop)
+                        FilledButton.icon(onPressed: () => context.goNamed(AppRoutes.farmNew),
+                          icon: const Icon(Icons.add), label: Text(text.addFarm)),
+                    ],
                   ),
+                  const SizedBox(height: 17),
+                  if (desktop)
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(flex: 6, child: DashboardHero(
+                        title: text.tagline, subtitle: text.farmOverview,
+                        date: DateFormat.yMMMMd(locale).format(now))),
+                      const SizedBox(width: 14),
+                      Expanded(flex: 4, child: aiPanel),
+                    ])
+                  else ...[
+                    DashboardHero(title: text.tagline, subtitle: text.farmOverview,
+                      date: DateFormat.yMMMMd(locale).format(now)),
+                    const SizedBox(height: 12),
+                    aiPanel,
+                  ],
                   const SizedBox(height: 22),
                   if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError)
                     Card(
@@ -110,22 +156,41 @@ class FarmerDashboardView extends StatelessWidget {
                   Text(text.farmOverview, style: headline?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   DashboardTileGrid(
-                    minTileWidth: 142,
-                    stretchLast: true,
+                    minTileWidth: 140,
+                    maxColumns: 4,
+                    stretchLast: false,
                     children: [
-                      for (final (icon, label, value, route) in metrics)
+                      for (final (icon, label, value, route, tint) in metrics)
                         DashboardMetricTile(
-                          icon: icon, label: label, value: value,
+                          icon: icon, label: label, value: value, tint: tint,
                           onTap: () => context.goNamed(route),
                         ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  DashboardAiPanel(
-                    title: text.aiAdvisor,
-                    subtitle: text.aiIntro,
-                    onTap: () => context.goNamed(AppRoutes.ai),
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.event_available_outlined, color: AppTheme.harvestGold),
+                      title: Text(text.upcomingIrrigation),
+                      subtitle: Text(irrigation.isLoading || irrigation.hasError ? '—'
+                        : upcoming.isEmpty ? text.nothingScheduled : DateFormat.yMMMd(locale).format(upcoming.first.date)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.goNamed(AppRoutes.irrigation),
+                    ),
                   ),
+                  const SizedBox(height: 22),
+                  Text(text.farmAnalytics, style: headline),
+                  const SizedBox(height: 12),
+                  if (desktop)
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(flex: 6, child: waterChart),
+                      const SizedBox(width: 14),
+                      Expanded(flex: 4, child: cropChart),
+                    ])
+                  else ...[waterChart, const SizedBox(height: 12), cropChart],
+                  const SizedBox(height: 16),
+                  locationPanel,
                   if (summary.totalFarms == 0 && !farms.hasError) ...[
                     const SizedBox(height: 12),
                     Card(
@@ -142,7 +207,8 @@ class FarmerDashboardView extends StatelessWidget {
                   Text(text.quickActions, style: headline?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   DashboardTileGrid(
-                    minTileWidth: 142,
+                    minTileWidth: 130,
+                    maxColumns: 3,
                     children: [
                       for (final (icon, label, route) in actions)
                         Card(
@@ -273,7 +339,7 @@ class DashboardHero extends StatelessWidget {
       return ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: SizedBox(
-          height: (wide ? 250.0 : 222.0) + (scale - 1) * 95,
+          height: (wide ? 215.0 : 180.0) + (scale - 1) * 95,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -307,7 +373,7 @@ class DashboardHero extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: white.copyWith(fontSize: wide ? 32 : 25, fontWeight: FontWeight.w800)),
+                            style: white.copyWith(fontSize: wide ? 30 : 23, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 5),
                         Text(subtitle, style: white.copyWith(fontSize: 14),
                             maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -339,31 +405,36 @@ class DashboardAiPanel extends StatelessWidget {
     final colors = theme.colorScheme;
     return Card(
       margin: EdgeInsets.zero,
-      color: colors.primaryContainer,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: const ValueKey('dashboard-gemini'),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.auto_awesome, color: colors.onPrimaryContainer),
-                  const SizedBox(height: 8),
-                  Text(title, style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700, color: colors.onPrimaryContainer)),
-                  const SizedBox(height: 4),
-                  Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onPrimaryContainer)),
-                ],
-              )),
-              const SizedBox(width: 12),
-              const FarmPhoto('assets/images/photos/other.jpg',
-                  width: 80, height: 94, radius: 14),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, color: colors.onPrimaryContainer),
+              Row(children: [
+                Container(
+                  decoration: BoxDecoration(color: const Color(0xFFE9F0FF), borderRadius: BorderRadius.circular(13)),
+                  padding: const EdgeInsets.all(9), child: const GeminiMark(size: 24),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                Icon(Icons.arrow_outward, color: colors.primary, size: 19),
+              ]),
+              const SizedBox(height: 9),
+              const GeminiBadge(),
+              const SizedBox(height: 8),
+              Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+              const SizedBox(height: 12),
+              Row(children: [
+                const FarmPhoto('assets/images/photos/other.jpg', width: 65, height: 53, radius: 10),
+                const SizedBox(width: 12),
+                Expanded(child: Text(AppLocalizations.of(context).askGemini,
+                  style: theme.textTheme.labelLarge?.copyWith(color: colors.primary, fontWeight: FontWeight.w800))),
+                Icon(Icons.chevron_right, color: colors.primary),
+              ]),
             ],
           ),
         ),
@@ -374,11 +445,12 @@ class DashboardAiPanel extends StatelessWidget {
 
 /// Responsive wrap that grows with text size instead of forcing a fixed height.
 class DashboardTileGrid extends StatelessWidget {
-  const DashboardTileGrid({super.key, required this.children, required this.minTileWidth, this.stretchLast = false});
+  const DashboardTileGrid({super.key, required this.children, required this.minTileWidth, this.stretchLast = false, this.maxColumns = 5});
 
   final List<Widget> children;
   final double minTileWidth;
   final bool stretchLast;
+  final int maxColumns;
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +459,7 @@ class DashboardTileGrid extends StatelessWidget {
       final width = constraints.maxWidth;
       final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
       final minimum = minTileWidth * textScale.clamp(1.0, 1.6);
-      final columns = ((width + gap) / (minimum + gap)).floor().clamp(1, 5).toInt();
+      final columns = ((width + gap) / (minimum + gap)).floor().clamp(1, maxColumns).toInt();
       final tileWidth = (width - (columns - 1) * gap) / columns;
       return Wrap(
         spacing: gap,
@@ -408,13 +480,14 @@ class DashboardTileGrid extends StatelessWidget {
 class DashboardMetricTile extends StatelessWidget {
   const DashboardMetricTile({
     super.key, required this.icon, required this.label,
-    required this.value, required this.onTap,
+    required this.value, required this.onTap, this.tint = AppTheme.deepGreen,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final VoidCallback onTap;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
@@ -434,16 +507,16 @@ class DashboardMetricTile extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: colors.primaryContainer,
+                    color: tint.withAlpha(25),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, size: 21, color: colors.onPrimaryContainer),
+                  child: Icon(icon, size: 23, color: theme.brightness == Brightness.dark ? colors.primary : tint),
                 ),
                 const Spacer(),
                 Icon(Icons.chevron_right, color: colors.outline, size: 18),
               ]),
               const SizedBox(height: 12),
-              Text(value, style: theme.textTheme.titleLarge?.copyWith(
+              Text(value, style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colors.onSurface,
               )),
@@ -453,6 +526,41 @@ class DashboardMetricTile extends StatelessWidget {
               )),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FarmMapCard extends StatelessWidget {
+  const _FarmMapCard({required this.count, required this.onTap});
+  final String count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(13),
+          child: Row(children: [
+            const FarmPhoto(FarmPhotos.aerial, width: 92, height: 105, radius: 12),
+            const SizedBox(width: 13),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(text.farmLocationManage, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(text.farmLocationDesc, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 7),
+              Text('$count · ${text.fieldCount}', style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+            ])),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right),
+          ]),
         ),
       ),
     );

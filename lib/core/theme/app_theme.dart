@@ -1,90 +1,98 @@
 import 'package:flutter/material.dart';
 
-/// Central theme: change colors and shapes here, not inside screens.
+/// Warm agricultural neutrals, with a rich forest-green primary and jade accent.
 abstract final class AppTheme {
-  static const deepGreen = Color(0xFF18543A);
-  static const leafGreen = Color(0xFF86C982);
+  static const deepGreen = Color(0xFF145842);
+  static const leafGreen = Color(0xFFA6D8AE);
+  static const waterBlue = Color(0xFF438CB2);
+  static const harvestGold = Color(0xFFB57B22);
+  static const jade = Color(0xFF2D907B);
 
-  static final ThemeData light = _build(
-    Brightness.light,
-    background: const Color(0xFFF6F8F4),
-  );
+  static final ThemeData light = _build(Brightness.light);
+  static final ThemeData dark = _build(Brightness.dark);
 
-  static final ThemeData dark = _build(
-    Brightness.dark,
-    background: const Color(0xFF111A15),
-  );
-
-  static ThemeData _build(Brightness brightness, {required Color background}) {
-    final isLight = brightness == Brightness.light;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: deepGreen,
-      brightness: brightness,
-    ).copyWith(
-      primary: isLight ? deepGreen : leafGreen,
-      onPrimary: isLight ? Colors.white : const Color(0xFF12341E),
+  static ThemeData _build(Brightness brightness) {
+    final light = brightness == Brightness.light;
+    final bg = light ? const Color(0xFFF5F6F0) : const Color(0xFF121C18);
+    final surface = light ? Colors.white : const Color(0xFF1C2A24);
+    final border = light ? const Color(0xFFE0E6DD) : const Color(0xFF34453B);
+    final scheme = ColorScheme.fromSeed(seedColor: deepGreen, brightness: brightness).copyWith(
+      primary: light ? deepGreen : leafGreen,
+      onPrimary: light ? Colors.white : const Color(0xFF123A29),
+      primaryContainer: light ? const Color(0xFFE4F1DC) : const Color(0xFF294E39),
+      onPrimaryContainer: light ? const Color(0xFF174933) : const Color(0xFFD1ECCD),
+      secondary: light ? jade : const Color(0xFF8CD8C5),
+      tertiary: light ? harvestGold : const Color(0xFFF1C27A),
+      surface: surface,
+      onSurface: light ? const Color(0xFF202E25) : const Color(0xFFE9F2EA),
+      onSurfaceVariant: light ? const Color(0xFF64746A) : const Color(0xFFB9C9BD),
+      outlineVariant: border,
     );
-
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+    final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(13));
+    OutlineInputBorder inputBorder(Color color, {double width = 1}) =>
+        OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color, width: width));
+    return base.copyWith(
+      scaffoldBackgroundColor: bg,
+      textTheme: base.textTheme.copyWith(
+        headlineLarge: base.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.9),
+        headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6),
+        titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
+        titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.4),
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: bg,
+        foregroundColor: scheme.onSurface,
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
-          color: scheme.onSurface,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-        ),
+        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 21, fontWeight: FontWeight.w700),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 0,
-        backgroundColor: isLight ? Colors.white : const Color(0xFF1B2820),
+        elevation: 2,
+        height: 68,
+        backgroundColor: surface,
         indicatorColor: scheme.primaryContainer,
-        labelTextStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-        ),
+        labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
       ),
       listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         selectedColor: scheme.primary,
-        selectedTileColor: scheme.primaryContainer.withAlpha(130),
+        selectedTileColor: scheme.primaryContainer,
+        iconColor: scheme.onSurfaceVariant,
       ),
       cardTheme: CardThemeData(
+        color: surface,
         elevation: 0,
-        color: isLight ? Colors.white : const Color(0xFF1B2820),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: border)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isLight ? Colors.white : const Color(0xFF1B2820),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        fillColor: surface,
+        labelStyle: TextStyle(color: scheme.onSurfaceVariant),
+        border: inputBorder(border),
+        enabledBorder: inputBorder(border),
+        focusedBorder: inputBorder(scheme.primary, width: 1.6),
+        errorBorder: inputBorder(scheme.error),
+        focusedErrorBorder: inputBorder(scheme.error, width: 1.6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
       ),
-      // Tall buttons are easier to tap.
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          shape: buttonShape,
-        ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 48), shape: shape,
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      )),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 46), shape: shape, side: BorderSide(color: border),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+      )),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          shape: buttonShape,
-        ),
-      ),
+      dividerTheme: DividerThemeData(color: border, thickness: 1),
     );
   }
 }

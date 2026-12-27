@@ -36,3 +36,10 @@ service; they do not submit a live farming photo or personal data to Gemini.
 Use the App Check setup in [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Register
 local debug tokens privately and use production attestation for release.
 Never commit debug tokens or secret keys.
+
+Product refresh: verify the compact sign-in/sign-up switch, farmer creation,
+professional role applications (still admin-approved), language switch,
+privacy page, profile appearance settings and password reset. Check water
+range selection and crop mix against known records. See FIELD_MAPPING.md for
+location and satellite acceptance checks; no real GPS or third-party map call
+is made in the automated tests.
