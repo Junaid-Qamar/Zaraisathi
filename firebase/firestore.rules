@@ -1,0 +1,276 @@
+rules_version = '2';
+
+// Everything is closed unless a rule below opens it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && myProfile().role == 'admin'
+        && myProfile().status == 'active';
+    }
+
+    function validDetails(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.phone is string && data.phone.size() <= 20
+        && data.village is string && data.village.size() <= 80
+        && data.district is string && data.district.size() <= 80;
+    }
+
+    function isActive(role) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && myProfile().role == role
+        && myProfile().status == 'active';
+    }
+
+    function userDoc(id) {
+      return get(/databases/$(database)/documents/users/$(id)).data;
+    }
+
+    // The farmer, or the facilitator assigned to that farmer.
+    // Administrators can manage every farmer's records.
+    function canManage(ownerId) {
+      return isAdmin()
+        || (ownerId == request.auth.uid && isActive('farmer'))
+        || (isActive('facilitator')
+          && userDoc(ownerId).get('facilitatorId', '') == request.auth.uid);
+    }
+
+    // Plus the advisor whom the farmer chose.
+    function canView(ownerId) {
+      return canManage(ownerId)
+        || (isActive('advisor')
+          && userDoc(ownerId).get('advisorId', '') == request.auth.uid);
+    }
+
+    // A new record must belong to its creator, with honest timestamps.
+    function validNew() {
+      return canManage(request.resource.data.userId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // An edit may not change the owner or the creation record.
+    function validEdit() {
+      return canManage(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // The farm must belong to the same farmer as the record.
+    function ownsFarm(farmId) {
+      return get(/databases/$(database)/documents/farms/$(farmId)).data.userId
+        == request.resource.data.userId;
+    }
+
+    function validFarm(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.area is number && data.area > 0;
+    }
+
+    function validCrop(data) {
+      return data.area is number && data.area > 0 && ownsFarm(data.farmId);
+    }
+
+    match /farms/{farmId} {
+      allow read: if resource.data.userId == request.auth.uid
+        || canView(resource.data.userId);
+      allow create: if validNew()
+        && validFarm(request.resource.data);
+      allow update: if validEdit()
+        && validFarm(request.resource.data);
+      allow delete: if resource.data.userId == request.auth.uid
+        || canManage(resource.data.userId);
+    }
+
+    match /crops/{cropId} {
+      allow read: if resource.data.userId == request.auth.uid
+        || canView(resource.data.userId);
+      allow create: if validNew()
+        && validCrop(request.resource.data);
+      allow update: if validEdit()
+        && validCrop(request.resource.data);
+      allow delete: if resource.data.userId == request.auth.uid
+        || canManage(resource.data.userId);
+    }
+
+    function validSchedule(data) {
+      return ownsFarm(data.farmId)
+        && data.estimatedLitres is number && data.estimatedLitres >= 0
+        && data.status in ['scheduled', 'completed'];
+    }
+
+    match /irrigation_schedules/{id} {
+      allow read: if resource.data.userId == request.auth.uid
+        || canView(resource.data.userId);
+      allow create: if validNew()
+        && validSchedule(request.resource.data);
+      allow update: if validEdit()
+        && validSchedule(request.resource.data);
+      // The chosen advisor may adjust the date and add a note.
+      allow update: if canView(resource.data.userId) && isActive('advisor')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['date', 'advisorNote', 'updatedAt', 'updatedBy'])
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if resource.data.userId == request.auth.uid
+        || canManage(resource.data.userId);
+    }
+
+    // Records can be added or removed, never silently changed.
+    match /irrigation_records/{id} {
+      allow read: if resource.data.userId == request.auth.uid
+        || canView(resource.data.userId);
+      allow create: if validNew()
+        && ownsFarm(request.resource.data.farmId)
+        && request.resource.data.litres is number
+        && request.resource.data.litres >= 0
+        && request.resource.data.isEstimate is bool;
+      allow delete: if resource.data.userId == request.auth.uid
+        || canManage(resource.data.userId);
+    }
+
+    function signedBy() {
+      return request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    match /advisor_requests/{id} {
+      allow delete: if resource.data.farmerId == request.auth.uid
+        || canManage(resource.data.farmerId);
+      allow read: if signedIn() && (resource.data.advisorId == request.auth.uid
+        || resource.data.farmerId == request.auth.uid
+        || canManage(resource.data.farmerId) || isAdmin());
+      allow create: if canManage(request.resource.data.farmerId) && signedBy()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.question is string
+        && request.resource.data.question.size() <= 1000
+        && userDoc(request.resource.data.farmerId).get('advisorId', '')
+             == request.resource.data.advisorId;
+      // Only the status changes: the advisor reviews, the farmer side closes.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && ((isActive('advisor') && resource.data.advisorId == request.auth.uid
+              && request.resource.data.status in ['underReview', 'answered'])
+          || (canManage(resource.data.farmerId)
+              && request.resource.data.status == 'closed'));
+    }
+
+    match /advisor_responses/{id} {
+      allow delete: if resource.data.farmerId == request.auth.uid
+        || canManage(resource.data.farmerId);
+      allow read: if signedIn() && (resource.data.advisorId == request.auth.uid
+        || resource.data.farmerId == request.auth.uid
+        || canManage(resource.data.farmerId));
+      allow create: if isActive('advisor') && signedBy()
+        && request.resource.data.advisorId == request.auth.uid
+        && get(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.advisorId
+             == request.auth.uid
+        && get(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.farmerId
+             == request.resource.data.farmerId;
+    }
+
+    match /advisors/{id} {
+      allow read: if signedIn();
+      allow delete: if signedIn() && request.auth.uid == id;
+      allow write: if isAdmin();
+    }
+
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow create: if (isAdmin() || isActive('advisor')) && signedBy();
+      allow delete: if isAdmin()
+        || (isActive('advisor') && resource.data.createdBy == request.auth.uid);
+    }
+
+    match /villages/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /guidance_categories/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Written by the app as an audit aid; not tamper-proof.
+    match /activity_logs/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && signedBy();
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin()
+        || (resource.data.get('advisorId', '') == request.auth.uid
+          && isActive('advisor'))
+        || (resource.data.get('facilitatorId', '') == request.auth.uid
+          && isActive('facilitator')));
+
+      // A facilitator registers a farmer who consented and has no account.
+      allow create: if isActive('facilitator') && signedBy()
+        && request.resource.data.role == 'farmer'
+        && request.resource.data.status == 'active'
+        && request.resource.data.facilitatorId == request.auth.uid
+        && request.resource.data.consent == true
+        && request.resource.data.email == ''
+        && validDetails(request.resource.data);
+
+      // Nobody can sign up as admin, and only farmers start as active.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+             'name', 'phone', 'village', 'district', 'email', 'role', 'status',
+             'createdAt', 'updatedAt', 'createdBy', 'updatedBy'])
+        && validDetails(request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && ((request.resource.data.role == 'farmer'
+              && request.resource.data.status == 'active')
+            || (request.resource.data.role in ['advisor', 'facilitator']
+              && request.resource.data.status == 'pending'))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.createdBy == userId
+        && request.resource.data.updatedBy == userId;
+
+      // Owners edit their details only. Role and status are protected.
+      allow update: if (signedIn()
+          && request.auth.uid == userId
+          && resource.data.status != 'suspended'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+               ['name', 'phone', 'village', 'district', 'advisorId',
+                'updatedAt', 'updatedBy'])
+          && validDetails(request.resource.data)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == userId)
+        // The assigned facilitator may choose an advisor for the farmer.
+        || (isActive('facilitator')
+          && resource.data.get('facilitatorId', '') == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+               ['advisorId', 'updatedAt', 'updatedBy']))
+        // Admins approve, suspend, reactivate and assign.
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+               ['name', 'phone', 'village', 'district', 'role', 'status',
+                'advisorId', 'facilitatorId', 'updatedAt', 'updatedBy']));
+
+      // Suspended users cannot delete themselves and sign up again.
+      allow delete: if isAdmin()
+        || (signedIn() && request.auth.uid == userId
+          && resource.data.status != 'suspended');
+    }
+  }
+}
