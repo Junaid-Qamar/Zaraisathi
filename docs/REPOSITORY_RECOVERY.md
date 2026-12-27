@@ -18,6 +18,6 @@ The existing English demo can be opened with `flutter run -d chrome --dart-defin
 
 ## Quality gate
 
-GitHub Actions runs localization generation, analyzer, widget/unit/domain checks, two web builds, Android debug build and the existing records-workspace emulator rules tests. This is a debug artifact, not a signed Play Store release. Tests do not prove the real Firebase project or on-device browser behavior; verify those with authorized development credentials before release. No Firebase rules were deployed by this repair.
+GitHub Actions runs localization generation, analyzer, widget/unit/domain checks, two web builds, Android debug build and emulator rules tests for both the original and records workspaces. This is a debug artifact, not a signed Play Store release. Tests do not prove the real Firebase project or on-device browser behavior; verify those with authorized development credentials before release. No Firebase rules were deployed by this repair.
 
 Dashboard improvements retain the original village image, logo, agricultural colors, navigation, metrics, AI and advisor features, and Urdu translations. Metric and action tiles fit available width and report data errors instead of inventing statistics.

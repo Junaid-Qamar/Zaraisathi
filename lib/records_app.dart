@@ -44,7 +44,7 @@ class _StartupState extends State<Startup> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     onGenerateTitle:
-        (context) => AppLocalizations.of(context)?.appTitle ?? 'ZaraiSaathi',
+        (context) => AppLocalizations.of(context).appName,
     debugShowCheckedModeBanner: false,
     theme: appTheme(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
