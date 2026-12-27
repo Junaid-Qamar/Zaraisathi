@@ -15,11 +15,17 @@ class SectionScaffold extends StatefulWidget {
     required this.role,
     required this.title,
     required this.sections,
+    this.selectedIndex,
+    this.onSectionSelected,
+    this.maxContentWidth = 1000,
   });
 
   final String role;
   final String title;
   final List<(IconData, String, Widget)> sections;
+  final int? selectedIndex;
+  final ValueChanged<int>? onSectionSelected;
+  final double maxContentWidth;
 
   @override
   State<SectionScaffold> createState() => _SectionScaffoldState();
@@ -33,6 +39,14 @@ class _SectionScaffoldState extends State<SectionScaffold> {
     final text = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 900;
     final several = widget.sections.length > 1;
+    final selected = widget.selectedIndex ?? _index;
+    void select(int i) {
+      if (widget.onSectionSelected != null) {
+        widget.onSectionSelected!(i);
+      } else {
+        setState(() => _index = i);
+      }
+    }
 
     final content = Column(
       children: [
@@ -41,8 +55,8 @@ class _SectionScaffoldState extends State<SectionScaffold> {
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: widget.sections[_index].$3,
+              constraints: BoxConstraints(maxWidth: widget.maxContentWidth),
+              child: widget.sections[selected].$3,
             ),
           ),
         ),
@@ -79,8 +93,8 @@ class _SectionScaffoldState extends State<SectionScaffold> {
                 NavigationRail(
                   extended: true,
                   leading: const SizedBox(width: 200, child: Padding(padding: EdgeInsets.all(12), child: BrandHeader(markSize: 34, showTagline: false))),
-                  selectedIndex: _index,
-                  onDestinationSelected: (i) => setState(() => _index = i),
+                  selectedIndex: selected,
+                  onDestinationSelected: select,
                   destinations: [
                     for (final (icon, label, _) in widget.sections)
                       NavigationRailDestination(
@@ -95,8 +109,8 @@ class _SectionScaffoldState extends State<SectionScaffold> {
       bottomNavigationBar: wide || !several
           ? null
           : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
+              selectedIndex: selected,
+              onDestinationSelected: select,
               destinations: [
                 for (final (icon, label, _) in widget.sections)
                   NavigationDestination(icon: Icon(icon), label: label),

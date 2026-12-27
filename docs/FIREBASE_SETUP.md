@@ -29,7 +29,15 @@ Console menu names change from time to time; look for the closest match.
 
    Then run:
 
-       firebase deploy --only firestore --project YOUR_PROJECT_ID
+       firebase deploy --config firebase.json --only firestore:rules,firestore:indexes --project YOUR_PROJECT_ID
+
+   **Important:** the default app uses `firebase/firestore.rules`. Never deploy
+   `firebase.records.json` to this app's project; that file belongs to the
+   separate records workspace and can prevent advisor approvals, directory
+   reads and announcement publishing. To update the default app's existing
+   Firestore rules without changing Storage or indexes, run:
+
+       firebase deploy --config firebase.json --only firestore:rules --project YOUR_PROJECT_ID
 
 7. **Authorized domains** (Authentication > Settings): `localhost` is used for
    development. Add your hosting domain when you deploy. If `localhost` is not
@@ -93,3 +101,27 @@ Official guidance:
 
 Model names are in `lib/services/ai/ai_service.dart`. Google retires models,
 so consult the current AI Logic model list if a model becomes unavailable.
+
+
+## Administrator and advisor workflow verification
+
+After deploying the original app's rules to its actual Firebase project:
+
+1. Sign in with a verified, active administrator. Approve the pending advisor.
+   The server transaction updates the user status, public advisor directory
+   and activity log together. If an active advisor is missing from the
+   directory, use **Restore advisor directory** from that user's actions.
+2. The advisor can check approval status without signing out. Sign in as a
+   verified farmer, select the approved advisor, choose a category, type a
+   question, and submit it. The list updates from Firestore.
+3. On the advisor account, use **Questions** to start review or reply and
+   **Farmers** to see consenting farmers' records and advise on planned irrigation.
+4. Publish an announcement from the admin or advisor Guidance page; the
+   farmer's Guidance page should show it. Admins may manage villages and
+   categories too. Only the author or administrator may delete an announcement.
+
+These cross-account actions require a server acknowledgement (online). Farm
+records retain their existing offline write queue. A permission error
+requires checking the project's deployed rules and the administrator's
+verified active profile; do not loosen rules or disable App Check to work
+around it. The GitHub pipeline verifies the original schema in its emulator.

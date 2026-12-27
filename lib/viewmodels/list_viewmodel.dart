@@ -27,21 +27,25 @@ abstract class ListViewModel<T> extends ChangeNotifier {
   bool _hasError = false;
   bool _isSaving = false;
   bool _disposed = false;
+  Object? _lastWriteError;
 
   List<T> get items => _items;
   bool get isLoading => _isLoading;
   bool get hasError => _hasError;
   bool get isSaving => _isSaving;
+  Object? get lastWriteError => _lastWriteError;
 
   @protected
   Future<bool> write(Future<void> Function() action) async {
     if (_isSaving) return false;
     _isSaving = true;
+    _lastWriteError = null;
     notifyListeners();
     try {
       await action();
       return true;
     } catch (error) {
+      _lastWriteError = error;
       debugPrint('Saving failed: $error');
       return false;
     } finally {

@@ -103,6 +103,17 @@ class AuthViewModel extends ChangeNotifier {
   Future<bool> completeProfile(ProfileDetails details, UserRole role) =>
       _run(() => _users.createProfile(_user!, details, role));
 
+  Future<bool> refreshProfile() => _run(() async {
+        final uid = _user?.uid;
+        if (uid == null) throw StateError('Not signed in');
+        final profile = await _users.fetchProfile(uid);
+        if (_user?.uid == uid) {
+          _profile = profile;
+          _profileLoaded = true;
+          notifyListeners();
+        }
+      });
+
   Future<bool> updateProfile(ProfileDetails details) =>
       _run(() => _users.updateProfile(_user!.uid, details));
 

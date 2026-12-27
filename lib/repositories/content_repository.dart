@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/advice_model.dart';
-import 'firestore_write.dart';
 import 'stamps.dart';
 
 /// Announcements, villages, guidance categories and activity logs.
@@ -25,6 +24,7 @@ class FirestoreContentRepository implements ContentRepository {
                 title: doc.data()['title'] as String? ?? '',
                 detail: doc.data()['detail'] as String? ?? '',
                 tag: doc.data()['tag'] as String? ?? '',
+                createdBy: doc.data()['createdBy'] as String? ?? '',
                 createdAt: (doc.data()['createdAt'] as Timestamp?)?.toDate(),
               ),
           ]..sort((a, b) => (b.createdAt ?? DateTime.now())
@@ -32,13 +32,22 @@ class FirestoreContentRepository implements ContentRepository {
 
   @override
   Future<void> add(String collection,
-          {required String title, String detail = '', String tag = ''}) =>
-      finishWrite(_db.collection(collection).doc().set(
-          {'title': title, 'detail': detail, 'tag': tag, ...stamps(isNew: true)}));
+      {required String title, String detail = '', String tag = ''}) {
+    final ref = _db.collection(collection).doc();
+    return _db.runTransaction<void>((transaction) async {
+      transaction.set(ref, {'title': title.trim(), 'detail': detail.trim(),
+        'tag': tag, ...stamps(isNew: true)});
+    }, timeout: const Duration(seconds: 20));
+  }
 
   @override
-  Future<void> delete(String collection, String id) =>
-      finishWrite(_db.collection(collection).doc(id).delete());
+  Future<void> delete(String collection, String id) {
+    final ref = _db.collection(collection).doc(id);
+    return _db.runTransaction<void>((transaction) async {
+      final item = await transaction.get(ref);
+      if (item.exists) transaction.delete(ref);
+    }, timeout: const Duration(seconds: 20));
+  }
 
   @override
   Future<int> count(String collection) async =>

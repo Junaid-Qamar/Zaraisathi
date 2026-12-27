@@ -48,6 +48,7 @@ class ContentItem {
     required this.title,
     this.detail = '',
     this.tag = '',
+    this.createdBy = '',
     this.createdAt,
   });
 
@@ -55,5 +56,6 @@ class ContentItem {
   final String title;
   final String detail;
   final String tag;
+  final String createdBy;
   final DateTime? createdAt;
 }

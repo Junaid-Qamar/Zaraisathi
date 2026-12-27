@@ -64,39 +64,53 @@ class AdvisorFarmerView extends StatelessWidget {
 
         return FormPage(
           title: text.farmers,
+          maxWidth: 820,
           children: [
-            if (farms.hasError || crops.hasError) Text(text.errorUnknown),
+            if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError) Text(text.errorUnknown),
+            if (farms.isLoading || crops.isLoading || irrigation.isLoading || irrigation.recordsLoading)
+              const LinearProgressIndicator(),
             Text(text.farms, style: headline),
+            if (!farms.isLoading && farms.items.isEmpty && !farms.hasError) Text(text.noFarms),
             for (final farm in farms.items)
-              ListTile(
+              Card(child: ListTile(
+                leading: const Icon(Icons.landscape_outlined),
                 title: Text(farm.name),
                 subtitle: Text(
                     '${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}'),
-              ),
+              )),
+            const SizedBox(height: 12),
             Text(text.crops, style: headline),
+            if (!crops.isLoading && crops.items.isEmpty && !crops.hasError) Text(text.noCrops),
             for (final crop in crops.items)
-              ListTile(
+              Card(child: ListTile(
+                leading: const Icon(Icons.grass_outlined),
                 title: Text(text.cropTitle(crop)),
                 subtitle: Text(
                     '${text.stageName(crop.stage)} · ${formatDate(crop.plantingDate)}'),
-              ),
+              )),
+            const SizedBox(height: 12),
             Text(text.upcoming, style: headline),
+            if (!irrigation.isLoading && irrigation.upcoming.isEmpty && !irrigation.hasError) Text(text.nothingScheduled),
             for (final s in irrigation.upcoming)
-              ListTile(
+              Card(child: ListTile(
+                leading: const Icon(Icons.event_available_outlined),
                 title: Text(cropName(s.cropId)),
                 subtitle: Text('${formatDate(s.date)} ${s.advisorNote}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.edit_calendar),
                   onPressed: () => adjust(s),
                 ),
-              ),
+              )),
+            const SizedBox(height: 12),
             Text(text.history, style: headline),
+            if (!irrigation.recordsLoading && irrigation.records.isEmpty && !irrigation.recordsHasError) Text(text.noWaterData),
             for (final r in irrigation.records)
-              ListTile(
+              Card(child: ListTile(
+                leading: const Icon(Icons.water_drop_outlined),
                 title: Text(cropName(r.cropId)),
                 subtitle: Text(
                     '${formatDate(r.date)} · ${r.litres.round()} ${text.litres}'),
-              ),
+              )),
           ],
         );
       }),

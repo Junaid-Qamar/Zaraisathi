@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/advice_model.dart';
-import 'firestore_write.dart';
 import 'stamps.dart';
 
 /// [field] is "farmerId" or "advisorId": which side is looking.
@@ -70,34 +69,55 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
                   .compareTo(b.createdAt ?? DateTime.now())));
 
   @override
-  Future<void> ask(AdviceRequest r) =>
-      finishWrite(_db.collection('advisor_requests').doc().set({
+  Future<void> ask(AdviceRequest r) {
+    final ref = _db.collection('advisor_requests').doc();
+    return _db.runTransaction<void>((transaction) async {
+      final farmer = await transaction.get(_db.collection('users').doc(r.farmerId));
+      final advisor = await transaction.get(_db.collection('advisors').doc(r.advisorId));
+      if (!farmer.exists || farmer.data()?['advisorId'] != r.advisorId ||
+          !advisor.exists) {
+        throw StateError('Selected advisor is unavailable');
+      }
+      transaction.set(ref, {
         'farmerId': r.farmerId,
-        'farmerName': r.farmerName,
+        'farmerName': farmer.data()!['name'],
         'advisorId': r.advisorId,
         'category': r.category.name,
-        'question': r.question,
+        'question': r.question.trim(),
         'status': RequestStatus.pending.name,
         ...stamps(isNew: true),
-      }));
+      });
+    }, timeout: const Duration(seconds: 20));
+  }
 
   @override
-  Future<void> setStatus(String requestId, RequestStatus status) =>
-      finishWrite(_db.collection('advisor_requests').doc(requestId).update(
-          {'status': status.name, ...stamps(isNew: false)}));
+  Future<void> setStatus(String requestId, RequestStatus status) {
+    final ref = _db.collection('advisor_requests').doc(requestId);
+    return _db.runTransaction<void>((transaction) async {
+      final current = await transaction.get(ref);
+      if (!current.exists || current.data()?['status'] == 'closed') {
+        throw StateError('Question is closed or unavailable');
+      }
+      transaction.update(ref, {'status': status.name, ...stamps(isNew: false)});
+    }, timeout: const Duration(seconds: 20));
+  }
 
   @override
   Future<void> respond(AdviceRequest request, String message) {
-    final batch = _db.batch();
-    batch.set(_db.collection('advisor_responses').doc(), {
-      'requestId': request.id,
-      'farmerId': request.farmerId,
-      'advisorId': request.advisorId,
-      'message': message,
-      ...stamps(isNew: true),
-    });
-    batch.update(_db.collection('advisor_requests').doc(request.id),
+    final response = _db.collection('advisor_responses').doc();
+    final ref = _db.collection('advisor_requests').doc(request.id);
+    return _db.runTransaction<void>((transaction) async {
+      final current = await transaction.get(ref);
+      if (!current.exists || current.data()?['status'] == 'closed') {
+        throw StateError('Question is closed or unavailable');
+      }
+      transaction.set(response, {
+        'requestId': request.id, 'farmerId': current.data()!['farmerId'],
+        'advisorId': current.data()!['advisorId'], 'message': message.trim(),
+        ...stamps(isNew: true),
+      });
+      transaction.update(ref,
         {'status': RequestStatus.answered.name, ...stamps(isNew: false)});
-    return finishWrite(batch.commit());
+    }, timeout: const Duration(seconds: 20));
   }
 }

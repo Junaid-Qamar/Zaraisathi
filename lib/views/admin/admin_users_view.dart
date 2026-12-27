@@ -50,7 +50,8 @@ class _AdminUsersPanelState extends State<AdminUsersPanel> {
       ],
     ));
     if (confirmed != true || !mounted) return;
-    await report(context, list.run(() => widget.repository.setAccountStatus(user, status)));
+    await reportLiveWrite(context, list, () => widget.repository.setAccountStatus(user, status),
+      success: status == AccountStatus.active ? text.accountApproved : text.saved);
   }
 
   @override
@@ -74,12 +75,14 @@ class _AdminUsersPanelState extends State<AdminUsersPanel> {
             if (choice == 'activate' || choice == 'suspend') {
               await _changeStatus(user, choice == 'activate' ? AccountStatus.active : AccountStatus.suspended, list);
             } else {
-              await report(context, list.run(() => widget.repository.assignFacilitator(user.uid, choice)));
+              await reportLiveWrite(context, list, () => widget.repository.assignFacilitator(user.uid, choice), success: text.saved);
             }
           },
           itemBuilder: (_) => [
             if (user.status != AccountStatus.active)
-              PopupMenuItem(value: 'activate', child: Text(text.activate)),
+              PopupMenuItem(value: 'activate', child: Text(text.activate))
+            else if (user.role == UserRole.advisor)
+              PopupMenuItem(value: 'activate', child: Text(text.restoreAdvisorDirectory)),
             if (user.status != AccountStatus.suspended)
               PopupMenuItem(value: 'suspend', child: Text(text.suspend)),
             if (user.role == UserRole.farmer)

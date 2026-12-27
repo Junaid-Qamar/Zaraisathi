@@ -12,123 +12,165 @@ import '../../repositories/advisor_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
+import '../../viewmodels/connectivity_viewmodel.dart';
 import '../../viewmodels/live_list.dart';
-import '../../widgets/common/text_dialog.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 
-/// Choose an advisor (which gives them access) and ask questions.
+/// Select an approved advisor and explicitly submit a question.
 class AskAdvisorView extends StatelessWidget {
   const AskAdvisorView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final repository = locator<AdvisorRepository>();
-    final acting = context.watch<ActingFarmer>().farmer;
-    final farmerId =
-        acting?.uid ?? context.read<AuthViewModel>().user!.uid;
-
-    return StreamBuilder<UserModel?>(
-      // Live, so a newly chosen advisor shows at once.
-      stream: locator<UserRepository>().watchProfile(farmerId),
-      builder: (context, snapshot) {
-        final farmer = snapshot.data;
-        return MultiProvider(
-          providers: [
-            ChangeNotifierProvider(
-              create: (_) =>
-                  LiveList<AdvisorEntry>(repository.watchDirectory()),
-            ),
-            ChangeNotifierProvider(
-              create: (_) => LiveList<AdviceRequest>(
-                  repository.watchRequests('farmerId', farmerId)),
-            ),
-          ],
-          child: Builder(builder: (context) {
-            final text = AppLocalizations.of(context);
-            final advisors = context.watch<LiveList<AdvisorEntry>>();
-            final requests = context.watch<LiveList<AdviceRequest>>();
-            final advisorId = farmer?.advisorId ?? '';
-            final known = advisors.items.any((a) => a.id == advisorId);
-
-            Future<void> ask(QuestionCategory category) async {
-              final input = await askText(context,
-                  title: text.categoryName(category), label: text.question);
-              if (input == null || !context.mounted) return;
-              await report(
-                context,
-                requests.run(() => repository.ask(AdviceRequest(
-                      farmerId: farmerId,
-                      farmerName: farmer!.name,
-                      advisorId: advisorId,
-                      category: category,
-                      question: input.$1,
-                    ))),
-              );
-            }
-
-            return FarmerScaffold(
-              title: text.askAdvisor,
-              selected: null,
-              body: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('$advisorId $known'),
-                    value: known ? advisorId : null,
-                    decoration:
-                        InputDecoration(labelText: text.chooseAdvisor),
-                    items: [
-                      for (final a in advisors.items)
-                        DropdownMenuItem(
-                            value: a.id,
-                            child: Text('${a.name} - ${a.district}')),
-                    ],
-                    onChanged: (id) {
-                      if (id == null) return;
-                      report(
-                        context,
-                        advisors.run(() => locator<UserRepository>()
-                            .setAdvisor(farmerId, id)),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  Text(advisors.items.isEmpty
-                      ? text.noAdvisors
-                      : text.advisorConsent),
-                  const SizedBox(height: 16),
-                  if (farmer != null && known)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final category in QuestionCategory.values)
-                          ActionChip(
-                            avatar: const Icon(Icons.add),
-                            label: Text(text.categoryName(category)),
-                            onPressed: () => ask(category),
-                          ),
-                      ],
-                    ),
-                  const Divider(height: 32),
-                  for (final request in requests.items)
-                    Card(
-                      child: ListTile(
-                        title: Text(request.question),
-                        subtitle: Text(
-                            '${text.categoryName(request.category)} · ${text.statusName(request.status)}'),
-                        onTap: () => context.goNamed(
-                          AppRoutes.farmerRequest,
-                          pathParameters: {'requestId': request.id},
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          }),
-        );
-      },
+    final farmerId = context.watch<ActingFarmer>().farmer?.uid ??
+        context.watch<AuthViewModel>().user?.uid;
+    if (farmerId == null) return const Scaffold();
+    final text = AppLocalizations.of(context);
+    return MultiProvider(
+      key: ValueKey(farmerId),
+      providers: [
+        ChangeNotifierProvider(create: (_) => LiveList<AdvisorEntry>(repository.watchDirectory())),
+        ChangeNotifierProvider(create: (_) => LiveList<AdviceRequest>(repository.watchRequests('farmerId', farmerId))),
+      ],
+      child: FarmerScaffold(title: text.askAdvisor, selected: null,
+        body: AdvisorQuestionPanel(farmerId: farmerId, users: locator<UserRepository>(),
+          repository: repository, onOpenRequest: (id) => context.goNamed(
+            AppRoutes.farmerRequest, pathParameters: {'requestId': id}))),
     );
+  }
+}
+
+/// The draft remains on screen when an assignment or request is rejected.
+class AdvisorQuestionPanel extends StatefulWidget {
+  const AdvisorQuestionPanel({super.key, required this.farmerId,
+    required this.users, required this.repository, required this.onOpenRequest});
+  final String farmerId;
+  final UserRepository users;
+  final AdvisorRepository repository;
+  final ValueChanged<String> onOpenRequest;
+
+  @override
+  State<AdvisorQuestionPanel> createState() => _AdvisorQuestionPanelState();
+}
+
+class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
+  late final Stream<UserModel?> _profile = widget.users.watchProfile(widget.farmerId);
+  final _question = TextEditingController();
+  final _form = GlobalKey<FormState>();
+  QuestionCategory _category = QuestionCategory.irrigation;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final advisors = context.watch<LiveList<AdvisorEntry>>();
+    final requests = context.watch<LiveList<AdviceRequest>>();
+    final online = context.watch<ConnectivityViewModel>().isOnline;
+
+    return StreamBuilder<UserModel?>(stream: _profile, builder: (context, snapshot) {
+      final farmer = snapshot.data;
+      final selected = farmer?.advisorId ?? '';
+      final known = advisors.items.any((a) => a.id == selected);
+      final ready = farmer != null && !snapshot.hasError && !advisors.hasError &&
+          !advisors.isLoading && online && !advisors.isSaving && !requests.isSaving;
+      return ListView(padding: const EdgeInsets.all(20), children: [
+        Text(text.askAdvisor, style: theme.textTheme.headlineMedium),
+        const SizedBox(height: 6),
+        Text(text.advisorRequestIntro, style: TextStyle(color: colors.onSurfaceVariant)),
+        const SizedBox(height: 18),
+        Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(text.chooseAdvisor, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 12),
+            if (snapshot.connectionState == ConnectionState.waiting || advisors.isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (snapshot.hasError || advisors.hasError || farmer == null)
+              Text(text.writePermissionDenied, style: TextStyle(color: colors.error))
+            else if (advisors.items.isEmpty)
+              Text(text.noAdvisors)
+            else ...[
+              InputDecorator(
+                decoration: InputDecoration(labelText: text.roleAdvisor),
+                child: DropdownButtonHideUnderline(child: DropdownButton<String>(
+                  key: const ValueKey('advisor-directory-select'), value: known ? selected : null,
+                  hint: Text(text.chooseAdvisor), isExpanded: true,
+                  items: [for (final a in advisors.items) DropdownMenuItem(
+                    value: a.id, child: Text('${a.name} · ${a.district}', overflow: TextOverflow.ellipsis))],
+                  onChanged: !ready ? null : (id) async {
+                    if (id != null && id != selected) {
+                      await reportLiveWrite(context, advisors,
+                        () => widget.users.setAdvisor(widget.farmerId, id), success: text.advisorSelected);
+                    }
+                  },
+                )),
+              ),
+              const SizedBox(height: 8),
+              Text(text.advisorConsent, style: theme.textTheme.bodySmall),
+            ],
+            if (advisors.isSaving) ...[const SizedBox(height: 10), const LinearProgressIndicator()],
+            if (!online) Text(text.writeConnectionRequired, style: TextStyle(color: colors.error)),
+          ]),
+        )),
+        const SizedBox(height: 14),
+        Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
+          child: Form(key: _form, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(text.advisorNewQuestion, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final category in QuestionCategory.values) ChoiceChip(
+                key: ValueKey('advisor-category-${category.name}'),
+                label: Text(text.categoryName(category)),
+                selected: _category == category,
+                onSelected: requests.isSaving ? null : (_) => setState(() => _category = category),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            TextFormField(key: const ValueKey('advisor-question-input'), controller: _question,
+              minLines: 3, maxLines: 6, maxLength: 1000,
+              decoration: InputDecoration(labelText: text.question, alignLabelWithHint: true),
+              enabled: !requests.isSaving,
+              validator: (value) => (value ?? '').trim().isEmpty ? text.errorRequired : null),
+            if (!known) Padding(padding: const EdgeInsets.only(bottom: 8),
+              child: Text(text.selectAdvisorFirst, style: TextStyle(color: colors.onSurfaceVariant))),
+            FilledButton.icon(key: const ValueKey('send-advisor-question'),
+              onPressed: ready && known ? () async {
+                if (!_form.currentState!.validate()) return;
+                final draft = _question.text.trim();
+                final ok = await reportLiveWrite(context, requests, () => widget.repository.ask(
+                  AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
+                    advisorId: selected, category: _category, question: draft)),
+                  success: text.questionSent);
+                if (ok && mounted) _question.clear();
+              } : null,
+              icon: requests.isSaving
+                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.send_outlined),
+              label: Text(text.sendQuestion)),
+          ])),
+        )),
+        const SizedBox(height: 22),
+        Text(text.requests, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 8),
+        if (requests.isLoading) const Center(child: CircularProgressIndicator())
+        else if (requests.hasError) Text(text.errorUnknown)
+        else if (requests.items.isEmpty) Text(text.nothingYet)
+        else for (final request in requests.items)
+          Card(child: ListTile(
+            leading: const Icon(Icons.question_answer_outlined),
+            title: Text(request.question, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${text.categoryName(request.category)} · ${text.statusName(request.status)}'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => widget.onOpenRequest(request.id),
+          )),
+      ]);
+    });
   }
 }
