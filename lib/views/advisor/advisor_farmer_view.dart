@@ -38,12 +38,34 @@ class AdvisorFarmerView extends StatelessWidget {
             create: (_) => IrrigationViewModel(
                 locator<IrrigationRepository>(), farmerId)),
       ],
-      child: Builder(builder: (context) {
+      child: const _FieldReview(),
+    );
+  }
+}
+
+class _FieldReview extends StatefulWidget {
+  const _FieldReview();
+
+  @override
+  State<_FieldReview> createState() => _FieldReviewState();
+}
+
+class _FieldReviewState extends State<_FieldReview> {
+  String? _farmId;
+
+  @override
+  Widget build(BuildContext context) {
         final text = AppLocalizations.of(context);
         final farms = context.watch<FarmViewModel>();
         final crops = context.watch<CropViewModel>();
         final irrigation = context.watch<IrrigationViewModel>();
         final headline = Theme.of(context).textTheme.titleLarge;
+        final selectedId = farms.items.any((f) => f.id == _farmId) ? _farmId
+          : (farms.items.isEmpty ? null : farms.items.first.id);
+        final selectedFarms = farms.items.where((f) => f.id == selectedId).toList();
+        final selectedCrops = crops.items.where((c) => c.farmId == selectedId).toList();
+        final schedules = irrigation.upcoming.where((s) => s.farmId == selectedId).toList();
+        final records = irrigation.records.where((r) => r.farmId == selectedId).toList();
 
         String cropName(String id) {
           final crop = crops.byId(id);
@@ -76,33 +98,40 @@ class AdvisorFarmerView extends StatelessWidget {
               WorkspaceStat(icon: Icons.landscape_outlined, label: text.farms,
                 value: farms.isLoading || farms.hasError ? '—' : '${farms.items.length}'),
               WorkspaceStat(icon: Icons.grass_outlined, label: text.activeCrops,
-                value: crops.isLoading || crops.hasError ? '—' : '${crops.items.where((c) => c.isActive).length}'),
+                value: crops.isLoading || crops.hasError ? '—' : '${selectedCrops.where((c) => c.isActive).length}'),
               WorkspaceStat(icon: Icons.event_available_outlined, label: text.upcoming,
-                value: irrigation.isLoading || irrigation.hasError ? '—' : '${irrigation.upcoming.length}'),
+                value: irrigation.isLoading || irrigation.hasError ? '—' : '${schedules.length}'),
             ]),
             const SizedBox(height: 16),
             if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError) Text(text.errorUnknown),
             if (farms.isLoading || crops.isLoading || irrigation.isLoading || irrigation.recordsLoading)
               const LinearProgressIndicator(),
-            Text(text.farms, style: headline),
-            if (!farms.isLoading && farms.items.isEmpty && !farms.hasError) Text(text.noFarms),
-            for (final farm in farms.items)
-              Card(child: ListTile(
-                leading: const FarmPhoto(FarmPhotos.aerial, width: 58, height: 58, radius: 10),
-                title: Text(farm.name),
-                subtitle: Text(
-                    '${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}'),
-              )),
-            const SizedBox(height: 12),
             if (farms.items.isNotEmpty && !farms.hasError) ...[
-              for (final farm in farms.items) ...[
-                FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: crops.forFarm(farm.id)),
+              DropdownButtonFormField<String>(
+                key: ValueKey('review-field-$selectedId'),
+                value: selectedId, isExpanded: true,
+                decoration: InputDecoration(labelText: text.staffSelectField, prefixIcon: const Icon(Icons.landscape_outlined)),
+                items: [for (final farm in farms.items)
+                  DropdownMenuItem(value: farm.id, child: Text(farm.name, overflow: TextOverflow.ellipsis))],
+                onChanged: (id) => setState(() => _farmId = id),
+              ),
+              const SizedBox(height: 12),
+              for (final farm in selectedFarms) ...[
+                Card(clipBehavior: Clip.antiAlias, child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const FarmPhoto(FarmPhotos.aerial, height: 130, radius: 0),
+                    ListTile(leading: const Icon(Icons.landscape_outlined), title: Text(farm.name),
+                      subtitle: Text('${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}')),
+                  ])),
                 const SizedBox(height: 12),
+                FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: selectedCrops),
+                const SizedBox(height: 18),
               ],
-            ],
+            ] else if (!farms.isLoading && !farms.hasError)
+              WorkspaceEmpty(icon: Icons.landscape_outlined, text: text.noFarms),
             Text(text.crops, style: headline),
-            if (!crops.isLoading && crops.items.isEmpty && !crops.hasError) Text(text.noCrops),
-            for (final crop in crops.items)
+            if (!crops.isLoading && selectedCrops.isEmpty && !crops.hasError) Text(text.noCrops),
+            for (final crop in selectedCrops)
               Card(child: ListTile(
                 leading: FarmPhoto(FarmPhotos.crop(crop.type), width: 58, height: 58, radius: 10),
                 title: Text(text.cropTitle(crop)),
@@ -111,21 +140,22 @@ class AdvisorFarmerView extends StatelessWidget {
               )),
             const SizedBox(height: 12),
             Text(text.upcoming, style: headline),
-            if (!irrigation.isLoading && irrigation.upcoming.isEmpty && !irrigation.hasError) Text(text.nothingScheduled),
-            for (final s in irrigation.upcoming)
+            if (!irrigation.isLoading && schedules.isEmpty && !irrigation.hasError) Text(text.nothingScheduled),
+            for (final s in schedules)
               Card(child: ListTile(
                 leading: const Icon(Icons.event_available_outlined),
                 title: Text(cropName(s.cropId)),
-                subtitle: Text('${formatDate(s.date)} ${s.advisorNote}'),
+                subtitle: Text('${formatDate(s.date)} · ${s.estimatedLitres.round()} ${text.litres}\n${s.advisorNote}'),
                 trailing: IconButton(
+                  tooltip: text.advisorNote,
                   icon: const Icon(Icons.edit_calendar),
                   onPressed: irrigation.isSaving ? null : () => adjust(s),
                 ),
               )),
             const SizedBox(height: 12),
             Text(text.history, style: headline),
-            if (!irrigation.recordsLoading && irrigation.records.isEmpty && !irrigation.recordsHasError) Text(text.noWaterData),
-            for (final r in irrigation.records)
+            if (!irrigation.recordsLoading && records.isEmpty && !irrigation.recordsHasError) Text(text.noWaterData),
+            for (final r in records)
               Card(child: ListTile(
                 leading: const Icon(Icons.water_drop_outlined),
                 title: Text(cropName(r.cropId)),
@@ -134,7 +164,5 @@ class AdvisorFarmerView extends StatelessWidget {
               )),
           ],
         );
-      }),
-    );
   }
 }

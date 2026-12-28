@@ -491,5 +491,16 @@
   "advisorFieldReview": "Field review",
   "advisorFieldReviewIntro": "Review assigned farms, crop stages, weather and irrigation plans.",
   "contentDraftRetry": "Not saved. Your draft is still here; check the connection and try again.",
-  "confirmRoleChange": "Confirm account role change"
+  "confirmRoleChange": "Confirm account role change",
+  "staffRequestBreakdown": "Request breakdown",
+  "staffOldestFirst": "Oldest first",
+  "staffNewestFirst": "Newest first",
+  "staffPendingFirst": "Pending first",
+  "staffNameOrder": "Name A–Z",
+  "staffSelectField": "Select a farm",
+  "staffSearchContent": "Search content",
+  "staffSearchFarmers": "Search farmers",
+  "staffAssignedFarmers": "Assigned farmers",
+  "staffManagedFarmers": "Village farmer services",
+  "staffContentDetail": "Content details"
 }

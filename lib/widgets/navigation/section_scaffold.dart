@@ -63,59 +63,82 @@ class _SectionScaffoldState extends State<SectionScaffold> {
       ],
     );
 
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final desktop = wide && several;
+    final toolbar = AppBar(
+      primary: !desktop,
+      automaticallyImplyLeading: false,
+      backgroundColor: colors.surface,
+      title: Text(desktop ? widget.sections[selected].$2 : widget.title, overflow: TextOverflow.ellipsis),
+      actions: [
+        const SyncButton(),
+        PopupMenuButton<String>(
+          tooltip: text.accountType,
+          icon: const Icon(Icons.account_circle_outlined),
+          onSelected: (action) {
+            if (action == 'profile') context.goNamed(AppRoutes.profileName(widget.role));
+            if (action == 'password') context.goNamed(AppRoutes.passwordName(widget.role));
+            if (action == 'logout') confirmSignOut(context);
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'profile', child: ListTile(contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.person_outline), title: Text(text.editProfile))),
+            PopupMenuItem(value: 'password', child: ListTile(contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.lock_outline), title: Text(text.changePassword))),
+            const PopupMenuDivider(),
+            PopupMenuItem(value: 'logout', child: ListTile(contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.logout), title: Text(text.logout))),
+          ],
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [
-          const SyncButton(),
-          IconButton(
-            tooltip: text.editProfile,
-            icon: const Icon(Icons.person),
-            onPressed: () =>
-                context.goNamed(AppRoutes.profileName(widget.role)),
-          ),
-          IconButton(
-            tooltip: text.changePassword,
-            icon: const Icon(Icons.lock),
-            onPressed: () =>
-                context.goNamed(AppRoutes.passwordName(widget.role)),
-          ),
-          IconButton(
-            tooltip: text.logout,
-            icon: const Icon(Icons.logout),
-            onPressed: () => confirmSignOut(context),
-          ),
+      appBar: desktop ? null : toolbar,
+      body: SafeArea(top: desktop, bottom: false,
+        child: desktop ? Row(children: [
+          SizedBox(width: 238, child: ColoredBox(color: colors.surface, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Padding(padding: EdgeInsets.fromLTRB(18, 25, 18, 12),
+                child: BrandHeader(markSize: 37, showTagline: false)),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
+                child: Text(widget.title, style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant))),
+              Expanded(child: ListView(padding: const EdgeInsets.symmetric(horizontal: 12), children: [
+                for (var i = 0; i < widget.sections.length; i++)
+                  Padding(padding: const EdgeInsets.only(bottom: 5), child: ListTile(
+                    key: ValueKey('staff-nav-$i'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                    selected: selected == i,
+                    leading: Icon(widget.sections[i].$1),
+                    title: Text(widget.sections[i].$2, style: TextStyle(
+                      fontWeight: selected == i ? FontWeight.w700 : FontWeight.w500)),
+                    onTap: () => select(i),
+                  )),
+              ])),
+              const Divider(height: 1),
+              Padding(padding: const EdgeInsets.all(12), child: ListTile(
+                leading: const Icon(Icons.account_circle_outlined), title: Text(text.editProfile),
+                onTap: () => context.goNamed(AppRoutes.profileName(widget.role)),
+              )),
+            ],
+          ))),
+          const VerticalDivider(width: 1),
+          Expanded(child: Column(children: [
+            SizedBox(height: 65, child: toolbar),
+            const Divider(height: 1),
+            Expanded(child: content),
+          ])),
+        ]) : content),
+      bottomNavigationBar: desktop || !several ? null : NavigationBar(
+        selectedIndex: selected, onDestinationSelected: select,
+        destinations: [
+          for (var i = 0; i < widget.sections.length; i++)
+            NavigationDestination(key: ValueKey('staff-nav-$i'), icon: Icon(widget.sections[i].$1),
+              label: widget.sections[i].$2),
         ],
       ),
-      body: wide && several
-          ? Row(
-              children: [
-                NavigationRail(
-                  extended: true,
-                  leading: const SizedBox(width: 200, child: Padding(padding: EdgeInsets.all(12), child: BrandHeader(markSize: 34, showTagline: false))),
-                  selectedIndex: selected,
-                  onDestinationSelected: select,
-                  destinations: [
-                    for (final (icon, label, _) in widget.sections)
-                      NavigationRailDestination(
-                          icon: Icon(icon), label: Text(label)),
-                  ],
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(child: content),
-              ],
-            )
-          : content,
-      bottomNavigationBar: wide || !several
-          ? null
-          : NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: select,
-              destinations: [
-                for (final (icon, label, _) in widget.sections)
-                  NavigationDestination(icon: Icon(icon), label: label),
-              ],
-            ),
     );
   }
 }

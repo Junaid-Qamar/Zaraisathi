@@ -1333,4 +1333,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get confirmRoleChange => "Confirm account role change";
 
+
+  @override
+  String get staffRequestBreakdown => "Request breakdown";
+
+  @override
+  String get staffOldestFirst => "Oldest first";
+
+  @override
+  String get staffNewestFirst => "Newest first";
+
+  @override
+  String get staffPendingFirst => "Pending first";
+
+  @override
+  String get staffNameOrder => "Name A–Z";
+
+  @override
+  String get staffSelectField => "Select a farm";
+
+  @override
+  String get staffSearchContent => "Search content";
+
+  @override
+  String get staffSearchFarmers => "Search farmers";
+
+  @override
+  String get staffAssignedFarmers => "Assigned farmers";
+
+  @override
+  String get staffManagedFarmers => "Village farmer services";
+
+  @override
+  String get staffContentDetail => "Content details";
+
 }

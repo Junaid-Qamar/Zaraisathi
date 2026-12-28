@@ -1331,4 +1331,38 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get confirmRoleChange => "اکاؤنٹ کا کردار تبدیل کرنے کی تصدیق کریں";
 
+
+  @override
+  String get staffRequestBreakdown => "سوالات کی صورتحال";
+
+  @override
+  String get staffOldestFirst => "پرانے پہلے";
+
+  @override
+  String get staffNewestFirst => "نئے پہلے";
+
+  @override
+  String get staffPendingFirst => "زیرِ التوا پہلے";
+
+  @override
+  String get staffNameOrder => "نام کے حساب سے";
+
+  @override
+  String get staffSelectField => "کھیت منتخب کریں";
+
+  @override
+  String get staffSearchContent => "مواد تلاش کریں";
+
+  @override
+  String get staffSearchFarmers => "کسان تلاش کریں";
+
+  @override
+  String get staffAssignedFarmers => "تفویض کردہ کسان";
+
+  @override
+  String get staffManagedFarmers => "گاؤں کے کسانوں کی خدمات";
+
+  @override
+  String get staffContentDetail => "مواد کی تفصیل";
+
 }

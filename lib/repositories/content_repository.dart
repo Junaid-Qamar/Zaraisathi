@@ -27,8 +27,12 @@ class FirestoreContentRepository implements ContentRepository {
                 createdBy: doc.data()['createdBy'] as String? ?? '',
                 createdAt: (doc.data()['createdAt'] as Timestamp?)?.toDate(),
               ),
-          ]..sort((a, b) => (b.createdAt ?? DateTime.now())
-              .compareTo(a.createdAt ?? DateTime.now())));
+          ]..sort((a, b) {
+            if (a.createdAt == null) return b.createdAt == null ? a.id.compareTo(b.id) : 1;
+            if (b.createdAt == null) return -1;
+            final result = b.createdAt!.compareTo(a.createdAt!);
+            return result == 0 ? a.id.compareTo(b.id) : result;
+          }));
 
   @override
   Future<void> add(String collection,
