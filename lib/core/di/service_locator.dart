@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../repositories/advisor_repository.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/content_repository.dart';
+import '../../repositories/community_repository.dart';
 import '../../repositories/crop_repository.dart';
 import '../../repositories/farm_repository.dart';
 import '../../repositories/irrigation_repository.dart';
@@ -58,6 +59,7 @@ Future<void> setupDependencies() async {
     () => FirestoreAdvisorRepository(),
   );
   locator.registerLazySingleton<NotificationRepository>(() => FirestoreNotificationRepository());
+  locator.registerLazySingleton<CommunityRepository>(() => FirestoreCommunityRepository());
   locator.registerLazySingleton<ContentRepository>(
     () => FirestoreContentRepository(),
   );

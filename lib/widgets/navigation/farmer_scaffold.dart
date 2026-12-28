@@ -14,6 +14,7 @@ import '../common/gemini_badge.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
 import 'workspace_rail.dart';
+import 'workspace_toolbar.dart';
 
 /// Farmer pages: a sidebar on wide screens; a drawer and bottom bar on phones.
 class FarmerScaffold extends StatelessWidget {
@@ -50,6 +51,7 @@ class FarmerScaffold extends StatelessWidget {
     final profile = context.watch<AuthViewModel>().profile;
 
     final links = <(IconData, String, VoidCallback)>[
+      if (acting == null) (Icons.groups_2_outlined, text.communityTitle, () => context.goNamed(AppRoutes.community)),
       (Icons.cloud_queue, text.waterIntelligence, () => context.goNamed(AppRoutes.waterIntelligence)),
       (Icons.groups_outlined, text.waterVillage, () => context.goNamed(AppRoutes.villageWater)),
       if (acting == null) (Icons.notifications_outlined, text.chatNotifications, () => context.goNamed(AppRoutes.waterAlerts)),
@@ -157,7 +159,10 @@ class FarmerScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: wide ? null : AppBar(
-        title: Text(acting == null ? title : '$title – ${acting.name}', overflow: TextOverflow.ellipsis),
+        backgroundColor: workspaceMobileBarBackground, foregroundColor: Colors.white,
+        systemOverlayStyle: workspaceMobileBarOverlay, titleTextStyle: workspaceMobileBarStyle,
+        titleSpacing: 0,
+        title: WorkspaceToolbarTitle(acting == null ? (selected == 0 ? text.appName : title) : '$title – ${acting.name}'),
         actions: [const SyncButton(),
           if (acting == null && profile != null && profile.role == UserRole.farmer) ConversationBell(key: ValueKey(profile.uid), profile: profile),
           if (acting == null) profileAction() else backToStaff()],

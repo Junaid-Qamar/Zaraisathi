@@ -15,6 +15,7 @@ import '../../widgets/common/brand_header.dart';
 import '../../widgets/common/offline_banner.dart';
 import '../../widgets/common/sync_button.dart';
 import '../../widgets/navigation/workspace_rail.dart';
+import '../../widgets/navigation/workspace_toolbar.dart';
 import '../shared/content_list.dart';
 import 'admin_overview_view.dart';
 import 'admin_users_view.dart';
@@ -94,8 +95,12 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
     };
     final toolbar = AppBar(
       primary: !wide, automaticallyImplyLeading: false,
-      backgroundColor: colors.surface, title: Text(wide ? sections[_section].$3 : text.roleAdmin,
-        overflow: TextOverflow.ellipsis),
+      backgroundColor: wide ? colors.surface : workspaceMobileBarBackground,
+      foregroundColor: wide ? colors.onSurface : Colors.white,
+      systemOverlayStyle: wide ? null : workspaceMobileBarOverlay,
+      titleTextStyle: wide ? null : workspaceMobileBarStyle,
+      title: wide ? Text(sections[_section].$3, overflow: TextOverflow.ellipsis)
+        : WorkspaceToolbarTitle(text.roleAdmin),
       actions: [
         const SyncButton(),
         PopupMenuButton<String>(

@@ -100,6 +100,53 @@ service cloud.firestore {
       return data.area is number && data.area > 0 && ownsFarm(data.farmId);
     }
 
+    // Community is visible only to verified, active app members. No private
+    // profile, farm, or advisor fields may be copied into public posts.
+    function communityMember() {
+      return isActive('farmer') || isActive('advisor')
+        || isActive('facilitator') || isAdmin();
+    }
+
+    function validCommunityAuthor(d, maxLength) {
+      return d.authorId == request.auth.uid
+        && d.authorName is string && d.authorName == myProfile().name
+        && d.text is string && d.text.size() > 0 && d.text.size() <= maxLength
+        && d.createdAt == request.time;
+    }
+
+    match /community_posts/{postId} {
+      allow read: if communityMember();
+      allow create: if isActive('farmer')
+        && request.resource.data.keys().hasAll(['authorId','authorName','text','photoPath','createdAt'])
+        && request.resource.data.keys().hasOnly(['authorId','authorName','text','photoPath','createdAt'])
+        && validCommunityAuthor(request.resource.data, 2000)
+        && (request.resource.data.photoPath == ''
+          || (postId.matches('^[A-Za-z0-9]{20}$') && request.resource.data.photoPath == 'communityPhotos/' + request.auth.uid + '/' + postId));
+      allow update: if false;
+      allow delete: if isAdmin() || (isActive('farmer') && resource.data.authorId == request.auth.uid);
+
+      function postExists() {
+        return exists(/databases/$(database)/documents/community_posts/$(postId));
+      }
+      match /comments/{commentId} {
+        allow read: if communityMember() && postExists();
+        allow create: if isActive('farmer') && postExists()
+          && request.resource.data.keys().hasAll(['authorId','authorName','text','createdAt'])
+          && request.resource.data.keys().hasOnly(['authorId','authorName','text','createdAt'])
+          && validCommunityAuthor(request.resource.data, 1000);
+        allow update: if false;
+        allow delete: if isAdmin() || (isActive('farmer') && resource.data.authorId == request.auth.uid);
+      }
+      match /reactions/{uid} {
+        allow read: if communityMember() && postExists();
+        allow create: if isActive('farmer') && postExists() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isActive('farmer') && uid == request.auth.uid;
+      }
+    }
+
     match /farms/{farmId} {
       // An active, verified administrator may query the entire collection.
       allow read: if isAdmin() || resource.data.userId == request.auth.uid
@@ -185,6 +232,9 @@ service cloud.firestore {
         && request.resource.data.question is string
         && request.resource.data.question.size() > 0
         && request.resource.data.question.size() <= 1000
+        && (request.resource.data.get('photoPath', '') == ''
+          || (request.auth.uid == request.resource.data.farmerId && id.matches('^[A-Za-z0-9]{20}$')
+            && request.resource.data.photoPath == 'advisorPhotos/' + request.auth.uid + '/' + id))
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && approvedAdvisor(request.resource.data.advisorId)

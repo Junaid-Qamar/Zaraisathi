@@ -11,8 +11,6 @@ import '../../repositories/content_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../viewmodels/live_list.dart';
 import '../../widgets/forms/form_page.dart';
-import '../../widgets/common/farm_photos.dart';
-import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/forms/profile_fields.dart';
 
 /// Register a farmer who has no account, with their permission.
@@ -44,9 +42,12 @@ class _RegisterManagedViewState extends State<RegisterManagedView> {
         builder: (context, villages, _) => FormPage(
           title: text.registerFarmer,
           formKey: _formKey,
-          maxWidth: 680,
+          maxWidth: 580,
+          alignTop: true,
           children: [
-            WorkspaceHero(asset: FarmPhotos.landscape, title: text.registerFarmer, subtitle: text.consent),
+            Text(text.registerFarmer, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text(text.adminProfileDetails, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 18),
             if (villages.items.isNotEmpty) ...[
               DropdownButtonFormField<String>(

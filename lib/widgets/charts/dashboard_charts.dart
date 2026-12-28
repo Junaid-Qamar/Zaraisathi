@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/farm_labels.dart';
 import '../../models/crop_model.dart';
 import '../../models/irrigation_model.dart';
@@ -13,7 +14,7 @@ import '../common/farm_photos.dart';
 class DashboardWaterChart extends StatefulWidget {
   const DashboardWaterChart({
     super.key, required this.records, required this.now,
-    required this.onOpen, required this.onRecord, this.loading = false, this.error = false,
+    required this.onOpen, required this.onRecord, this.loading = false, this.error = false, this.featured = false,
   });
   final List<WaterRecordModel> records;
   final DateTime now;
@@ -31,7 +32,10 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = widget.featured ? AppTheme.dark.copyWith(
+      colorScheme: AppTheme.dark.colorScheme.copyWith(surface: AppColors.forest, primary: const Color(0xFFC7EAC7)),
+      cardTheme: AppTheme.dark.cardTheme.copyWith(color: AppColors.forest),
+    ) : Theme.of(context);
     final colors = theme.colorScheme;
     final text = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -39,9 +43,9 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
     final values = dashboardWaterBuckets(widget.records, widget.now, days: _days);
     final total = values.fold(0.0, (sum, v) => sum + v.total.recorded + v.total.estimated);
     final maximum = values.fold(1.0, (maxValue, v) => math.max(maxValue, v.total.recorded + v.total.estimated));
-    const recorded = AppTheme.waterBlue;
+    final recorded = widget.featured ? const Color(0xFF85D79B) : AppColors.waterInk;
     final estimated = colors.tertiary;
-    return Card(
+    return Theme(data: theme, child: Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -75,7 +79,7 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
                   padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 12),
                   decoration: BoxDecoration(color: colors.surfaceContainerHighest.withAlpha(120), borderRadius: BorderRadius.circular(12)),
                   child: Column(children: [
-                    const Icon(Icons.water_drop_outlined, size: 32, color: recorded),
+                    Icon(Icons.water_drop_outlined, size: 32, color: recorded),
                     const SizedBox(height: 8),
                     Text(text.noWaterTrend, textAlign: TextAlign.center),
                     TextButton(onPressed: widget.onRecord, child: Text(text.recordWater)),
@@ -83,7 +87,7 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
                 )
               else
                 SizedBox(
-                  height: 164,
+                  height: widget.featured ? 112 : 164,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -117,7 +121,7 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
                                   const SizedBox(height: 6),
                                   Text(DateFormat.Md(locale).format(bucket.start),
                                     maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 10)),
+                                    style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant)),
                                 ],
                               ),
                             ),
@@ -135,7 +139,7 @@ class _DashboardWaterChartState extends State<DashboardWaterChart> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

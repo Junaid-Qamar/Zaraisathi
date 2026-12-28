@@ -1,7 +1,10 @@
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/advice_model.dart';
+import '../services/ai/ai_photo.dart';
 import 'stamps.dart';
 
 /// [field] is "farmerId" or "advisorId": which side is looking.
@@ -16,7 +19,14 @@ abstract class AdvisorRepository {
   Future<void> respond(AdviceRequest request, String message);
 }
 
-class FirestoreAdvisorRepository implements AdvisorRepository {
+/// Optional image support keeps in-memory repositories and existing text
+/// requests compatible. Images are accessed with authenticated Storage reads.
+abstract interface class AdvisorPhotoRepository {
+  Future<void> askWithPhoto(AdviceRequest request, AiPhoto photo);
+  Future<Uint8List?> loadRequestPhoto(String path);
+}
+class FirestoreAdvisorRepository implements AdvisorRepository, AdvisorPhotoRepository {
+  static const maxPhotoBytes = 5 * 1024 * 1024;
   FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   @override
@@ -43,6 +53,7 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
                         .asNameMap()[doc.data()['category']] ??
                     QuestionCategory.other,
                 question: doc.data()['question'] as String? ?? '',
+                photoPath: doc.data()['photoPath'] as String? ?? '',
                 status:
                     RequestStatus.values.asNameMap()[doc.data()['status']] ??
                         RequestStatus.pending,
@@ -79,25 +90,51 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
               }));
 
   @override
-  Future<void> ask(AdviceRequest r) {
+  Future<void> ask(AdviceRequest r) => _ask(r);
+
+  @override
+  Future<void> askWithPhoto(AdviceRequest r, AiPhoto photo) => _ask(r, photo: photo);
+
+  @override
+  Future<Uint8List?> loadRequestPhoto(String path) =>
+    FirebaseStorage.instance.ref(path).getData(maxPhotoBytes);
+
+  Future<void> _ask(AdviceRequest r, {AiPhoto? photo}) async {
     final ref = _db.collection('advisor_requests').doc();
-    return _db.runTransaction<void>((transaction) async {
-      final farmer = await transaction.get(_db.collection('users').doc(r.farmerId));
-      final advisor = await transaction.get(_db.collection('advisors').doc(r.advisorId));
-      if (!farmer.exists || farmer.data()?['advisorId'] != r.advisorId ||
-          !advisor.exists) {
-        throw StateError('Selected advisor is unavailable');
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Not signed in');
+    if (photo != null && photo.bytes.length > maxPhotoBytes) {
+      throw const AiPhotoException(AiPhotoProblem.tooLarge);
+    }
+    final path = photo == null ? '' : 'advisorPhotos/$uid/${ref.id}';
+    if (photo != null) {
+      await FirebaseStorage.instance.ref(path).putData(photo.bytes,
+        SettableMetadata(contentType: photo.mimeType));
+    }
+    try {
+      await _db.runTransaction<void>((transaction) async {
+        final farmer = await transaction.get(_db.collection('users').doc(r.farmerId));
+        final advisor = await transaction.get(_db.collection('advisors').doc(r.advisorId));
+        if (!farmer.exists || farmer.data()?['advisorId'] != r.advisorId || !advisor.exists) {
+          throw StateError('Selected advisor is unavailable');
+        }
+        transaction.set(ref, {
+          'farmerId': r.farmerId,
+          'farmerName': farmer.data()!['name'],
+          'advisorId': r.advisorId,
+          'category': r.category.name,
+          'question': r.question.trim(),
+          'status': RequestStatus.pending.name,
+          if (path.isNotEmpty) 'photoPath': path,
+          ...stamps(isNew: true),
+        });
+      }, timeout: const Duration(seconds: 20));
+    } catch (_) {
+      if (path.isNotEmpty) {
+        try { await FirebaseStorage.instance.ref(path).delete(); } catch (_) { /* best effort */ }
       }
-      transaction.set(ref, {
-        'farmerId': r.farmerId,
-        'farmerName': farmer.data()!['name'],
-        'advisorId': r.advisorId,
-        'category': r.category.name,
-        'question': r.question.trim(),
-        'status': RequestStatus.pending.name,
-        ...stamps(isNew: true),
-      });
-    }, timeout: const Duration(seconds: 20));
+      rethrow;
+    }
   }
 
   @override

@@ -9,6 +9,7 @@ import '../../models/user_model.dart';
 import '../../repositories/content_repository.dart';
 import '../../viewmodels/live_list.dart';
 import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 import 'admin_widgets.dart';
 
 class AdminOverview extends StatefulWidget {
@@ -78,6 +79,9 @@ class _AdminOverviewState extends State<AdminOverview> {
             tooltip: text.adminRefresh, onPressed: _refresh, icon: const Icon(Icons.refresh)),
         ]),
         const SizedBox(height: 18),
+        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent,
+          pendingCount: ready ? pending.length : null, onApprovals: () => widget.onUsers(AccountStatus.pending)),
+        const SizedBox(height: 22),
         Text(text.adminAccounts, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         AdminGrid(minWidth: 135, children: [
@@ -94,13 +98,16 @@ class _AdminOverviewState extends State<AdminOverview> {
         if (wide)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 5, child: approval), const SizedBox(width: 14),
-            Expanded(flex: 4, child: distribution),
+            Expanded(flex: 4, child: Column(children: [
+              _NewRegistrations(users: users, loading: list.isLoading, error: list.hasError),
+              const SizedBox(height: 12),
+              distribution,
+            ])),
           ])
-        else ...[approval, const SizedBox(height: 12), distribution],
+        else ...[approval, const SizedBox(height: 12), distribution, const SizedBox(height: 12),
+          _NewRegistrations(users: users, loading: list.isLoading, error: list.hasError)],
         const SizedBox(height: 22),
-        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent,
-          pendingCount: ready ? pending.length : null, onApprovals: () => widget.onUsers(AccountStatus.pending)),
-        const SizedBox(height: 22),
+
         Text(text.adminRecords, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         AdminGrid(minWidth: 140, maxColumns: 3, children: [
@@ -136,53 +143,21 @@ class _OverviewHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final panel = Padding(padding: const EdgeInsets.all(22), child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(text.adminManageTitle, style: theme.textTheme.headlineSmall?.copyWith(
-          color: Colors.white, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        Text(text.adminManageIntro, style: const TextStyle(color: Color(0xFFE2EDE5), height: 1.4)),
-        const SizedBox(height: 16),
-        Wrap(spacing: 10, runSpacing: 8, children: [
-          FilledButton.icon(key: const ValueKey('admin-manage-users'), onPressed: onUsers,
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDEBCE), foregroundColor: const Color(0xFF174933)),
-            icon: const Icon(Icons.people_outline), label: Text(text.adminManageUsers)),
-          OutlinedButton.icon(onPressed: onContent,
-            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-            icon: const Icon(Icons.campaign_outlined), label: Text(text.announcements)),
-        ]),
+    return WorkspaceHero(asset: FarmPhotos.aerial, title: text.adminManageTitle,
+      subtitle: text.adminManageIntro,
+      action: Wrap(spacing: 8, runSpacing: 8, children: [
+        FilledButton.icon(key: const ValueKey('admin-manage-users'), onPressed: onUsers,
+          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF103D2B)),
+          icon: const Icon(Icons.people_outline), label: Text(text.adminManageUsers)),
+        OutlinedButton.icon(onPressed: onContent,
+          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+          icon: const Icon(Icons.campaign_outlined), label: Text(text.announcements)),
+        if (pendingCount != null && pendingCount! > 0)
+          TextButton.icon(onPressed: onApprovals,
+            style: TextButton.styleFrom(foregroundColor: const Color(0xFFE7F3D9)),
+            icon: const Icon(Icons.pending_actions_outlined), label: Text('$pendingCount · ${text.approvalPending}')),
       ]));
-    final queue = InkWell(onTap: onApprovals, borderRadius: BorderRadius.circular(14),
-      child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(
-        color: const Color(0xF2F4F4EA), borderRadius: BorderRadius.circular(14)),
-        child: Row(children: [
-          const Icon(Icons.fact_check_outlined, color: Color(0xFF175743), size: 29),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(pendingCount == null ? '—' : adminNumber(context, pendingCount!),
-              style: theme.textTheme.headlineSmall?.copyWith(color: const Color(0xFF174933), fontWeight: FontWeight.w800)),
-            Text(text.approvalPending, style: const TextStyle(color: Color(0xFF174933))),
-          ])),
-          const Icon(Icons.arrow_outward, color: Color(0xFF175743), size: 18),
-        ])));
-    return ClipRRect(borderRadius: BorderRadius.circular(20), child: ColoredBox(
-      color: const Color(0xFF153E32), child: LayoutBuilder(builder: (context, box) {
-        if (box.maxWidth >= 680) return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(flex: 3, child: panel),
-          Expanded(flex: 2, child: Stack(children: [
-            const Positioned.fill(child: FarmPhoto(FarmPhotos.aerial, radius: 0)),
-            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-              gradient: LinearGradient(begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd, colors: [Color(0xAA153E32), Color(0x22153E32)])))),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 44, 20, 44), child: queue),
-          ])),
-        ]);
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          panel,
-          Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 18), child: queue),
-        ]);
-      })));
+
   }
 }
 
@@ -261,18 +236,83 @@ class _ApprovalQueue extends StatelessWidget {
         if (loading) const Center(child: CircularProgressIndicator())
         else if (error) AdminEmpty(icon: Icons.cloud_off_outlined, label: text.errorUnknown)
         else if (users.isEmpty) AdminEmpty(icon: Icons.check_circle_outline, label: text.adminNoPending)
-        else for (final user in users.take(4)) ...[
+        else LayoutBuilder(builder: (context, box) {
+          if (box.maxWidth >= 440) return Column(children: [
+            Row(children: [
+              Expanded(flex: 4, child: Text(text.fullName, style: theme.textTheme.labelSmall)),
+              Expanded(flex: 3, child: Text(text.accountType, style: theme.textTheme.labelSmall)),
+              Expanded(flex: 2, child: Text(text.statusPending, style: theme.textTheme.labelSmall)),
+            ]),
+            const Divider(),
+            for (final user in users.take(4)) ...[
+              InkWell(onTap: () => onOpenUser(user), child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(children: [
+                Expanded(flex: 4, child: Row(children: [AdminAvatar(user, size: 30), const SizedBox(width: 8),
+                  Expanded(child: Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium))])),
+                Expanded(flex: 3, child: Text(text.role(user.role), style: theme.textTheme.bodySmall)),
+                Expanded(flex: 2, child: AdminStatusBadge(user.status)),
+                const Icon(Icons.chevron_right, size: 17),
+              ]))),
+              const Divider(height: 1),
+            ],
+          ]);
+          return Column(children: [
+           for (final user in users.take(4)) ...[
           ListTile(contentPadding: EdgeInsets.zero, leading: AdminAvatar(user),
             title: Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text([text.role(user.role), if (user.district.isNotEmpty) user.district].join(' · ')), trailing: const Icon(Icons.chevron_right),
             onTap: () => onOpenUser(user)),
           const Divider(height: 1),
-        ],
+          ],
+          ]);
+        }),
         const SizedBox(height: 12),
         OutlinedButton.icon(key: const ValueKey('admin-review-approvals'),
           onPressed: onViewAll, icon: const Icon(Icons.fact_check_outlined),
           label: Text(text.adminReviewApprovals)),
       ]),
     ));
+  }
+}
+
+class _NewRegistrations extends StatelessWidget {
+  const _NewRegistrations({required this.users, required this.loading, required this.error});
+  final List<UserModel> users;
+  final bool loading, error;
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    final now = DateTime.now();
+    final months = [for (var i = 5; i >= 0; i--) DateTime(now.year, now.month - i)];
+    final counts = [for (final month in months) users.where((u) =>
+      u.createdAt?.year == month.year && u.createdAt?.month == month.month).length];
+    final max = counts.fold(1, (a, b) => a > b ? a : b);
+    return Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(t.adminNewUsers, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 12),
+        if (loading) const LinearProgressIndicator()
+        else if (error) Text(t.errorUnknown)
+        else if (users.every((u) => u.createdAt == null)) Text(t.adminRegistrationUnavailable,
+          style: theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant))
+        else SizedBox(height: 125, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i < months.length; i++) Expanded(child: Tooltip(
+            message: '${DateFormat.yMMM(Localizations.localeOf(context).toLanguageTag()).format(months[i])}: ${counts[i]}',
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: Column(
+              mainAxisAlignment: MainAxisAlignment.end, children: [
+                Text('${counts[i]}', style: theme.textTheme.labelSmall),
+                const SizedBox(height: 4),
+                AnimatedContainer(duration: const Duration(milliseconds: 260), curve: Curves.easeOut,
+                  height: 4 + 72 * counts[i] / max,
+                  width: 22, decoration: BoxDecoration(borderRadius: BorderRadius.circular(5),
+                    gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter,
+                      colors: [c.primary, const Color(0xFF78C580)]))),
+                const SizedBox(height: 6),
+                Text(DateFormat.MMM(Localizations.localeOf(context).toLanguageTag()).format(months[i]),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
+              ])))),
+        ])),
+      ]))));
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import '../../models/advice_model.dart';
 import '../../models/user_model.dart';
 import '../../repositories/advisor_repository.dart';
 import '../../repositories/user_repository.dart';
+import '../../services/ai/ai_photo.dart';
 import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/connectivity_viewmodel.dart';
@@ -26,7 +28,8 @@ class AskAdvisorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repository = locator<AdvisorRepository>();
-    final farmerId = context.watch<ActingFarmer>().farmer?.uid ??
+    final acting = context.watch<ActingFarmer>().farmer;
+    final farmerId = acting?.uid ??
         context.watch<AuthViewModel>().user?.uid;
     if (farmerId == null) return const Scaffold();
     final text = AppLocalizations.of(context);
@@ -38,7 +41,7 @@ class AskAdvisorView extends StatelessWidget {
       ],
       child: FarmerScaffold(title: text.chatConversations, selected: null,
         body: AdvisorQuestionPanel(farmerId: farmerId, users: locator<UserRepository>(),
-          repository: repository, initialQuestion: initialQuestion, onOpenRequest: (id) => context.goNamed(
+          repository: repository, initialQuestion: initialQuestion, allowPhotos: acting == null, onOpenRequest: (id) => context.goNamed(
             AppRoutes.farmerRequest, pathParameters: {'requestId': id}))),
     );
   }
@@ -47,7 +50,8 @@ class AskAdvisorView extends StatelessWidget {
 /// The draft remains on screen when an assignment or request is rejected.
 class AdvisorQuestionPanel extends StatefulWidget {
   const AdvisorQuestionPanel({super.key, required this.farmerId,
-    required this.users, required this.repository, required this.onOpenRequest, this.initialQuestion});
+    required this.users, required this.repository, required this.onOpenRequest, this.initialQuestion, this.allowPhotos = true});
+  final bool allowPhotos;
   final String? initialQuestion;
   final String farmerId;
   final UserRepository users;
@@ -62,6 +66,8 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
   late final Stream<UserModel?> _profile = widget.users.watchProfile(widget.farmerId);
   late final _question = TextEditingController(text: widget.initialQuestion);
   final _form = GlobalKey<FormState>();
+  AiPhoto? _photo;
+  bool _photoError = false;
   QuestionCategory _category = QuestionCategory.irrigation;
   late bool _composing = widget.initialQuestion?.trim().isNotEmpty ?? false;
 
@@ -168,17 +174,41 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
               decoration: InputDecoration(labelText: text.question, alignLabelWithHint: true),
               enabled: !requests.isSaving,
               validator: (value) => (value ?? '').trim().isEmpty ? text.errorRequired : null),
+            if (widget.allowPhotos && widget.repository is AdvisorPhotoRepository) ...[
+              if (_photo != null) ...[
+                ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_photo!.bytes, height: 125, fit: BoxFit.cover)),
+                TextButton.icon(onPressed: requests.isSaving ? null : () => setState(() => _photo = null),
+                  icon: const Icon(Icons.close), label: Text(text.removePhoto)),
+              ],
+              OutlinedButton.icon(onPressed: requests.isSaving ? null : () async {
+                try {
+                  final picked = await pickAiPhoto(ImageSource.gallery);
+                  if (!mounted || picked == null) return;
+                  setState(() {
+                    _photoError = picked.bytes.length > FirestoreAdvisorRepository.maxPhotoBytes;
+                    if (!_photoError) _photo = picked;
+                  });
+                } catch (_) { if (mounted) setState(() => _photoError = true); }
+              }, icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(text.gallery)),
+              Text(text.advisorPhotoPolicy, style: theme.textTheme.bodySmall),
+              if (_photoError) Text(text.communityPhotoError, style: TextStyle(color: colors.error)),
+              const SizedBox(height: 8),
+            ],
             if (!known) Padding(padding: const EdgeInsets.only(bottom: 8),
               child: Text(text.selectAdvisorFirst, style: TextStyle(color: colors.onSurfaceVariant))),
             FilledButton.icon(key: const ValueKey('send-advisor-question'),
               onPressed: ready && known ? () async {
                 if (!_form.currentState!.validate()) return;
                 final draft = _question.text.trim();
-                final ok = await reportLiveWrite(context, requests, () => widget.repository.ask(
-                  AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
-                    advisorId: selected, category: _category, question: draft)),
+                final request = AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
+                  advisorId: selected, category: _category, question: draft);
+                final repo = widget.repository;
+                final photo = _photo;
+                final ok = await reportLiveWrite(context, requests,
+                  () => photo != null && repo is AdvisorPhotoRepository
+                    ? (repo as AdvisorPhotoRepository).askWithPhoto(request, photo) : repo.ask(request),
                   success: text.questionSent);
-                if (ok && mounted) { _question.clear(); setState(() => _composing = false); }
+                if (ok && mounted) { _question.clear(); setState(() { _composing = false; _photo = null; }); }
               } : null,
               icon: requests.isSaving
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))

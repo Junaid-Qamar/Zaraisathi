@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 enum UserRole { farmer, advisor, facilitator, admin }
 
 enum AccountStatus { active, pending, suspended }
@@ -28,6 +30,7 @@ class UserModel {
     required this.status,
     this.advisorId = '',
     this.facilitatorId = '',
+    this.createdAt,
   });
 
   final String uid;
@@ -38,6 +41,7 @@ class UserModel {
   final String district;
   final UserRole role;
   final AccountStatus status;
+  final DateTime? createdAt;
 
   /// The advisor this farmer allowed to see their records.
   final String advisorId;
@@ -48,6 +52,7 @@ class UserModel {
   factory UserModel.fromMap(String uid, Map<String, dynamic> map) {
     return UserModel(
       uid: uid,
+      createdAt: (map['createdAt'] is Timestamp) ? (map['createdAt'] as Timestamp).toDate() : null,
       advisorId: map['advisorId'] as String? ?? '',
       facilitatorId: map['facilitatorId'] as String? ?? '',
       name: map['name'] as String? ?? '',
