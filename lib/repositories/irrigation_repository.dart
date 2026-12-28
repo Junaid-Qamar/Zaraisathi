@@ -68,6 +68,9 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
 
   @override
   Future<void> saveSchedule(ScheduleModel s) {
+    if (!s.estimatedLitres.isFinite || s.estimatedLitres <= 0) {
+      throw ArgumentError('Planned water amount must be positive');
+    }
     final isNew = s.id.isEmpty;
     final doc = _schedules.doc(isNew ? null : s.id);
     final data = <String, dynamic>{
@@ -79,7 +82,15 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
       'status': s.completed ? 'completed' : 'scheduled',
       ...stamps(isNew: isNew),
     };
-    return finishWrite(isNew ? doc.set(data) : doc.update(data));
+    if (isNew) return finishWrite(doc.set(data));
+    // A stale reschedule must never reopen a plan that another device completed.
+    return _db.runTransaction<void>((transaction) async {
+      final existing = await transaction.get(doc);
+      if (!existing.exists || existing.data()?['status'] != 'scheduled') {
+        throw StateError('Schedule already completed or changed');
+      }
+      transaction.update(doc, {'date': Timestamp.fromDate(s.date), ...stamps(isNew: false)});
+    }, timeout: const Duration(seconds: 20));
   }
 
   @override
@@ -100,8 +111,10 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
 
   @override
   Future<void> addRecord(WaterRecordModel r, {ScheduleModel? schedule}) {
-    final batch = _db.batch();
-    batch.set(_records.doc(), <String, dynamic>{
+    if (!r.litres.isFinite || r.litres <= 0) {
+      throw ArgumentError('Water amount must be positive and finite');
+    }
+    final data = <String, dynamic>{
       'userId': r.userId,
       'farmId': r.farmId,
       'cropId': r.cropId,
@@ -110,14 +123,27 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
       'isEstimate': r.isEstimate,
       'notes': r.notes,
       ...stamps(isNew: true),
-    });
-    if (schedule != null) {
-      batch.update(_schedules.doc(schedule.id), {
+    };
+    // Standalone records support offline synchronization.
+    if (schedule == null) return finishWrite(_records.doc().set(data));
+    // Linked completion is online and atomic. Concurrent taps or retries must
+    // not create two water records for the same scheduled irrigation.
+    final scheduleRef = _schedules.doc(schedule.id);
+    final recordRef = _records.doc('schedule_${schedule.id}');
+    return _db.runTransaction<void>((transaction) async {
+      final current = await transaction.get(scheduleRef);
+      final saved = current.data();
+      if (saved == null || saved['status'] != 'scheduled' ||
+          saved['userId'] != r.userId || saved['farmId'] != r.farmId ||
+          saved['cropId'] != r.cropId) {
+        throw StateError('Schedule already completed or changed');
+      }
+      transaction.set(recordRef, data);
+      transaction.update(scheduleRef, {
         'status': 'completed',
         ...stamps(isNew: false),
       });
-    }
-    return finishWrite(batch.commit());
+    }, timeout: const Duration(seconds: 20), maxAttempts: 3);
   }
 
   @override

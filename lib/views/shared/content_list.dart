@@ -57,12 +57,10 @@ class ContentList extends StatelessWidget {
             _ => Icons.history,
           };
           Future<void> add() async {
-            final input = await askText(context, title: addLabel,
-                label: text.titleLabel, secondLabel: detailLabel);
-            if (input != null && context.mounted) {
-              await reportLiveWrite(context, list, () => store.add(collection,
-                title: input.$1, detail: input.$2, tag: tag), success: text.saved);
-            }
+            await askText(context, title: addLabel,
+              label: text.titleLabel, secondLabel: detailLabel,
+              onSave: (input) => reportLiveWrite(context, list, () => store.add(collection,
+                title: input.$1, detail: input.$2, tag: tag), success: text.saved));
           }
           Future<void> remove(ContentItem item) async {
             if (await confirmDelete(context, item.title) && context.mounted) {

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/routes/app_routes.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/localization/generated/app_localizations.dart';
+import '../../core/routes/app_routes.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../core/utils/farm_labels.dart';
 import '../../services/irrigation/water_analytics.dart';
 import '../../services/irrigation/water_predictor.dart';
@@ -23,10 +27,17 @@ class WaterView extends StatefulWidget {
 
 class _WaterViewState extends State<WaterView> {
   DateTimeRange _range = DateTimeRange(
-    start: DateTime.now().subtract(const Duration(days: 30)),
+    start: DateTime.now().subtract(const Duration(days: 29)),
     end: DateTime.now(),
   );
   Period _period = Period.week;
+  String? _farmId;
+  int? _days = 30;
+  void _quickRange(int days) => setState(() {
+    final today = DateTime.now();
+    _range = DateTimeRange(start: today.subtract(Duration(days: days - 1)), end: today);
+    _days = days;
+  });
 
   Future<void> _pickRange() async {
     final picked = await showDateRangePicker(
@@ -35,7 +46,7 @@ class _WaterViewState extends State<WaterView> {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (picked != null && mounted) setState(() => _range = picked);
+    if (picked != null && mounted) setState(() { _range = picked; _days = null; });
   }
 
   @override
@@ -43,8 +54,9 @@ class _WaterViewState extends State<WaterView> {
     final text = AppLocalizations.of(context);
     final irrigation = context.watch<IrrigationViewModel>();
     final farms = context.watch<FarmViewModel>();
-    final records = WaterAnalytics.inRange(
-        irrigation.records, _range.start, _range.end);
+    final selected = farms.byId(_farmId ?? '')?.id;
+    final farmRecords = irrigation.records.where((record) => selected == null || record.farmId == selected).toList();
+    final records = WaterAnalytics.inRange(farmRecords, _range.start, _range.end);
     final periods = WaterAnalytics.byPeriod(records, _period);
     final byFarm = WaterAnalytics.byFarm(records);
     final recorded = periods.values.fold(0.0, (sum, t) => sum + t.recorded);
@@ -55,7 +67,7 @@ class _WaterViewState extends State<WaterView> {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final prediction =
-        WaterPredictor.nextWeekLitres(irrigation.records, DateTime.now());
+        WaterPredictor.nextWeekLitres(farmRecords, DateTime.now());
 
     return FarmerScaffold(
       title: text.water,
@@ -144,20 +156,24 @@ class _WaterViewState extends State<WaterView> {
               );
             }),
             const SizedBox(height: 16),
-            if (records.isEmpty) Text(text.noWaterData),
+            if (records.isEmpty) WorkspaceEmpty(icon: Icons.water_drop_outlined, text: text.noWaterData,
+              action: TextButton(onPressed: () => context.goNamed(AppRoutes.recordNew), child: Text(text.recordWater))),
           ],
           if (!irrigation.recordsLoading && !irrigation.recordsHasError &&
               records.isNotEmpty) ...[
-            WaterBarChart(data: [
-              for (final entry in periods.entries)
-                ('${entry.key.day}/${entry.key.month}', entry.value),
-            ]),
-            const SizedBox(height: 24),
-            Text(text.byFarm, style: headline),
-            const SizedBox(height: 8),
-            WaterBarChart(data: [
-              for (final entry in byFarm.entries)
-                (farms.byId(entry.key)?.name ?? text.deletedItem, entry.value),
+            WorkspaceGrid(minWidth: 460, maxColumns: 2, children: [
+              Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16), child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(text.waterUsageTrend, style: headline), const SizedBox(height: 12),
+                  WaterBarChart(data: [for (final entry in periods.entries)
+                    (formatDate(entry.key), entry.value)]),
+                ]))),
+              Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16), child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(text.byFarm, style: headline), const SizedBox(height: 12),
+                  WaterBarChart(data: [for (final entry in byFarm.entries)
+                    (farms.byId(entry.key)?.name ?? text.deletedItem, entry.value)]),
+                ]))),
             ]),
           ],
           const SizedBox(height: 24),

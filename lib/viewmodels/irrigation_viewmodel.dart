@@ -38,7 +38,13 @@ class IrrigationViewModel extends ListViewModel<ScheduleModel> {
 
   /// Planned and not yet done, soonest first.
   List<ScheduleModel> get upcoming =>
-      items.where((s) => !s.completed).toList();
+      items.where((s) => !s.completed).toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
+
+  ScheduleModel? scheduleById(String id) {
+    for (final plan in items) { if (plan.id == id) return plan; }
+    return null;
+  }
 
   DateTime? lastIrrigation(String cropId) {
     for (final record in _records) {
