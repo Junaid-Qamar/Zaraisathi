@@ -50,7 +50,10 @@ async function publish(uid, id, data, auth, allowEmail) {
     tx.create(ref,{...data, read:false, createdAt:FieldValue.serverTimestamp()});
     if (allowEmail && p.email === true && auth.emailVerified && auth.email && emailQueue.value()) {
       tx.create(mail,{to:[auth.email],message:{
-        subject:'ZaraiSaathi — '+title[lang][data.type], text:advice[lang],
+        subject:'ZaraiSaathi — '+title[lang][data.type],
+        text:['reply','question'].includes(data.type)
+          ? (lang==='ur' ? 'پیغام پڑھنے اور جواب دینے کے لیے زرعی ساتھی کھولیں۔' : 'Open ZaraiSaathi to read and respond to the conversation.')
+          : advice[lang],
       }});
     }
   });
@@ -156,6 +159,11 @@ exports.notifyFarmerReply = onDocumentCreated('advisor_responses/{id}',async eve
   if (!data || typeof data.farmerId!=='string' || typeof data.requestId!=='string') return;
   const thread=(await db.collection('advisor_requests').doc(data.requestId).get()).data();
   if (!thread || thread.farmerId!==data.farmerId || thread.advisorId!==data.advisorId) return;
-  const auth=await activeAccount(data.farmerId,'farmer');
-  if (auth) await publish(data.farmerId,'reply-'+event.params.id,{type:'reply',requestId:data.requestId},auth,true);
+  // Legacy replies and current advisor messages notify the farmer. Farmer
+  // follow-ups (including authorized facilitator messages) notify the advisor.
+  const fromAdvisor = !data.createdBy || data.createdBy === thread.advisorId;
+  const recipient = fromAdvisor ? thread.farmerId : thread.advisorId;
+  const type = fromAdvisor ? 'reply' : 'question';
+  const auth = await activeAccount(recipient, fromAdvisor ? 'farmer' : 'advisor');
+  if (auth) await publish(recipient,type+'-'+event.params.id,{type,requestId:data.requestId},auth,true);
 });

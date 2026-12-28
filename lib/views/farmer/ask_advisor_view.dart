@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -34,7 +35,7 @@ class AskAdvisorView extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LiveList<AdvisorEntry>(repository.watchDirectory())),
         ChangeNotifierProvider(create: (_) => LiveList<AdviceRequest>(repository.watchRequests('farmerId', farmerId))),
       ],
-      child: FarmerScaffold(title: text.askAdvisor, selected: null,
+      child: FarmerScaffold(title: text.chatConversations, selected: null,
         body: AdvisorQuestionPanel(farmerId: farmerId, users: locator<UserRepository>(),
           repository: repository, initialQuestion: initialQuestion, onOpenRequest: (id) => context.goNamed(
             AppRoutes.farmerRequest, pathParameters: {'requestId': id}))),
@@ -61,6 +62,7 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
   late final _question = TextEditingController(text: widget.initialQuestion);
   final _form = GlobalKey<FormState>();
   QuestionCategory _category = QuestionCategory.irrigation;
+  late bool _composing = widget.initialQuestion?.trim().isNotEmpty ?? false;
 
   @override
   void dispose() {
@@ -84,9 +86,39 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
       final ready = farmer != null && !snapshot.hasError && !advisors.hasError &&
           !advisors.isLoading && online && !advisors.isSaving && !requests.isSaving;
       return ListView(padding: const EdgeInsets.all(20), children: [
-        Text(text.askAdvisor, style: theme.textTheme.headlineMedium),
+        Row(children: [
+          Expanded(child: Text(text.chatConversations, style: theme.textTheme.headlineMedium)),
+          if (requests.items.isNotEmpty) IconButton.filledTonal(
+            tooltip: text.advisorNewQuestion, icon: Icon(_composing ? Icons.close : Icons.edit_note),
+            onPressed: () => setState(() => _composing = !_composing)),
+        ]),
         const SizedBox(height: 6),
         Text(text.advisorRequestIntro, style: TextStyle(color: colors.onSurfaceVariant)),
+        const SizedBox(height: 18),
+        if (requests.isLoading) const LinearProgressIndicator()
+        else if (requests.hasError) Text(text.errorUnknown)
+        else if (requests.items.isNotEmpty) ...[
+          for (final request in requests.items)
+            Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              leading: CircleAvatar(backgroundColor: colors.primaryContainer,
+                child: Icon(Icons.forum_outlined, color: colors.primary)),
+              title: Text(request.question, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium),
+              subtitle: Text([
+                text.categoryName(request.category), text.statusName(request.status),
+                if ((request.updatedAt ?? request.createdAt) != null)
+                  DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(
+                    (request.updatedAt ?? request.createdAt)!.toLocal()),
+              ].join(' · ')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => widget.onOpenRequest(request.id),
+            )),
+          const SizedBox(height: 10),
+          if (!_composing) FilledButton.icon(onPressed: () => setState(() => _composing = true),
+            icon: const Icon(Icons.edit_note), label: Text(text.advisorNewQuestion)),
+        ],
+        if (_composing || requests.items.isEmpty) ...[
         const SizedBox(height: 18),
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -150,7 +182,7 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
                   AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
                     advisorId: selected, category: _category, question: draft)),
                   success: text.questionSent);
-                if (ok && mounted) _question.clear();
+                if (ok && mounted) { setState(() => _composing = true); _question.clear(); }
               } : null,
               icon: requests.isSaving
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -158,20 +190,7 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
               label: Text(text.sendQuestion)),
           ])),
         )),
-        const SizedBox(height: 22),
-        Text(text.requests, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        if (requests.isLoading) const Center(child: CircularProgressIndicator())
-        else if (requests.hasError) Text(text.errorUnknown)
-        else if (requests.items.isEmpty) Text(text.nothingYet)
-        else for (final request in requests.items)
-          Card(child: ListTile(
-            leading: const Icon(Icons.question_answer_outlined),
-            title: Text(request.question, maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text('${text.categoryName(request.category)} · ${text.statusName(request.status)}'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.onOpenRequest(request.id),
-          )),
+        ],
       ]);
     });
   }

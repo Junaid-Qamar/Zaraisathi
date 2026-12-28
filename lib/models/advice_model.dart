@@ -13,6 +13,8 @@ class AdviceRequest {
     required this.question,
     this.status = RequestStatus.pending,
     this.createdAt,
+    this.updatedAt,
+    this.updatedBy = '',
   });
 
   final String id;
@@ -23,13 +25,19 @@ class AdviceRequest {
   final String question;
   final RequestStatus status;
   final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String updatedBy;
 }
 
 class AdviceResponse {
-  const AdviceResponse({required this.message, this.createdAt});
+  const AdviceResponse({required this.message, this.createdAt, this.id = '', this.fromAdvisor = true});
 
   final String message;
   final DateTime? createdAt;
+  final String id;
+  /// Older replies were advisor-only; the sender of new messages is derived
+  /// from the authenticated createdBy field, not an untrusted client flag.
+  final bool fromAdvisor;
 }
 
 /// An entry in the public advisor directory.

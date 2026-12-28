@@ -15,11 +15,21 @@ class AiSetupException implements Exception {
 
 /// Run before Firebase.initializeApp: the FlutterFire web plugin may restore
 /// a previously activated App Check provider from browser session storage.
+/// A stable, already registered token may be passed in a LOCAL debug build.
+const _localDebugToken = String.fromEnvironment('APPCHECK_DEBUG_TOKEN');
+
+bool isAppCheckFailure(Object error) {
+  final message = error.toString().toLowerCase();
+  return message.contains('app-check/') || message.contains('app check') ||
+      message.contains('app attestation') || message.contains('appcheck') ||
+      message.contains('attestation failed');
+}
+
 void prepareWebAiAppCheck() {
   const requestedDebug = bool.fromEnvironment('APPCHECK_DEBUG');
   const emulators = bool.fromEnvironment('USE_EMULATORS');
   if (kIsWeb && kDebugMode && requestedDebug && !emulators && _isLoopback) {
-    enableWebAppCheckDebug();
+    enableWebAppCheckDebug(_localDebugToken);
   }
 }
 
@@ -46,18 +56,30 @@ class AiAppCheck {
     final check = FirebaseAppCheck.instance;
     try {
       await (_activation ??= _activate(check, siteKey));
-    } catch (_) {
+    } catch (error) {
       // Allow the next request to retry if configuration or networking changes.
       _activation = null;
+      if (isAppCheckFailure(error)) {
+        throw const AiSetupException('App Check activation failed. Verify the provider configuration.');
+      }
       rethrow;
     }
     // Make a missing/invalid attestation visible before sending farming data.
     // Never log the token or include it in the UI.
-    final token = await check.getToken().timeout(const Duration(seconds: 25));
-    if (token == null || token.isEmpty) {
-      throw const AiSetupException('App Check did not issue a token.');
+    try {
+      final token = await check.getToken().timeout(const Duration(seconds: 25));
+      if (token == null || token.isEmpty) {
+        throw const AiSetupException('App Check did not issue a token.');
+      }
+      return check;
+    } on AiSetupException {
+      rethrow;
+    } catch (error) {
+      if (isAppCheckFailure(error)) {
+        throw const AiSetupException('App Check attestation failed. Verify the configured provider or registered local debug token.');
+      }
+      rethrow;
     }
-    return check;
   }
 
   Future<void> _activate(FirebaseAppCheck check, String siteKey) async {
@@ -69,7 +91,7 @@ class AiAppCheck {
       if (!_isLoopback) {
         throw const AiSetupException('Web App Check debug requires localhost.');
       }
-      enableWebAppCheckDebug();
+      enableWebAppCheckDebug(_localDebugToken);
     }
 
     await check.activate(

@@ -7,6 +7,8 @@ import '../common/account_actions.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
 import '../common/brand_header.dart';
+import '../common/conversation_notifications.dart';
+import '../../models/user_model.dart';
 
 /// Advisor, facilitator and admin homes: sidebar on desktop, bottom bar on phones.
 class SectionScaffold extends StatefulWidget {
@@ -18,6 +20,7 @@ class SectionScaffold extends StatefulWidget {
     this.selectedIndex,
     this.onSectionSelected,
     this.maxContentWidth = 1000,
+    this.profile,
   });
 
   final String role;
@@ -26,6 +29,7 @@ class SectionScaffold extends StatefulWidget {
   final int? selectedIndex;
   final ValueChanged<int>? onSectionSelected;
   final double maxContentWidth;
+  final UserModel? profile;
 
   @override
   State<SectionScaffold> createState() => _SectionScaffoldState();
@@ -73,6 +77,8 @@ class _SectionScaffoldState extends State<SectionScaffold> {
       title: Text(desktop ? widget.sections[selected].$2 : widget.title, overflow: TextOverflow.ellipsis),
       actions: [
         const SyncButton(),
+        if (widget.profile?.role == UserRole.advisor) ConversationBell(
+          key: ValueKey(widget.profile!.uid), profile: widget.profile!),
         PopupMenuButton<String>(
           tooltip: text.accountType,
           icon: const Icon(Icons.account_circle_outlined),

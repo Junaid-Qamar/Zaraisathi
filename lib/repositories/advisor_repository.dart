@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/advice_model.dart';
 import 'stamps.dart';
@@ -46,9 +47,11 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
                     RequestStatus.values.asNameMap()[doc.data()['status']] ??
                         RequestStatus.pending,
                 createdAt: (doc.data()['createdAt'] as Timestamp?)?.toDate(),
+                updatedAt: (doc.data()['updatedAt'] as Timestamp?)?.toDate(),
+                updatedBy: doc.data()['updatedBy'] as String? ?? '',
               ),
-          ]..sort((a, b) => (b.createdAt ?? DateTime.now())
-              .compareTo(a.createdAt ?? DateTime.now())));
+          ]..sort((a, b) => (b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
+              .compareTo(a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))));
 
   @override
   Stream<List<AdviceResponse>> watchResponses(
@@ -61,12 +64,19 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
           .map((result) => [
                 for (final doc in result.docs)
                   AdviceResponse(
+                    id: doc.id,
                     message: doc.data()['message'] as String? ?? '',
+                    fromAdvisor: doc.data()['createdBy'] == null ||
+                      doc.data()['createdBy'] == doc.data()['advisorId'],
                     createdAt:
                         (doc.data()['createdAt'] as Timestamp?)?.toDate(),
                   ),
-              ]..sort((a, b) => (a.createdAt ?? DateTime.now())
-                  .compareTo(b.createdAt ?? DateTime.now())));
+              ]..sort((a, b) {
+                if (a.createdAt == null) return b.createdAt == null ? a.id.compareTo(b.id) : 1;
+                if (b.createdAt == null) return -1;
+                final result = a.createdAt!.compareTo(b.createdAt!);
+                return result == 0 ? a.id.compareTo(b.id) : result;
+              }));
 
   @override
   Future<void> ask(AdviceRequest r) {
@@ -111,13 +121,26 @@ class FirestoreAdvisorRepository implements AdvisorRepository {
       if (!current.exists || current.data()?['status'] == 'closed') {
         throw StateError('Question is closed or unavailable');
       }
+      final data = current.data()!;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null || message.trim().isEmpty || message.trim().length > 1000) {
+        throw StateError('Message unavailable');
+      }
+      final fromAdvisor = uid == data['advisorId'];
+      if (!fromAdvisor) {
+        final farmer = await transaction.get(_db.collection('users').doc(data['farmerId'] as String));
+        final advisor = await transaction.get(_db.collection('advisors').doc(data['advisorId'] as String));
+        if (farmer.data()?['advisorId'] != data['advisorId'] || !advisor.exists) {
+          throw StateError('Choose an available advisor before sending a message');
+        }
+      }
       transaction.set(response, {
-        'requestId': request.id, 'farmerId': current.data()!['farmerId'],
-        'advisorId': current.data()!['advisorId'], 'message': message.trim(),
+        'requestId': request.id, 'farmerId': data['farmerId'],
+        'advisorId': data['advisorId'], 'message': message.trim(),
         ...stamps(isNew: true),
       });
       transaction.update(ref,
-        {'status': RequestStatus.answered.name, ...stamps(isNew: false)});
+        {'status': (fromAdvisor ? RequestStatus.answered : RequestStatus.pending).name, ...stamps(isNew: false)});
     }, timeout: const Duration(seconds: 20));
   }
 }

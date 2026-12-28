@@ -200,7 +200,11 @@ service cloud.firestore {
               && (request.resource.data.status == 'answered'
                 || (resource.data.status == 'pending' && request.resource.data.status == 'underReview')))
           || (canManage(resource.data.farmerId)
-              && request.resource.data.status == 'closed'));
+              && (request.resource.data.status == 'closed'
+                || (request.resource.data.status == 'pending'
+                  && userDoc(resource.data.farmerId).status == 'active'
+                  && userDoc(resource.data.farmerId).get('advisorId', '') == resource.data.advisorId
+                  && approvedAdvisor(resource.data.advisorId)))));
     }
 
     match /advisor_responses/{id} {
@@ -212,16 +216,28 @@ service cloud.firestore {
       allow read: if signedIn() && ((isActive('advisor') && resource.data.advisorId == request.auth.uid)
         || resource.data.farmerId == request.auth.uid
         || canManage(resource.data.farmerId));
-      allow create: if isActive('advisor') && signedBy()
-        && request.resource.data.advisorId == request.auth.uid
-        && thread().advisorId == request.auth.uid
+      // Both participants may send messages. The author identity is
+      // authenticated, the original thread participants cannot be spoofed,
+      // and the request status and message must commit atomically.
+      allow create: if signedIn() && signedBy()
+        && request.resource.data.keys().hasOnly(['requestId','farmerId','advisorId',
+          'message','createdAt','createdBy','updatedAt','updatedBy'])
+        && thread().advisorId == request.resource.data.advisorId
         && thread().farmerId == request.resource.data.farmerId
         && thread().status != 'closed'
         && request.resource.data.message is string && request.resource.data.message.size() > 0
         && request.resource.data.message.size() <= 1000
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
-        && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.status == 'answered';
+        && ((isActive('advisor') && thread().advisorId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.status == 'answered')
+          || (canManage(thread().farmerId)
+            && userDoc(thread().farmerId).status == 'active'
+            && userDoc(thread().farmerId).get('advisorId', '') == thread().advisorId
+            && approvedAdvisor(thread().advisorId)
+            && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.status == 'pending'))
+        && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/advisor_requests/$(request.resource.data.requestId)).data.updatedBy == request.auth.uid;
     }
 
     match /advisors/{id} {

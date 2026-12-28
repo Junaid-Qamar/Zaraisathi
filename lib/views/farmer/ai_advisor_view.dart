@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../core/routes/app_routes.dart';
 import '../../core/localization/generated/app_localizations.dart';
 import '../../services/ai/ai_photo.dart';
 import '../../services/ai/ai_service.dart';
@@ -153,7 +155,7 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
                     ActionChip(
                       avatar: const GeminiMark(size: 17),
                       label: Text(prompt),
-                      onPressed: canSend ? () => _send(prompt) : null,
+                      onPressed: canSend ? () { _question.text = prompt; _send(prompt); } : null,
                     ),
                 ],
               ),
@@ -242,13 +244,22 @@ class _AiAdvisorViewState extends State<AiAdvisorView> {
               ),
               const SizedBox(height: 12),
               if (_viewModel.failed)
-                Card(
-                  color: colors.errorContainer,
-                  child: ListTile(
-                    leading: Icon(Icons.info_outline, color: colors.onErrorContainer),
-                    title: Text(_viewModel.needsSetup ? text.aiSetupRequired : text.aiError,
-                        style: TextStyle(color: colors.onErrorContainer)),
-                  ),
+                Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(Icons.info_outline, color: colors.error),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(_viewModel.needsSetup ? text.aiSetupRequired : text.aiError,
+                        style: TextStyle(color: colors.onSurface))),
+                    ]),
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 8, runSpacing: 6, children: [
+                      OutlinedButton.icon(onPressed: canSend ? () => _send(_question.text) : null,
+                        icon: const Icon(Icons.refresh), label: Text(text.chatRetry)),
+                      TextButton.icon(onPressed: () => context.goNamed(AppRoutes.askAdvisor, extra: _question.text),
+                        icon: const Icon(Icons.support_agent), label: Text(text.askAdvisor)),
+                    ]),
+                  ])),
                 ),
               if (_viewModel.answer.isNotEmpty)
                 Card(

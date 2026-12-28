@@ -870,8 +870,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'اے آئی دستیاب نہیں۔ انٹرنیٹ چیک کریں یا ایڈمن سے کہیں کہ فائر بیس میں اے آئی آن کرے۔';
 
   @override
-  String get aiSetupRequired =>
-      'اے آئی کی ترتیب نامکمل ہے۔ ایڈمن سے کہیں کہ فائر بیس اے آئی لاجک اور ایپ چیک ترتیب دے۔';
+  String get aiSetupRequired => "جیمنائی اس ایپ کی تصدیق نہیں کر سکا۔ مقامی ٹیسٹ کے لیے رجسٹر شدہ ایپ چیک ٹوکن استعمال کریں، یا منتظم سے ایپ چیک کی ترتیبات چیک کروائیں۔";
 
   @override
   String get aiDisclaimer =>
@@ -1364,5 +1363,42 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get staffContentDetail => "مواد کی تفصیل";
+
+
+  @override
+  String get chatConversation => "گفتگو";
+
+  @override
+  String get chatConversations => "پیغامات";
+
+  @override
+  String get chatMessageHint => "پیغام لکھیں…";
+
+  @override
+  String get chatSend => "پیغام بھیجیں";
+
+  @override
+  String get chatYou => "آپ";
+
+  @override
+  String get chatActivity => "گفتگو کی اطلاع";
+
+  @override
+  String get chatNoActivity => "ابھی کوئی نیا پیغام نہیں۔";
+
+  @override
+  String get chatNotifications => "اطلاعات";
+
+  @override
+  String get chatRetry => "دوبارہ کوشش کریں";
+
+  @override
+  String get navFarmWorkspace => "کھیت کی سہولیات";
+
+  @override
+  String get navSupport => "مدد اور سہولیات";
+
+  @override
+  String get facilitatorIntro => "تفویض کردہ کسانوں، پانی کی باریوں اور مشیروں سے گفتگو کو ایک جگہ سے سنبھالیں۔";
 
 }

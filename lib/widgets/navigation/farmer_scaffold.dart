@@ -8,6 +8,8 @@ import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../common/account_actions.dart';
 import '../common/brand_header.dart';
+import '../common/conversation_notifications.dart';
+import '../../models/user_model.dart';
 import '../common/gemini_badge.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
@@ -49,11 +51,11 @@ class FarmerScaffold extends StatelessWidget {
     final links = <(IconData, String, VoidCallback)>[
       (Icons.cloud_queue, text.waterIntelligence, () => context.goNamed(AppRoutes.waterIntelligence)),
       (Icons.groups_outlined, text.waterVillage, () => context.goNamed(AppRoutes.villageWater)),
-      if (acting == null) (Icons.notifications_outlined, text.waterAlerts, () => context.goNamed(AppRoutes.waterAlerts)),
+      if (acting == null) (Icons.notifications_outlined, text.chatNotifications, () => context.goNamed(AppRoutes.waterAlerts)),
       (Icons.auto_awesome, text.aiAdvisor, () => context.goNamed(AppRoutes.ai)),
       (
         Icons.support_agent,
-        text.askAdvisor,
+        text.chatConversations,
         () => context.goNamed(AppRoutes.askAdvisor)
       ),
       (
@@ -93,12 +95,16 @@ class FarmerScaffold extends StatelessWidget {
       action();
     }
 
+    Widget caption(String value) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+      child: Text(value, style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: colors.onSurfaceVariant, fontWeight: FontWeight.w700)));
     List<Widget> menu() => [
           const Padding(
             padding: EdgeInsets.fromLTRB(12, 20, 12, 22),
             child: BrandHeader(markSize: 37, showTagline: false),
           ),
-          const Divider(),
+          caption(text.navFarmWorkspace),
           for (var i = 0; i < pages.length; i++)
             ListTile(
               selected: i == selected,
@@ -107,6 +113,7 @@ class FarmerScaffold extends StatelessWidget {
               onTap: () => invoke(() => open(i)),
             ),
           const Divider(),
+          caption(text.navSupport),
           for (final (icon, label, onTap) in links)
             ListTile(leading: icon == Icons.auto_awesome ? const GeminiMark() : Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
         ];
@@ -126,6 +133,13 @@ class FarmerScaffold extends StatelessWidget {
       ],
     );
 
+    Widget backToStaff() => IconButton(
+      tooltip: text.backToFarmers, icon: const Icon(Icons.swap_horiz_rounded),
+      onPressed: () {
+        final role = context.read<AuthViewModel>().profile?.role.name ?? 'facilitator';
+        context.read<ActingFarmer>().select(null);
+        context.goNamed(AppRoutes.homeName(role));
+      });
     Widget profileAction() => IconButton(
       tooltip: text.editProfile,
       onPressed: () => context.goNamed(AppRoutes.profileName('farmer')),
@@ -141,8 +155,10 @@ class FarmerScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: wide ? null : AppBar(
-        title: Text(acting == null ? title : '$title – ${acting.name}'),
-        actions: [const SyncButton(), if (acting == null) profileAction()],
+        title: Text(acting == null ? title : '$title – ${acting.name}', overflow: TextOverflow.ellipsis),
+        actions: [const SyncButton(),
+          if (acting == null && profile != null && profile.role == UserRole.farmer) ConversationBell(key: ValueKey(profile.uid), profile: profile),
+          if (acting == null) profileAction() else backToStaff()],
       ),
       floatingActionButton: floatingActionButton,
       drawer: wide ? null : Drawer(
@@ -167,9 +183,10 @@ class FarmerScaffold extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
                           child: Row(children: [
                             Expanded(child: Text(acting == null ? title : '$title – ${acting.name}',
-                              style: Theme.of(context).textTheme.titleLarge)),
+                              style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
                             const SyncButton(),
-                            if (acting == null) profileAction(),
+                            if (acting == null && profile != null && profile.role == UserRole.farmer) ConversationBell(key: ValueKey(profile.uid), profile: profile),
+                            if (acting == null) profileAction() else backToStaff(),
                           ]),
                         ),
                         const Divider(height: 1),

@@ -45,7 +45,12 @@ class GeminiAiService implements AiService {
         final text = response.text?.trim() ?? '';
         if (text.isNotEmpty) return text;
       } catch (error) {
-        debugPrint('AI model $name failed: $error');
+        // Authentication / attestation failures are not model failures.
+        // Retrying a second model cannot fix an invalid App Check token.
+        if (isAppCheckFailure(error)) {
+          throw const AiSetupException('App Check rejected the request. Check the registered provider or local debug token.');
+        }
+        debugPrint('AI model $name failed: ${error.runtimeType}');
         lastError = error;
       }
     }
