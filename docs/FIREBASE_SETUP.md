@@ -125,3 +125,41 @@ records retain their existing offline write queue. A permission error
 requires checking the project's deployed rules and the administrator's
 verified active profile; do not loosen rules or disable App Check to work
 around it. The GitHub pipeline verifies the original schema in its emulator.
+
+## Presentation-day local launch and live conversations
+
+Do this once on Windows PowerShell, from the repository root:
+
+    powershell -ExecutionPolicy Bypass -File .\tools\run_web.ps1 -Configure
+
+Enter the public reCAPTCHA Enterprise site key (or accept the existing
+ZaraiSaathi site key), and paste the **already registered web App Check debug
+token privately into the prompt**. These are different values. The script
+stores debug defines in your Windows user profile, outside Git; it uses a
+fixed localhost port. On future launches:
+
+    powershell -ExecutionPolicy Bypass -File .\tools\run_web.ps1
+
+If you don't have a registered token, first launch with a blank debug token,
+register the browser's logged token in Firebase Console, then configure the
+script again with that exact token. Never share the token or use this debug
+build publicly. The latest Flutter code still requires production reCAPTCHA
+or Play Integrity for release use.
+
+The updated conversations allow follow-up messages from farmers and authorized
+facilitators. Deploy the checked-in original-app Firestore rules before testing
+them in the live Firebase project (not the separate records workspace):
+
+    firebase deploy --only firestore:rules --project zaraisaathi
+
+Use the actual configured Firebase project if different. The in-app
+conversation activity list and badge derive from live request documents and
+work without Cloud Functions. Read markers are local to the current device.
+Scheduled water alerts and external email still require deployed Cloud
+Functions and configured email delivery; if using them, redeploy the updated
+functions:
+
+    firebase deploy --only functions --project zaraisaathi
+
+See WATER_INTELLIGENCE.md for opt-in and server setup. These commands do not
+delete existing farm, request, account or message records.

@@ -872,8 +872,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The AI is not available. Check your internet, or ask the administrator to enable AI in Firebase.';
 
   @override
-  String get aiSetupRequired =>
-      'AI setup is incomplete. Ask the administrator to configure Firebase AI Logic and App Check.';
+  String get aiSetupRequired => "Gemini could not verify this app. For local development, reuse your registered App Check debug token. For a published app, ask the administrator to check App Check.";
 
   @override
   String get aiDisclaimer =>
@@ -1366,5 +1365,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffContentDetail => "Content details";
+
+
+  @override
+  String get chatConversation => "Conversation";
+
+  @override
+  String get chatConversations => "Messages";
+
+  @override
+  String get chatMessageHint => "Write a message…";
+
+  @override
+  String get chatSend => "Send message";
+
+  @override
+  String get chatYou => "You";
+
+  @override
+  String get chatActivity => "Conversation activity";
+
+  @override
+  String get chatNoActivity => "No incoming conversations yet.";
+
+  @override
+  String get chatNotifications => "Notifications";
+
+  @override
+  String get chatRetry => "Try again";
+
+  @override
+  String get navFarmWorkspace => "Farm workspace";
+
+  @override
+  String get navSupport => "Support & tools";
+
+  @override
+  String get facilitatorIntro => "Manage assigned farmers, shared water turns and advisor conversations from one place.";
 
 }

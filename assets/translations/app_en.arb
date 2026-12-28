@@ -225,7 +225,7 @@
   "gallery": "Choose photo",
   "askAi": "Get AI advice",
   "aiError": "The AI is not available. Check your internet, or ask the administrator to enable AI in Firebase.",
-  "aiSetupRequired": "AI setup is incomplete. Ask the administrator to configure Firebase AI Logic and App Check.",
+  "aiSetupRequired": "Gemini could not verify this app. For local development, reuse your registered App Check debug token. For a published app, ask the administrator to check App Check.",
   "aiDisclaimer": "AI can be wrong. Your question, photo and farm details are sent to Google's AI. Confirm important decisions with an agriculture officer.",
   "startHere": "Start here: add your first farm.",
   "areaHelp": "First choose the unit, then type the area. 1 acre (killa) = 8 kanal = 160 marla = 43,560 sq ft = 4,047 sq m. Here 1 marla = 272.25 sq ft; if your area uses 225 sq ft marla, enter square feet.",
@@ -502,5 +502,17 @@
   "staffSearchFarmers": "Search farmers",
   "staffAssignedFarmers": "Assigned farmers",
   "staffManagedFarmers": "Village farmer services",
-  "staffContentDetail": "Content details"
+  "staffContentDetail": "Content details",
+  "chatConversation": "Conversation",
+  "chatConversations": "Messages",
+  "chatMessageHint": "Write a message…",
+  "chatSend": "Send message",
+  "chatYou": "You",
+  "chatActivity": "Conversation activity",
+  "chatNoActivity": "No incoming conversations yet.",
+  "chatNotifications": "Notifications",
+  "chatRetry": "Try again",
+  "navFarmWorkspace": "Farm workspace",
+  "navSupport": "Support & tools",
+  "facilitatorIntro": "Manage assigned farmers, shared water turns and advisor conversations from one place."
 }

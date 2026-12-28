@@ -10,6 +10,7 @@ import '../../repositories/farm_repository.dart';
 import '../../repositories/irrigation_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../services/connectivity_service.dart';
+import '../../services/conversation_activity.dart';
 import '../../services/firebase/firebase_service.dart';
 import '../../services/synchronization/sync_service.dart';
 import '../../services/ai/ai_service.dart';
@@ -29,6 +30,7 @@ Future<void> setupDependencies() async {
 
   // Services and repositories
   locator.registerSingleton<SharedPreferences>(preferences);
+  locator.registerSingleton(ConversationReadState(preferences));
   locator.registerLazySingleton<FirebaseService>(() => FirebaseServiceImpl());
   locator.registerLazySingleton<ConnectivityService>(
     () => ConnectivityServiceImpl(),

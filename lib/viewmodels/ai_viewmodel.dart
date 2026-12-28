@@ -41,11 +41,11 @@ class AiViewModel extends ChangeNotifier {
       answer =
           await _service.ask(prompt, image: image, mimeType: mimeType);
     } on AiSetupException catch (error) {
-      debugPrint('AI request failed: $error');
+      debugPrint('AI request failed: ${error.runtimeType}');
       failed = true;
       needsSetup = true;
     } catch (error) {
-      debugPrint('AI request failed: $error');
+      debugPrint('AI request failed: ${error.runtimeType}');
       failed = true;
     }
     isLoading = false;

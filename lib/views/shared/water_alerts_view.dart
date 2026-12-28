@@ -12,6 +12,7 @@ import '../../core/utils/farm_labels.dart';
 import '../../viewmodels/acting_farmer.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/common/conversation_notifications.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 
 class WaterAlertsView extends StatelessWidget {
@@ -27,8 +28,8 @@ class WaterAlertsView extends StatelessWidget {
     // another person, nor read their private notification inbox.
     final panel = profile == null || acting != null ? Text(t.writePermissionDenied) :
       WaterAlertsPanel(key: ValueKey(profile.uid), profile: profile);
-    return advisor ? FormPage(title: t.waterAlerts, maxWidth: 760, children: [panel]) :
-      FarmerScaffold(title: t.waterAlerts, selected: null,
+    return advisor ? FormPage(title: t.chatNotifications, maxWidth: 760, children: [panel]) :
+      FarmerScaffold(title: t.chatNotifications, selected: null,
         body: ListView(padding: const EdgeInsets.all(18), children: [panel]));
   }
 }
@@ -101,7 +102,9 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
       'turn' => t.waterAlertTurn, _ => t.waterAlerts,
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(t.waterAlerts, style: theme.textTheme.headlineMedium),
+      ConversationActivityPanel(key: ValueKey(widget.profile.uid), profile: widget.profile),
+      const SizedBox(height: 22),
+      Text(t.waterAlerts, style: theme.textTheme.titleLarge),
       const SizedBox(height: 10),
       Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -131,8 +134,9 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
       StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(stream: _items, builder: (context, snap) {
         if (snap.hasError) return Text(t.errorUnknown);
         if (!snap.hasData) return const LinearProgressIndicator();
-        if (snap.data!.docs.isEmpty) return Text(t.waterAlertEmpty);
-        return Column(children: [for (final doc in snap.data!.docs)
+        final alerts = snap.data!.docs.where((doc) => !['reply','question'].contains(doc.data()['type'])).toList();
+        if (alerts.isEmpty) return Text(t.waterAlertEmpty);
+        return Column(children: [for (final doc in alerts)
           Card(child: ListTile(
             leading: Icon(doc.data()['read'] == true ? Icons.notifications_outlined : Icons.notifications_active,
               color: theme.colorScheme.primary),
@@ -146,6 +150,7 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
               ...forecastDetails(doc.data()),
             ].join('\n')),
             onTap: () {
+              if (doc.data()['read'] != true) _read(doc.reference);
               final data = doc.data();
               final request = data['requestId'];
               if (request is String && request.isNotEmpty && ['reply','question'].contains(data['type'])) {

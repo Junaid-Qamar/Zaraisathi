@@ -125,9 +125,6 @@ class FarmerDashboardView extends StatelessWidget {
                           Text(text.dashboardIntro, style: TextStyle(color: colors.onSurfaceVariant)),
                         ],
                       )),
-                      if (desktop)
-                        FilledButton.icon(onPressed: () => context.goNamed(AppRoutes.farmNew),
-                          icon: const Icon(Icons.add), label: Text(text.addFarm)),
                     ],
                   ),
                   const SizedBox(height: 17),
@@ -171,6 +168,25 @@ class FarmerDashboardView extends StatelessWidget {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 18),
+                  Text(text.quickActions, style: headline),
+                  const SizedBox(height: 10),
+                  Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+                    child: Padding(padding: const EdgeInsets.all(10), child: DashboardTileGrid(
+                      minTileWidth: 128, maxColumns: 6, stretchLast: false,
+                      children: [
+                        for (final (icon, label, route) in actions)
+                          InkWell(onTap: () => context.goNamed(route),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                              child: Column(children: [
+                                Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(
+                                  color: colors.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                                  child: Icon(icon, size: 22, color: colors.primary)),
+                                const SizedBox(height: 6),
+                                Text(label, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelMedium),
+                              ]))),
+                      ]))),
                   const SizedBox(height: 22),
                   if (desktop) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(flex: 6, child: DashboardWeatherOverview(farms: farms.items)),
@@ -219,41 +235,6 @@ class FarmerDashboardView extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 22),
-                  Text(text.quickActions, style: headline?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 10),
-                  DashboardTileGrid(
-                    minTileWidth: 130,
-                    maxColumns: 3,
-                    children: [
-                      for (final (icon, label, route) in actions)
-                        Card(
-                          margin: EdgeInsets.zero,
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: () => context.goNamed(route),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 17),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: colors.primaryContainer,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Icon(icon, size: 24, color: colors.onPrimaryContainer),
-                                  ),
-                                  const SizedBox(height: 9),
-                                  Text(label, textAlign: TextAlign.center,
-                                    style: Theme.of(context).textTheme.labelLarge),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
                   const SizedBox(height: 24),
                   Row(
                     children: [

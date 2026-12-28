@@ -64,13 +64,14 @@ class _Advisors extends FirestoreAdvisorRepository {
   bool fail = true;
   AdviceRequest? sent;
   String? reply;
+  bool fromAdvisor = true;
   final responses = StreamController<List<AdviceResponse>>.broadcast();
   @override
   Stream<List<AdviceResponse>> watchResponses(String requestId, String field, String id) => responses.stream;
   @override
   Future<void> respond(AdviceRequest request, String message) async {
     if (fail) throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
-    reply = message; responses.add([AdviceResponse(message: message)]);
+    reply = message; responses.add([AdviceResponse(message: message, fromAdvisor: fromAdvisor)]);
   }
   @override
   Stream<List<AdvisorEntry>> watchDirectory() => Stream.value([_entry]);
@@ -229,6 +230,32 @@ void main() {
     expect(repository.reply, 'Check soil moisture.');
     expect(tester.widget<TextFormField>(input).controller!.text, isEmpty);
     expect(find.text('Check soil moisture.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('farmer sends a follow-up on a narrow phone and draft survives rejection', (tester) async {
+    _size(tester, const Size(320, 740));
+    final repo = _Advisors()..fromAdvisor = false;
+    final connection = ConnectivityViewModel(_Online());
+    addTearDown(() { connection.dispose(); unawaited(repo.questions.close()); unawaited(repo.responses.close()); });
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: connection, child: _app(
+      RequestView(requestId: 'answered', field: 'farmerId', viewerId: 'farmer', repository: repo))));
+    repo.questions.add([_answered]);
+    repo.responses.add([const AdviceResponse(message: 'Check your soil.')]);
+    await tester.pumpAndSettle();
+    final input = find.byKey(const ValueKey('advisor-reply-draft'));
+    final send = find.byKey(const ValueKey('advisor-send-reply'));
+    await tester.enterText(input, 'Thank you, when should I check?');
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(repo.reply, isNull);
+    expect(tester.widget<TextFormField>(input).controller!.text, 'Thank you, when should I check?');
+    repo.fail = false;
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(repo.reply, 'Thank you, when should I check?');
+    expect(tester.widget<TextFormField>(input).controller!.text, isEmpty);
+    expect(find.text('Thank you, when should I check?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

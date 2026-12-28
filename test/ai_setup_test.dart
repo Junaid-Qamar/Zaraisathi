@@ -18,6 +18,14 @@ class _FakeAi implements AiService {
 }
 
 void main() {
+  test('App Check errors are actionable, network and model errors remain distinct', () {
+    expect(isAppCheckFailure(StateError('Firebase App Check token is invalid')), isTrue);
+    expect(isAppCheckFailure(StateError('App attestation failed.')), isTrue);
+    expect(isAppCheckFailure(StateError('[app-check/fetch-status-error]')), isTrue);
+    expect(isAppCheckFailure(StateError('Network timeout')), isFalse);
+    expect(isAppCheckFailure(StateError('Unknown model')), isFalse);
+  });
+
   test('AI setup error is distinguished from a normal failure and can retry',
       () async {
     final service = _FakeAi()

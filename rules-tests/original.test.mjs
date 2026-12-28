@@ -120,6 +120,26 @@ test('approval atomically publishes directory; farmer sends, advisor replies, fa
   const responses = await assertSucceeds(getDocs(query(collection(farmer, 'advisor_responses'),
     where('requestId', '==', 'consult'), where('farmerId', '==', 'bilal'))));
   if (responses.docs.length !== 1) throw new Error('Reply missing from farmer');
+  const stranger = db('ali');
+  const unauthorized = writeBatch(stranger);
+  unauthorized.set(doc(stranger, 'advisor_responses/spoof'), {
+    requestId:'consult', farmerId:'bilal', advisorId:'pending', message:'Spoofed', ...stamps('ali',true),
+  });
+  unauthorized.update(doc(stranger, 'advisor_requests/consult'), {status:'pending', ...stamps('ali')});
+  await assertFails(unauthorized.commit());
+  await assertFails(setDoc(doc(farmer,'advisor_responses/no-transaction'), {
+    requestId:'consult', farmerId:'bilal', advisorId:'pending', message:'Standalone', ...stamps('bilal',true),
+  }));
+  const followup = writeBatch(farmer);
+  followup.set(doc(farmer,'advisor_responses/followup'), {
+    requestId:'consult', farmerId:'bilal', advisorId:'pending', message:'When should I check?', ...stamps('bilal',true),
+  });
+  followup.update(doc(farmer,'advisor_requests/consult'), {status:'pending', ...stamps('bilal')});
+  await assertSucceeds(followup.commit());
+  const reopened = await assertSucceeds(getDoc(doc(advisor,'advisor_requests/consult')));
+  if(reopened.data().status !== 'pending') throw new Error('Follow-up did not return to pending');
+  const messages = await assertSucceeds(getDocs(query(collection(advisor,'advisor_responses'), where('requestId','==','consult'),where('advisorId','==','pending'))));
+  if(messages.docs.length !== 2) throw new Error('Follow-up missing for advisor');
   await assertSucceeds(updateDoc(doc(farmer, 'advisor_requests/consult'), {status: 'closed', ...stamps('bilal')}));
   await assertFails(updateDoc(doc(advisor, 'advisor_requests/consult'), {status: 'answered', ...stamps('pending')}));
   await assertFails(setDoc(doc(advisor, 'advisor_responses/late'), {requestId: 'consult', farmerId: 'bilal', advisorId: 'pending',

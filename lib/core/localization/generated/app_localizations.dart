@@ -2558,6 +2558,43 @@ abstract class AppLocalizations {
   String get staffContentDetail;
 
 
+  /// Conversation
+  String get chatConversation;
+
+  /// Messages
+  String get chatConversations;
+
+  /// Write a message…
+  String get chatMessageHint;
+
+  /// Send message
+  String get chatSend;
+
+  /// You
+  String get chatYou;
+
+  /// Conversation activity
+  String get chatActivity;
+
+  /// No incoming conversations yet.
+  String get chatNoActivity;
+
+  /// Notifications
+  String get chatNotifications;
+
+  /// Try again
+  String get chatRetry;
+
+  /// Farm workspace
+  String get navFarmWorkspace;
+
+  /// Support & tools
+  String get navSupport;
+
+  /// Manage assigned farmers, shared water turns and advisor conversations from one place.
+  String get facilitatorIntro;
+
+
 }
 
 class _AppLocalizationsDelegate

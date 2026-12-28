@@ -36,8 +36,8 @@ class FacilitatorHomeView extends StatelessWidget {
         title: text.roleFacilitator,
         maxContentWidth: 1300,
         sections: [
-          (Icons.people_outline, text.farmers, const _FarmerDirectory()),
-          (Icons.water_drop_outlined, text.waterVillage, const _FarmerDirectory(key: ValueKey('village-water'), water: true)),
+          (Icons.people_outline, text.farmers, const FacilitatorDirectoryPanel()),
+          (Icons.water_drop_outlined, text.waterVillage, const FacilitatorDirectoryPanel(key: ValueKey('village-water'), water: true)),
           (Icons.menu_book_outlined, text.guidance, const ContentList(collection: 'announcements')),
         ],
       ),
@@ -45,15 +45,17 @@ class FacilitatorHomeView extends StatelessWidget {
   }
 }
 
-class _FarmerDirectory extends StatefulWidget {
-  const _FarmerDirectory({super.key, this.water = false});
+class FacilitatorDirectoryPanel extends StatefulWidget {
+  const FacilitatorDirectoryPanel({super.key, this.water = false, this.onOpen, this.onRegister});
   final bool water;
+  final void Function(UserModel farmer, String route)? onOpen;
+  final VoidCallback? onRegister;
 
   @override
-  State<_FarmerDirectory> createState() => _FarmerDirectoryState();
+  State<FacilitatorDirectoryPanel> createState() => _FacilitatorDirectoryPanelState();
 }
 
-class _FarmerDirectoryState extends State<_FarmerDirectory> {
+class _FacilitatorDirectoryPanelState extends State<FacilitatorDirectoryPanel> {
   String _search = '';
 
   @override
@@ -66,17 +68,19 @@ class _FarmerDirectoryState extends State<_FarmerDirectory> {
       '${farmer.name} ${farmer.phone} ${farmer.village} ${farmer.district}'
         .toLowerCase().contains(_search.trim().toLowerCase())).toList()
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-    void open(UserModel farmer) {
+    void open(UserModel farmer, [String? route]) {
+      final target = route ?? (widget.water ? AppRoutes.villageWater : AppRoutes.homeName('farmer'));
+      if (widget.onOpen != null) { widget.onOpen!(farmer, target); return; }
       context.read<ActingFarmer>().select(farmer);
-      context.goNamed(widget.water ? AppRoutes.villageWater : AppRoutes.homeName('farmer'));
+      context.goNamed(target);
     }
     return ListView(padding: const EdgeInsets.all(20), children: [
       WorkspaceHero(asset: widget.water ? FarmPhotos.irrigation : FarmPhotos.landscape,
         title: widget.water ? text.waterVillage : text.staffManagedFarmers,
-        subtitle: widget.water ? text.waterVillageIntro : text.advisorFarmersIntro,
+        subtitle: widget.water ? text.waterVillageIntro : text.facilitatorIntro,
         action: widget.water ? null : FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE6F3DD), foregroundColor: const Color(0xFF174933)),
-          onPressed: () => context.goNamed(AppRoutes.registerManaged),
+          onPressed: widget.onRegister ?? () => context.goNamed(AppRoutes.registerManaged),
           icon: const Icon(Icons.person_add_outlined), label: Text(text.registerFarmer))),
       const SizedBox(height: 16),
       WorkspaceGrid(minWidth: 140, maxColumns: 2, children: [
@@ -108,8 +112,16 @@ class _FarmerDirectoryState extends State<_FarmerDirectory> {
               if (farmer.phone.isNotEmpty) Text(farmer.phone, style: theme.textTheme.bodySmall),
               const SizedBox(height: 10),
               const Divider(height: 1),
-              TextButton.icon(onPressed: () => open(farmer), icon: const Icon(Icons.arrow_outward),
-                label: Text(widget.water ? text.waterVillage : text.manageFarm)),
+              Wrap(spacing: 6, runSpacing: 4, children: [
+                TextButton.icon(onPressed: () => open(farmer), icon: const Icon(Icons.landscape_outlined, size: 19),
+                  label: Text(widget.water ? text.waterVillage : text.manageFarm)),
+                if (!widget.water) ...[
+                  TextButton.icon(onPressed: () => open(farmer, AppRoutes.villageWater),
+                    icon: const Icon(Icons.water_drop_outlined, size: 19), label: Text(text.water)),
+                  TextButton.icon(onPressed: () => open(farmer, AppRoutes.askAdvisor),
+                    icon: const Icon(Icons.forum_outlined, size: 19), label: Text(text.chatConversations)),
+                ],
+              ]),
             ])))),
       ]),
     ]);

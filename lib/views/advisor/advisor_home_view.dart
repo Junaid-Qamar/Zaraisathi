@@ -74,7 +74,7 @@ class _AdvisorWorkspaceState extends State<AdvisorWorkspace> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return SectionScaffold(role: 'advisor', title: text.roleAdvisor,
+    return SectionScaffold(role: 'advisor', title: text.roleAdvisor, profile: widget.profile,
       maxContentWidth: 1440, selectedIndex: _section,
       onSectionSelected: (i) => setState(() {
         _section = i;

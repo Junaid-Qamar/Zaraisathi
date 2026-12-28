@@ -7,19 +7,18 @@ import '../../core/localization/generated/app_localizations.dart';
 import '../../core/utils/advice_labels.dart';
 import '../../models/advice_model.dart';
 import '../../repositories/advisor_repository.dart';
+import '../../services/conversation_activity.dart';
 import '../../viewmodels/live_list.dart';
 import '../../viewmodels/connectivity_viewmodel.dart';
+import '../../widgets/common/offline_banner.dart';
 import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/forms/form_page.dart';
 
-/// A request and its authenticated advisor responses. A failed reply stays in
-/// the composer: the user can retry without retyping it.
+/// A private live conversation between the original two parties.
 class RequestView extends StatelessWidget {
   const RequestView({super.key, required this.requestId, required this.field,
     required this.viewerId, this.repository});
-  final String requestId;
-  final String field;
-  final String viewerId;
+  final String requestId, field, viewerId;
   final AdvisorRepository? repository;
 
   @override
@@ -28,13 +27,14 @@ class RequestView extends StatelessWidget {
     return MultiProvider(key: ValueKey('$field:$viewerId:$requestId'), providers: [
       ChangeNotifierProvider(create: (_) => LiveList<AdviceRequest>(store.watchRequests(field, viewerId))),
       ChangeNotifierProvider(create: (_) => LiveList<AdviceResponse>(store.watchResponses(requestId, field, viewerId))),
-    ], child: _Conversation(requestId: requestId, isAdvisor: field == 'advisorId', repository: store));
+    ], child: _Conversation(requestId: requestId, viewerId: viewerId,
+      isAdvisor: field == 'advisorId', repository: store));
   }
 }
 
 class _Conversation extends StatefulWidget {
-  const _Conversation({required this.requestId, required this.isAdvisor, required this.repository});
-  final String requestId;
+  const _Conversation({required this.requestId, required this.viewerId, required this.isAdvisor, required this.repository});
+  final String requestId, viewerId;
   final bool isAdvisor;
   final AdvisorRepository repository;
   @override
@@ -44,8 +44,28 @@ class _Conversation extends StatefulWidget {
 class _ConversationState extends State<_Conversation> {
   final _reply = TextEditingController();
   final _form = GlobalKey<FormState>();
+  final _scroll = ScrollController();
+  late final _directory = widget.repository.watchDirectory();
+  String? _seenVersion;
+
   @override
-  void dispose() { _reply.dispose(); super.dispose(); }
+  void dispose() {
+    _reply.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _markRead(AdviceRequest request) {
+    final event = ConversationActivity.forRequest(request, widget.isAdvisor);
+    if (event == null || _seenVersion == event.version ||
+        !locator.isRegistered<ConversationReadState>()) return;
+    _seenVersion = event.version;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        locator<ConversationReadState>().markRead(widget.viewerId, event);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +76,7 @@ class _ConversationState extends State<_Conversation> {
     final replies = context.watch<LiveList<AdviceResponse>>();
     final online = context.watch<ConnectivityViewModel>().isOnline;
     final found = requests.items.where((r) => r.id == widget.requestId);
-    if (found.isEmpty) return FormPage(title: t.question, children: [
+    if (found.isEmpty) return FormPage(title: t.chatConversation, children: [
       if (requests.isLoading) const Center(child: CircularProgressIndicator())
       else WorkspaceEmpty(icon: Icons.forum_outlined, text: requests.hasError ? t.errorUnknown : t.notFound),
     ]);
@@ -64,6 +84,7 @@ class _ConversationState extends State<_Conversation> {
     final open = r.status != RequestStatus.closed;
     final busy = requests.isSaving || replies.isSaving;
     final ready = online && !busy && !requests.isLoading && !replies.isLoading && !requests.hasError && !replies.hasError;
+    if (!replies.isLoading && !replies.hasError) _markRead(r);
     final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm();
     final (ink, fill) = switch (r.status) {
       RequestStatus.pending => (colors.onTertiaryContainer, colors.tertiaryContainer),
@@ -72,85 +93,151 @@ class _ConversationState extends State<_Conversation> {
       RequestStatus.closed => (colors.onSurfaceVariant, colors.surfaceContainerHighest),
     };
     Future<void> send() async {
-      if (!ready || !_form.currentState!.validate()) return;
+      if (!ready || !open || !_form.currentState!.validate()) return;
       final draft = _reply.text.trim();
-      final ok = await reportLiveWrite(context, replies, () => widget.repository.respond(r, draft), success: t.saved);
-      if (ok && mounted) _reply.clear();
+      final ok = await reportLiveWrite(context, replies, () => widget.repository.respond(r, draft));
+      if (ok && mounted) {
+        _reply.clear();
+        if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+      }
     }
 
-    return FormPage(title: t.categoryName(r.category), maxWidth: 850, formKey: _form,
-      children: [
-        Card(margin: EdgeInsets.zero, color: colors.primaryContainer, child: Padding(
-          padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              CircleAvatar(backgroundColor: colors.primary, foregroundColor: colors.onPrimary, child: const Icon(Icons.person_outline)),
-              const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.farmerName, style: theme.textTheme.titleLarge?.copyWith(color: colors.onPrimaryContainer)),
-                Text(t.categoryName(r.category), style: TextStyle(color: colors.onPrimaryContainer)),
-              ])),
+    Future<void> close() async {
+      final yes = await showDialog<bool>(context: context, builder: (dialog) => AlertDialog(
+        title: Text(t.closeQuestion), content: Text(t.closeQuestionConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t.closeQuestion)),
+        ]));
+      if (yes == true && context.mounted) await reportLiveWrite(context, requests,
+        () => widget.repository.setStatus(r.id, RequestStatus.closed), success: t.saved);
+    }
+
+    Widget partner(String name) => Row(children: [
+      CircleAvatar(radius: 21, backgroundColor: colors.primaryContainer, foregroundColor: colors.onPrimaryContainer,
+        child: Icon(widget.isAdvisor ? Icons.person_outline : Icons.support_agent_outlined)),
+      const SizedBox(width: 10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
+        Text(t.categoryName(r.category), style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          maxLines: 1, overflow: TextOverflow.ellipsis),
+      ])),
+    ]);
+
+    final messages = [
+      (r.question, r.createdAt, !widget.isAdvisor, t.roleFarmer),
+      for (final reply in replies.items)
+        (reply.message, reply.createdAt, reply.fromAdvisor == widget.isAdvisor,
+          reply.fromAdvisor ? t.roleAdvisor : t.roleFarmer),
+    ];
+    return Scaffold(
+      appBar: AppBar(backgroundColor: colors.surface, titleSpacing: 0,
+        title: widget.isAdvisor ? partner(r.farmerName) : StreamBuilder<List<AdvisorEntry>>(
+          stream: _directory, builder: (context, snap) {
+            final names = (snap.data ?? []).where((a) => a.id == r.advisorId);
+            return partner(names.isEmpty ? t.roleAdvisor : names.first.name);
+          }),
+        actions: [
+          if (open && (!widget.isAdvisor || r.status == RequestStatus.pending)) PopupMenuButton<String>(tooltip: t.details,
+            enabled: ready, onSelected: (action) {
+              if (action == 'review') {
+                reportLiveWrite(context, requests, () => widget.repository.setStatus(r.id, RequestStatus.underReview), success: t.saved);
+              } else if (action == 'close') { close(); }
+            },
+            itemBuilder: (_) => [
+              if (widget.isAdvisor && r.status == RequestStatus.pending)
+                PopupMenuItem(value: 'review', child: Text(t.startReview)),
+              if (!widget.isAdvisor) PopupMenuItem(value: 'close', child: Text(t.closeQuestion)),
             ]),
-            const SizedBox(height: 14),
-            Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              DecoratedBox(decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(20)),
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  child: Text(t.statusName(r.status), style: TextStyle(color: ink, fontWeight: FontWeight.bold)))),
-              if (r.createdAt != null) Text(date.format(r.createdAt!), style: TextStyle(color: colors.onPrimaryContainer)),
-            ]),
-            const SizedBox(height: 14),
-            Text(t.question, style: theme.textTheme.labelLarge?.copyWith(color: colors.onPrimaryContainer)),
-            const SizedBox(height: 6),
-            SelectableText(r.question, style: theme.textTheme.bodyLarge?.copyWith(color: colors.onPrimaryContainer, height: 1.5)),
-          ]),
-        )),
-        const SizedBox(height: 18),
-        Row(children: [
-          Expanded(child: Text(t.advisorReplies, style: theme.textTheme.titleLarge)),
-          if (widget.isAdvisor && r.status == RequestStatus.pending)
-            TextButton.icon(onPressed: ready ? () => reportLiveWrite(context, requests,
-              () => widget.repository.setStatus(r.id, RequestStatus.underReview), success: t.saved) : null,
-              icon: const Icon(Icons.manage_search_outlined), label: Text(t.startReview)),
+          const SizedBox(width: 8),
         ]),
-        const SizedBox(height: 10),
-        if (replies.isLoading) const LinearProgressIndicator()
-        else if (replies.hasError) WorkspaceEmpty(icon: Icons.cloud_off_outlined, text: t.errorUnknown)
-        else if (replies.items.isEmpty) WorkspaceEmpty(icon: Icons.chat_bubble_outline, text: t.noAdvisorReplies)
-        else for (final reply in replies.items) Card(margin: const EdgeInsets.only(bottom: 10),
-          child: Padding(padding: const EdgeInsets.all(15), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(backgroundColor: colors.secondaryContainer, foregroundColor: colors.onSecondaryContainer,
-              child: const Icon(Icons.support_agent)),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.roleAdvisor, style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
+      body: SafeArea(top: false, child: Column(children: [
+        const OfflineBanner(),
+        Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900),
+          child: Column(children: [
+            Container(color: colors.surface, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(children: [
+                Expanded(child: Text(t.chatConversation, style: theme.textTheme.labelLarge)),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(20)),
+                  child: Text(t.statusName(r.status), style: theme.textTheme.labelMedium?.copyWith(color: ink))),
+              ])),
+            const Divider(height: 1),
+            if (replies.isLoading || busy) const LinearProgressIndicator(),
+            if (replies.hasError || requests.hasError)
+              Padding(padding: const EdgeInsets.all(12), child: Text(t.errorUnknown, style: TextStyle(color: colors.error))),
+            Expanded(child: ListView.builder(
+              controller: _scroll, reverse: true, padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+              itemCount: messages.length,
+              itemBuilder: (context, index) {
+                final m = messages[messages.length - 1 - index];
+                return _Bubble(message: m.$1, own: m.$3, sender: m.$4,
+                  timestamp: m.$2 == null ? null : date.format(m.$2!.toLocal()));
+              },
+            )),
+            if (open)
+              Material(color: colors.surface, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                child: Form(key: _form, child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(child: TextFormField(
+                    key: const ValueKey('advisor-reply-draft'), controller: _reply, enabled: !busy,
+                    minLines: 1, maxLines: 5, maxLength: 1000,
+                    decoration: InputDecoration(hintText: t.chatMessageHint,
+                      counterText: '', filled: true, fillColor: colors.surfaceContainerLow,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
+                    validator: (v) => (v ?? '').trim().isEmpty ? t.errorRequired : null,
+                    textInputAction: TextInputAction.newline,
+                  )),
+                  const SizedBox(width: 8),
+                  Tooltip(message: t.chatSend, child: FilledButton(
+                    key: const ValueKey('advisor-send-reply'), onPressed: ready ? send : null,
+                    style: FilledButton.styleFrom(minimumSize: const Size(48,48), padding: const EdgeInsets.all(12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                    child: busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.send_rounded),
+                  )),
+                ]))))
+            else Padding(padding: const EdgeInsets.all(16), child: Text(t.statusClosed)),
+          ]),
+        ))),
+      ])),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.message, required this.own, required this.sender, this.timestamp});
+  final String message, sender;
+  final bool own;
+  final String? timestamp;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final text = AppLocalizations.of(context);
+    return LayoutBuilder(builder: (context, box) => Align(
+      alignment: own ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .86),
+        child: Container(margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: own ? colors.primaryContainer : colors.surface,
+            border: Border.all(color: own ? colors.primaryContainer : colors.outlineVariant),
+            borderRadius: BorderRadiusDirectional.only(
+              topStart: const Radius.circular(17), topEnd: const Radius.circular(17),
+              bottomStart: Radius.circular(own ? 17 : 4), bottomEnd: Radius.circular(own ? 4 : 17))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(own ? text.chatYou : sender, style: theme.textTheme.labelSmall?.copyWith(
+              color: own ? colors.onPrimaryContainer : colors.primary, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            SelectableText(message, style: theme.textTheme.bodyLarge?.copyWith(
+              color: own ? colors.onPrimaryContainer : colors.onSurface, height: 1.4)),
+            if (timestamp != null) ...[
               const SizedBox(height: 5),
-              SelectableText(reply.message, style: theme.textTheme.bodyLarge?.copyWith(height: 1.4)),
-              if (reply.createdAt != null) ...[const SizedBox(height: 8), Text(date.format(reply.createdAt!), style: theme.textTheme.bodySmall)],
-            ])),
-          ]))),
-        const SizedBox(height: 12),
-        if (!online && open) Text(t.writeConnectionRequired, style: TextStyle(color: colors.error)),
-        if (busy) const LinearProgressIndicator(),
-        if (widget.isAdvisor && open) Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(t.reply, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 10),
-            TextFormField(key: const ValueKey('advisor-reply-draft'), controller: _reply, enabled: !busy,
-              minLines: 3, maxLines: 6, maxLength: 1000, decoration: InputDecoration(labelText: t.advisorReplyHint, alignLabelWithHint: true),
-              validator: (v) => (v ?? '').trim().isEmpty ? t.errorRequired : null),
-            FilledButton.icon(key: const ValueKey('advisor-send-reply'), onPressed: ready ? send : null,
-              icon: const Icon(Icons.send_outlined), label: Text(t.reply)),
-          ]))),
-        if (!widget.isAdvisor && open) OutlinedButton.icon(
-          onPressed: ready ? () async {
-            final yes = await showDialog<bool>(context: context, builder: (dialog) => AlertDialog(
-              title: Text(t.closeQuestion), content: Text(t.closeQuestionConfirm),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(t.cancel)),
-                FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(t.closeQuestion)),
-              ]));
-            if (yes == true && context.mounted) await reportLiveWrite(context, requests,
-              () => widget.repository.setStatus(r.id, RequestStatus.closed), success: t.saved);
-          } : null, icon: const Icon(Icons.check_circle_outline), label: Text(t.closeQuestion)),
-      ]);
+              Text(timestamp!, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+            ],
+          ]),
+        ),
+      ),
+    ));
   }
 }
