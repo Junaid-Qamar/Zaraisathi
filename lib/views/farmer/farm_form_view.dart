@@ -16,9 +16,10 @@ import '../../services/location/farm_location.dart';
 
 /// Adds a farm, or edits one when [farmId] is given.
 class FarmFormView extends StatelessWidget {
-  const FarmFormView({super.key, this.farmId});
+  const FarmFormView({super.key, this.farmId, this.locationOnly = false, this.returnToWater = false});
 
   final String? farmId;
+  final bool locationOnly, returnToWater;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,7 @@ class FarmFormView extends StatelessWidget {
     if (farmId == null) return const _FarmForm();
 
     final farm = viewModel.byId(farmId!);
-    if (farm != null) return _FarmForm(farm: farm);
+    if (farm != null) return _FarmForm(key: ValueKey(farm.id), farm: farm, locationOnly: locationOnly, returnToWater: returnToWater);
     return FormPage(
       title: text.edit,
       children: [
@@ -41,9 +42,10 @@ class FarmFormView extends StatelessWidget {
 }
 
 class _FarmForm extends StatefulWidget {
-  const _FarmForm({this.farm});
+  const _FarmForm({super.key, this.farm, this.locationOnly = false, this.returnToWater = false});
 
   final FarmModel? farm;
+  final bool locationOnly, returnToWater;
 
   @override
   State<_FarmForm> createState() => _FarmFormState();
@@ -51,6 +53,7 @@ class _FarmForm extends StatefulWidget {
 
 class _FarmFormState extends State<_FarmForm> {
   final _formKey = GlobalKey<FormState>();
+  final _locationKey = GlobalKey<FarmLocationEditorState>();
   late final _old = widget.farm;
   late final _name = TextEditingController(text: _old?.name);
   late final _village = TextEditingController(text: _old?.village);
@@ -82,14 +85,28 @@ class _FarmFormState extends State<_FarmForm> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    final point = FarmCoordinates.parse(_latitude.text, _longitude.text);
-    final viewModel = context.read<FarmViewModel>();
-    final router = GoRouter.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final text = AppLocalizations.of(context);
-
-    final ok = await viewModel.save(FarmModel(
+    final messenger = ScaffoldMessenger.of(context);
+    final viewModel = context.read<FarmViewModel>();
+    if (viewModel.isSaving) return;
+    if (_locationKey.currentState?.prepareForSave() != true) {
+      messenger.showSnackBar(SnackBar(content: Text(text.locationReview)));
+      return;
+    }
+    if (!_formKey.currentState!.validate()) {
+      messenger.showSnackBar(SnackBar(content: Text(text.farmRequiredDetails)));
+      return;
+    }
+    final point = FarmCoordinates.parse(_latitude.text, _longitude.text);
+    if (widget.locationOnly && point == null) {
+      messenger.showSnackBar(SnackBar(content: Text(text.locationInvalid)));
+      return;
+    }
+    final changed = point?.latitude != _old?.latitude ||
+        point?.longitude != _old?.longitude;
+    final ok = widget.locationOnly
+        ? await viewModel.saveLocation(_old!.id, point!)
+        : await viewModel.save(FarmModel(
       id: _old?.id ?? '',
       userId: viewModel.userId,
       name: _name.text.trim(),
@@ -102,11 +119,23 @@ class _FarmFormState extends State<_FarmForm> {
       waterSource: _source,
       latitude: point?.latitude,
       longitude: point?.longitude,
-    ));
-    messenger.showSnackBar(
-      SnackBar(content: Text(ok ? text.saved : text.errorUnknown)),
-    );
-    if (ok) router.goNamed(AppRoutes.farms);
+    ), confirmLocation: changed);
+    if (!mounted) return;
+    final locationWrite = widget.locationOnly || changed;
+    messenger.showSnackBar(SnackBar(content: Text(ok
+        ? (locationWrite ? text.locationConfirmed : text.saved)
+        : (locationWrite ? text.locationSaveFailed : text.errorUnknown))));
+    if (ok) {
+      if (widget.locationOnly) {
+        if (widget.returnToWater) {
+          context.goNamed(AppRoutes.waterIntelligence, queryParameters: {'farmId': _old!.id});
+        } else {
+          context.goNamed(AppRoutes.farmDetail, pathParameters: {'farmId': _old!.id});
+        }
+      } else {
+        context.goNamed(AppRoutes.farms);
+      }
+    }
   }
 
   Widget _choice<T>(String label, T value, List<T> values,
@@ -135,10 +164,20 @@ class _FarmFormState extends State<_FarmForm> {
         TextInputType.numberWithOptions(decimal: true, signed: true);
 
     return FormPage(
-      title: _old == null ? text.addFarm : text.edit,
+      title: widget.locationOnly ? text.farmLocation : _old == null ? text.addFarm : text.edit,
+      footer: FilledButton.icon(
+        key: const ValueKey('confirm-farm-location'),
+        onPressed: saving ? null : _submit,
+        icon: saving ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.check_circle_outline),
+        label: Text(saving ? text.locationSaving : widget.locationOnly ? text.locationSaveAction : text.save),
+      ),
       formKey: _formKey,
       maxWidth: 720,
       children: [
+        if (widget.locationOnly) ...[
+          Text(_old!.name, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 12),
+        ] else ...[
         AppTextField(
             controller: _name,
             label: text.farmName,
@@ -190,17 +229,16 @@ class _FarmFormState extends State<_FarmForm> {
             (v) => _soil = v),
         _choice(text.waterSource, _source, WaterSource.values,
             text.sourceName, (v) => _source = v),
+        ],
         FarmLocationEditor(
+          key: _locationKey,
           latitude: _latitude, longitude: _longitude,
           searchQuery: () => [
             _village.text.trim(), _district.text.trim(), _province.text.trim(), 'Pakistan',
           ].where((value) => value.isNotEmpty).join(', '),
         ),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: saving ? null : _submit,
-          child: Text(text.save),
-        ),
+        const SizedBox(height: 12),
+        Text(text.locationSaveHint, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }

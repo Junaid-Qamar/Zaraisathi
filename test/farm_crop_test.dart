@@ -3,6 +3,7 @@ import 'package:zarai_saathi/core/utils/validators.dart';
 import 'package:zarai_saathi/models/crop_model.dart';
 import 'package:zarai_saathi/models/farm_model.dart';
 import 'package:zarai_saathi/repositories/farm_repository.dart';
+import 'package:zarai_saathi/services/location/farm_location.dart';
 import 'package:zarai_saathi/viewmodels/farm_viewmodel.dart';
 import 'package:zarai_saathi/viewmodels/farmer_dashboard_viewmodel.dart';
 
@@ -34,7 +35,9 @@ class FakeFarmRepository implements FarmRepository {
   @override
   Stream<List<FarmModel>> watchFarms(String userId) => Stream.value([farm]);
   @override
-  Future<void> save(FarmModel farm) async => throw Exception('denied');
+  Future<void> saveLocation(String farmId, FarmCoordinates point) async {}
+  @override
+  Future<void> save(FarmModel farm, {bool confirmLocation = false}) async => throw Exception('denied');
   @override
   Future<void> delete(String farmId, List<String> cropIds) async {}
 }

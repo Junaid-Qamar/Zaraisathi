@@ -1,12 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/farm_model.dart';
+import '../services/location/farm_location.dart';
 import 'firestore_write.dart';
 import 'stamps.dart';
 
 abstract class FarmRepository {
   Stream<List<FarmModel>> watchFarms(String userId);
-  Future<void> save(FarmModel farm);
+  Future<void> save(FarmModel farm, {bool confirmLocation = false});
+  Future<void> saveLocation(String farmId, FarmCoordinates point);
 
   /// Deletes the farm together with its crops.
   Future<void> delete(String farmId, List<String> cropIds);
@@ -46,7 +48,11 @@ class FirestoreFarmRepository implements FarmRepository {
   }
 
   @override
-  Future<void> save(FarmModel farm) {
+  Future<void> save(FarmModel farm, {bool confirmLocation = false}) {
+    if ((farm.latitude != null || farm.longitude != null) &&
+        FarmCoordinates.fromValues(farm.latitude, farm.longitude) == null) {
+      throw ArgumentError('Invalid coordinate pair');
+    }
     final isNew = farm.id.isEmpty;
     final doc = _db.collection('farms').doc(isNew ? null : farm.id);
     final data = <String, dynamic>{
@@ -63,7 +69,34 @@ class FirestoreFarmRepository implements FarmRepository {
       'longitude': farm.longitude,
       ...stamps(isNew: isNew),
     };
+    // New/changed coordinates require an acknowledged server write, not merely
+    // a local pending write. Other farm edits retain offline synchronization.
+    if (confirmLocation) {
+      return _db.runTransaction<void>((transaction) async {
+        if (isNew) {
+          transaction.set(doc, data);
+        } else {
+          final existing = await transaction.get(doc);
+          if (!existing.exists) throw StateError('Farm no longer exists');
+          transaction.update(doc, data);
+        }
+      }, timeout: const Duration(seconds: 20), maxAttempts: 1);
+    }
     return finishWrite(isNew ? doc.set(data) : doc.update(data));
+  }
+
+  @override
+  Future<void> saveLocation(String farmId, FarmCoordinates point) {
+    final doc = _db.collection('farms').doc(farmId);
+    return _db.runTransaction<void>((transaction) async {
+      final existing = await transaction.get(doc);
+      if (!existing.exists) throw StateError('Farm no longer exists');
+      transaction.update(doc, {
+        'latitude': point.latitude,
+        'longitude': point.longitude,
+        ...stamps(isNew: false),
+      });
+    }, timeout: const Duration(seconds: 20), maxAttempts: 1);
   }
 
   @override

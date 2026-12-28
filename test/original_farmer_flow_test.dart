@@ -16,6 +16,7 @@ import 'package:zarai_saathi/models/irrigation_model.dart';
 import 'package:zarai_saathi/repositories/auth_repository.dart';
 import 'package:zarai_saathi/repositories/crop_repository.dart';
 import 'package:zarai_saathi/repositories/farm_repository.dart';
+import 'package:zarai_saathi/services/location/farm_location.dart';
 import 'package:zarai_saathi/repositories/irrigation_repository.dart';
 import 'package:zarai_saathi/repositories/user_repository.dart';
 import 'package:zarai_saathi/services/ai/ai_photo.dart';
@@ -33,6 +34,7 @@ import 'package:zarai_saathi/views/farmer/ai_advisor_view.dart';
 import 'package:zarai_saathi/views/farmer/crop_detail_view.dart';
 import 'package:zarai_saathi/views/farmer/crop_list_view.dart';
 import 'package:zarai_saathi/views/farmer/farm_detail_view.dart';
+import 'package:zarai_saathi/views/farmer/farm_form_view.dart';
 import 'package:zarai_saathi/views/farmer/farm_list_view.dart';
 import 'package:zarai_saathi/views/farmer/farmer_dashboard_view.dart';
 import 'package:zarai_saathi/views/farmer/irrigation_view.dart';
@@ -56,10 +58,17 @@ final _crop = CropModel(
 // In-memory repositories exercise the actual farmer widgets, not the
 // alternative records/demo application or a live Firebase project.
 class _FarmRepo implements FarmRepository {
+  bool failLocation = false;
+  FarmCoordinates? lastLocation;
   @override
   Stream<List<FarmModel>> watchFarms(String userId) => Stream.value([_farm]);
   @override
-  Future<void> save(FarmModel farm) async {}
+  Future<void> saveLocation(String farmId, FarmCoordinates point) async {
+    if (failLocation) throw StateError('denied');
+    lastLocation = point;
+  }
+  @override
+  Future<void> save(FarmModel farm, {bool confirmLocation = false}) async {}
   @override
   Future<void> delete(String farmId, List<String> cropIds) async {}
 }
@@ -152,6 +161,7 @@ Future<_Harness> _open(
   bool online = true,
   String path = '/farmer',
   AiPhotoPicker? photoPicker,
+  _FarmRepo? farmRepo,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -165,7 +175,7 @@ Future<_Harness> _open(
   // These repository implementations are lazy; no Firebase calls occur
   // until AuthViewModel.start(), which is not needed for the screen tests.
   final auth = AuthViewModel(FirebaseAuthRepository(), FirestoreUserRepository());
-  final farms = FarmViewModel(_FarmRepo(), 'farmer-1');
+  final farms = FarmViewModel(farmRepo ?? _FarmRepo(), 'farmer-1');
   final crops = CropViewModel(_CropRepo(), 'farmer-1');
   final irrigation = IrrigationViewModel(_IrrigationRepo(), 'farmer-1');
   final ai = _Ai();
@@ -178,6 +188,8 @@ Future<_Harness> _open(
           builder: (_, _) => const FarmListView()),
       GoRoute(path: '/farmer/farms/:farmId', name: AppRoutes.farmDetail,
           builder: (_, state) => FarmDetailView(farmId: state.pathParameters['farmId']!)),
+      GoRoute(path: '/farmer/farms/:farmId/location', name: AppRoutes.farmLocation,
+          builder: (_, state) => FarmFormView(farmId: state.pathParameters['farmId'], locationOnly: true)),
       GoRoute(path: '/farmer/crops', name: AppRoutes.crops,
           builder: (_, _) => const CropListView()),
       GoRoute(path: '/farmer/crops/:cropId', name: AppRoutes.cropDetail,
@@ -253,6 +265,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('location-only save keeps draft if denied and retries without farm edits', (tester) async {
+    final repo = _FarmRepo()..failLocation = true;
+    final app = await _open(tester, size: const Size(390, 844),
+      path: '/farmer/farms/farm-1/location', farmRepo: repo);
+    final paste = find.byKey(const ValueKey('farm-coordinate-paste'));
+    await tester.ensureVisible(paste);
+    await tester.enterText(paste, '31.52,74.35');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    final save = find.byKey(const ValueKey('confirm-farm-location'));
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(repo.lastLocation, isNull);
+    expect(app.router.routeInformationProvider.value.uri.path, '/farmer/farms/farm-1/location');
+    expect(find.text('31.520000, 74.350000'), findsOneWidget);
+    repo.failLocation = false;
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(repo.lastLocation?.display, '31.520000, 74.350000');
+    expect(app.router.routeInformationProvider.value.uri.path, '/farmer/farms/farm-1');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('original farmer navigation opens photo crop and farm details',
       (tester) async {

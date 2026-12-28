@@ -17,7 +17,28 @@ class FarmCoordinates {
       fromValues(double.tryParse(latitude.trim()), double.tryParse(longitude.trim()));
 
   static FarmCoordinates? parsePair(String value) {
-    final fields = value.trim().split(RegExp(r'[,\s]+'));
+    final input = value.trim();
+    final uri = Uri.tryParse(input);
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+      if (!const ['google.com', 'www.google.com', 'maps.google.com'].contains(uri.host) ||
+          !uri.path.startsWith('/maps')) return null;
+      final decoded = Uri.decodeFull(uri.toString());
+      const number = r'(-?\d+(?:\.\d+)?)';
+      final pin = RegExp('!3d${number}!4d${number}').firstMatch(decoded);
+      if (pin != null) return parse(pin[1]!, pin[2]!);
+      for (final key in ['query', 'q', 'll', 'center']) {
+        final pair = uri.queryParameters[key];
+        if (pair == null) continue;
+        final parts = pair.trim().split(RegExp(r'[,\s]+'));
+        if (parts.length == 2) {
+          final point = parse(parts[0], parts[1]);
+          if (point != null) return point;
+        }
+      }
+      final center = RegExp('@${number},${number}').firstMatch(decoded);
+      return center == null ? null : parse(center[1]!, center[2]!);
+    }
+    final fields = input.split(RegExp(r'[,\s]+'));
     if (fields.length != 2) return null;
     return parse(fields[0], fields[1]);
   }

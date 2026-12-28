@@ -2344,6 +2344,66 @@ abstract class AppLocalizations {
   /// **"Review the generated prompt before sending it."**
   String get waterForecastPrivacy;
 
+  /// Wait for GPS before saving.
+  String get locationWait;
+
+  /// Selected location · press Save to confirm
+  String get locationDraft;
+
+  /// Check the selected location before saving.
+  String get locationReview;
+
+  /// Save farm location
+  String get locationSaveAction;
+
+  /// Saving…
+  String get locationSaving;
+
+  /// Farm location saved to Firebase.
+  String get locationConfirmed;
+
+  /// Location was not confirmed. Check your connection or permissions and try again.
+  String get locationSaveFailed;
+
+  /// Select a pin or use GPS, then press Save. Confirming a new location requires internet access.
+  String get locationSaveHint;
+
+  /// Complete the required farm details before saving.
+  String get farmRequiredDetails;
+
+  /// Every drop counts.
+  String get dashboardWaterTitle;
+
+  /// Plan irrigation around your fields and the weather.
+  String get dashboardWaterSubtitle;
+
+  /// Field weather
+  String get dashboardWeatherTitle;
+
+  /// Add a farm location to see a local forecast.
+  String get dashboardWeatherEmpty;
+
+  /// Seven-day field forecast
+  String get dashboardWeatherReady;
+
+  /// Today’s forecast
+  String get dashboardWeatherToday;
+
+  /// Weather & water
+  String get dashboardWeatherOpen;
+
+  /// Select field
+  String get dashboardWeatherFarm;
+
+  /// Plan irrigation
+  String get dashboardPlan;
+
+  /// Rain chance
+  String get weatherRainChanceLabel;
+
+  /// Expected rain
+  String get weatherRainAmountLabel;
+
 }
 
 class _AppLocalizationsDelegate

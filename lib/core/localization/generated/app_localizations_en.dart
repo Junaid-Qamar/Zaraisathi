@@ -156,7 +156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editLocation => "Edit location";
 
   @override
-  String get locationInputHint => "Paste coordinates (latitude, longitude)";
+  String get locationInputHint => "Paste coordinates or full Maps link";
 
   @override
   String get locationUseCoordinates => "Use coordinates";
@@ -1152,5 +1152,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waterForecastPrivacy => "Review the generated prompt before sending it.";
+
+  @override
+  String get locationWait => "Wait for GPS before saving.";
+
+  @override
+  String get locationDraft => "Selected location · press Save to confirm";
+
+  @override
+  String get locationReview => "Check the selected location before saving.";
+
+  @override
+  String get locationSaveAction => "Save farm location";
+
+  @override
+  String get locationSaving => "Saving…";
+
+  @override
+  String get locationConfirmed => "Farm location saved to Firebase.";
+
+  @override
+  String get locationSaveFailed => "Location was not confirmed. Check your connection or permissions and try again.";
+
+  @override
+  String get locationSaveHint => "Select a pin or use GPS, then press Save. Confirming a new location requires internet access.";
+
+  @override
+  String get farmRequiredDetails => "Complete the required farm details before saving.";
+
+  @override
+  String get dashboardWaterTitle => "Every drop counts.";
+
+  @override
+  String get dashboardWaterSubtitle => "Plan irrigation around your fields and the weather.";
+
+  @override
+  String get dashboardWeatherTitle => "Field weather";
+
+  @override
+  String get dashboardWeatherEmpty => "Add a farm location to see a local forecast.";
+
+  @override
+  String get dashboardWeatherReady => "Seven-day field forecast";
+
+  @override
+  String get dashboardWeatherToday => "Today’s forecast";
+
+  @override
+  String get dashboardWeatherOpen => "Weather & water";
+
+  @override
+  String get dashboardWeatherFarm => "Select field";
+
+  @override
+  String get dashboardPlan => "Plan irrigation";
+
+  @override
+  String get weatherRainChanceLabel => "Rain chance";
+
+  @override
+  String get weatherRainAmountLabel => "Expected rain";
 
 }

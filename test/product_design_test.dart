@@ -125,6 +125,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('Google Maps links use explicit coordinates and reject short links', () {
+    expect(FarmCoordinates.parsePair('https://www.google.com/maps/@31.52,74.35,17z')?.display, '31.520000, 74.350000');
+    expect(FarmCoordinates.parsePair('https://www.google.com/maps/place/Field/@30.0,70.0,17z/data=!3d31.52!4d74.35')?.display, '31.520000, 74.350000');
+    expect(FarmCoordinates.parsePair('https://www.google.com/maps/search/?api=1&query=31.52%2C74.35')?.display, '31.520000, 74.350000');
+    expect(FarmCoordinates.parsePair('https://maps.app.goo.gl/abc'), isNull);
+    expect(FarmCoordinates.parsePair('91,74'), isNull);
+  });
+
+  testWidgets('saving location applies pending paste without separate confirmation', (tester) async {
+    final lat = TextEditingController(), lon = TextEditingController();
+    final key = GlobalKey<FarmLocationEditorState>();
+    addTearDown(lat.dispose);
+    addTearDown(lon.dispose);
+    await tester.pumpWidget(_app(FarmLocationEditor(key: key,
+      latitude: lat, longitude: lon, searchQuery: () => 'Pakistan')));
+    final paste = find.byKey(const ValueKey('farm-coordinate-paste'));
+    await tester.ensureVisible(paste);
+    await tester.enterText(paste, '31.5204,74.3587');
+    expect(key.currentState!.prepareForSave(), isTrue);
+    await tester.pump();
+    expect(lat.text, '31.520400');
+    expect(lon.text, '74.358700');
+    await tester.ensureVisible(paste);
+    await tester.enterText(paste, 'invalid location');
+    expect(key.currentState!.prepareForSave(), isFalse);
+    await tester.pump();
+    expect(lat.text, '31.520400');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('water range selection recalculates displayed real records', (tester) async {
     final today = DateTime(2026, 12, 27);
     await tester.pumpWidget(_app(DashboardWaterChart(

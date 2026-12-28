@@ -156,7 +156,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get editLocation => "مقام تبدیل کریں";
 
   @override
-  String get locationInputHint => "نقاط پیسٹ کریں (عرض بلد، طول بلد)";
+  String get locationInputHint => "نقاط یا مکمل نقشے کا لنک پیسٹ کریں";
 
   @override
   String get locationUseCoordinates => "نقاط استعمال کریں";
@@ -1150,5 +1150,65 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get waterForecastPrivacy => "بھیجنے سے پہلے تیار کردہ سوال کا جائزہ لیں۔";
+
+  @override
+  String get locationWait => "محل وقوع محفوظ کرنے سے پہلے GPS مکمل ہونے کا انتظار کریں۔";
+
+  @override
+  String get locationDraft => "مقام منتخب ہے · تصدیق کے لیے محفوظ کریں";
+
+  @override
+  String get locationReview => "محفوظ کرنے سے پہلے منتخب مقام چیک کریں۔";
+
+  @override
+  String get locationSaveAction => "کھیت کا مقام محفوظ کریں";
+
+  @override
+  String get locationSaving => "محفوظ ہو رہا ہے…";
+
+  @override
+  String get locationConfirmed => "کھیت کا مقام محفوظ ہو گیا۔";
+
+  @override
+  String get locationSaveFailed => "مقام کی تصدیق نہیں ہوئی۔ انٹرنیٹ یا اکاؤنٹ کی اجازت چیک کر کے دوبارہ کوشش کریں۔";
+
+  @override
+  String get locationSaveHint => "مقام منتخب کریں یا GPS استعمال کریں، پھر محفوظ کریں۔ تصدیق کے لیے انٹرنیٹ ضروری ہے۔";
+
+  @override
+  String get farmRequiredDetails => "محفوظ کرنے سے پہلے کھیت کی ضروری تفصیلات مکمل کریں۔";
+
+  @override
+  String get dashboardWaterTitle => "ہر قطرہ قیمتی ہے۔";
+
+  @override
+  String get dashboardWaterSubtitle => "کھیتوں اور موسم کے مطابق آبپاشی کی منصوبہ بندی کریں۔";
+
+  @override
+  String get dashboardWeatherTitle => "کھیت کا موسم";
+
+  @override
+  String get dashboardWeatherEmpty => "مقامی موسم دیکھنے کے لیے کھیت کا مقام شامل کریں۔";
+
+  @override
+  String get dashboardWeatherReady => "کھیت کے لیے سات دن کی پیش گوئی";
+
+  @override
+  String get dashboardWeatherToday => "آج کی پیش گوئی";
+
+  @override
+  String get dashboardWeatherOpen => "موسم اور پانی";
+
+  @override
+  String get dashboardWeatherFarm => "کھیت منتخب کریں";
+
+  @override
+  String get dashboardPlan => "آبپاشی کی منصوبہ بندی";
+
+  @override
+  String get weatherRainChanceLabel => "بارش کا امکان";
+
+  @override
+  String get weatherRainAmountLabel => "متوقع بارش";
 
 }

@@ -10,17 +10,26 @@ class FormPage extends StatelessWidget {
     required this.children,
     this.formKey,
     this.maxWidth = 420,
+    this.footer,
   });
 
   final String title;
   final List<Widget> children;
   final GlobalKey<FormState>? formKey;
   final double maxWidth;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
+      bottomNavigationBar: footer == null ? null : SafeArea(
+        child: Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: Center(heightFactor: 1, child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox(width: double.infinity, child: footer),
+          ))),
+      ),
       body: SafeArea(
         child: Column(
           children: [

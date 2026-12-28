@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const farmNew = 'farmNew';
   static const farmDetail = 'farmDetail';
   static const farmEdit = 'farmEdit';
+  static const farmLocation = 'farmLocation';
   static const crops = 'crops';
   static const cropNew = 'cropNew';
   static const cropDetail = 'cropDetail';
