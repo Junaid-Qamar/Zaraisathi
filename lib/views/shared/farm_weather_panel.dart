@@ -106,7 +106,7 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
         SizedBox(height: 164, child: Stack(fit: StackFit.expand, children: [
           const FarmPhoto(FarmPhotos.landscape, radius: 0, alignment: Alignment(0, -.4)),
           const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-            colors: [Color(0xDD12382A), Color(0x3312382A)]))),
+            colors: [Color(0xE0184A6B), Color(0x44184A6B)]))),
           Padding(padding: const EdgeInsets.all(20), child: Column(
             mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -120,8 +120,8 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
         Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (point == null) ...[
             Text(t.weatherNoLocation),
-            if (widget.onEditLocation != null) TextButton.icon(onPressed: widget.onEditLocation,
-              icon: const Icon(Icons.add_location_alt_outlined), label: Text(t.edit)),
+            if (widget.onEditLocation != null) FilledButton.icon(onPressed: widget.onEditLocation,
+              icon: const Icon(Icons.add_location_alt_outlined), label: Text(t.locationSaveAction)),
           ] else ...[
             if (forecast == null) Text(t.weatherConsent, style: theme.textTheme.bodySmall),
             if (_error) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.weatherFailed,
@@ -139,6 +139,15 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
                   Text('${t.weatherWind}: ${n.format(forecast.days.first.windKmh)} km/h'),
                 ])),
               ]),
+              const SizedBox(height: 12),
+              LayoutBuilder(builder: (context, box) => Wrap(spacing: 10, runSpacing: 10, children: [
+                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
+                  child: metric(t.weatherRainChanceLabel, '${forecast.days.first.rainProbability.round()}%', Icons.umbrella_outlined)),
+                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
+                  child: metric(t.weatherRainAmountLabel, '${n.format(forecast.days.first.rainMm)} mm', Icons.water_drop_outlined)),
+                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
+                  child: metric(t.weatherWind, '${n.format(forecast.days.first.windKmh)} km/h', Icons.air)),
+              ])),
               const SizedBox(height: 12),
               SizedBox(height: 158, child: ListView.separated(scrollDirection: Axis.horizontal,
                 itemCount: forecast.days.length, separatorBuilder: (_, __) => const SizedBox(width: 8),

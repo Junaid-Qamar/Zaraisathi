@@ -62,10 +62,10 @@ class FarmLocationEditor extends StatefulWidget {
   final LocateFarm locate;
 
   @override
-  State<FarmLocationEditor> createState() => _FarmLocationEditorState();
+  FarmLocationEditorState createState() => FarmLocationEditorState();
 }
 
-class _FarmLocationEditorState extends State<FarmLocationEditor> {
+class FarmLocationEditorState extends State<FarmLocationEditor> {
   final _paste = TextEditingController();
   bool _locating = false;
   bool _manual = false;
@@ -80,6 +80,7 @@ class _FarmLocationEditorState extends State<FarmLocationEditor> {
   }
 
   void _select(FarmCoordinates point) {
+    _paste.clear();
     widget.latitude.text = point.latitude.toStringAsFixed(6);
     widget.longitude.text = point.longitude.toStringAsFixed(6);
     setState(() => _error = null);
@@ -102,14 +103,29 @@ class _FarmLocationEditorState extends State<FarmLocationEditor> {
     }
   }
 
-  void _pasteCoordinates() {
+  // Save must apply a pending paste and must not race an outstanding GPS request.
+  bool prepareForSave() {
+    if (_locating) {
+      setState(() => _error = AppLocalizations.of(context).locationWait);
+      return false;
+    }
+    if (_paste.text.trim().isNotEmpty && !_pasteCoordinates()) return false;
+    if ((widget.latitude.text.trim().isNotEmpty || widget.longitude.text.trim().isNotEmpty) && _point == null) {
+      setState(() { _manual = true; _error = AppLocalizations.of(context).locationInvalid; });
+      return false;
+    }
+    return true;
+  }
+
+  bool _pasteCoordinates() {
     final point = FarmCoordinates.parsePair(_paste.text);
     if (point != null) {
       _select(point);
       _paste.clear();
-    } else {
-      setState(() => _error = AppLocalizations.of(context).locationInvalid);
+      return true;
     }
+    setState(() => _error = AppLocalizations.of(context).locationInvalid);
+    return false;
   }
 
   String? _validate(String? value, bool latitude) {
@@ -153,7 +169,7 @@ class _FarmLocationEditorState extends State<FarmLocationEditor> {
                           Icon(Icons.location_on_outlined, color: colors.onPrimaryContainer),
                           const SizedBox(width: 10),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(text.locationSavedLabel, style: TextStyle(fontWeight: FontWeight.w700, color: colors.onPrimaryContainer)),
+                            Text(text.locationDraft, style: TextStyle(fontWeight: FontWeight.w700, color: colors.onPrimaryContainer)),
                             Text(point.display, style: TextStyle(color: colors.onPrimaryContainer)),
                           ])),
                           IconButton(
@@ -196,12 +212,18 @@ class _FarmLocationEditorState extends State<FarmLocationEditor> {
                     Text(text.satelliteHelp, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                     const SizedBox(height: 10),
                     TextField(
+                      key: const ValueKey("farm-coordinate-paste"),
                       controller: _paste,
                       decoration: InputDecoration(
                         labelText: text.locationInputHint,
-                        suffixIcon: IconButton(tooltip: text.locationUseCoordinates, icon: const Icon(Icons.check), onPressed: _pasteCoordinates),
                       ),
                       onSubmitted: (_) => _pasteCoordinates(),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _locating ? null : _pasteCoordinates,
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: Text(text.locationUseCoordinates),
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() => _manual = !_manual),

@@ -310,6 +310,15 @@ List<RouteBase> _farmRoutes(AuthViewModel auth) => [
                 FarmDetailView(farmId: state.pathParameters['farmId']!),
             routes: [
               GoRoute(
+                name: AppRoutes.farmLocation,
+                path: 'location',
+                builder: (context, state) => FarmFormView(
+                  farmId: state.pathParameters['farmId'],
+                  locationOnly: true,
+                  returnToWater: state.uri.queryParameters['returnTo'] == 'water',
+                ),
+              ),
+              GoRoute(
                 name: AppRoutes.farmEdit,
                 path: 'edit',
                 builder: (context, state) =>

@@ -9,6 +9,7 @@ import 'package:zarai_saathi/services/irrigation/weather_water_balance.dart';
 import 'package:zarai_saathi/services/location/farm_location.dart';
 import 'package:zarai_saathi/services/weather/weather_service.dart';
 import 'package:zarai_saathi/views/shared/farm_weather_panel.dart';
+import 'package:zarai_saathi/views/farmer/farmer_dashboard_view.dart';
 
 const farm = FarmModel(id:'farm',userId:'farmer',name:'Wheat field',village:'Chak 1',
   district:'Sahiwal',province:'Punjab',area:2,unit:LandUnit.acre,soil:SoilType.loam,
@@ -32,6 +33,23 @@ class FakeWeather implements WeatherService {
   }
 }
 void main() {
+  testWidgets('dashboard weather fetches actual service data only after tap', (tester) async {
+    final service = FakeWeather();
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: SingleChildScrollView(child: DashboardWeatherOverview(farms: const [farm], service: service)))));
+    await tester.pumpAndSettle();
+    expect(service.calls, 0);
+    final load = find.byKey(const ValueKey('dashboard-load-weather'));
+    await tester.ensureVisible(load);
+    await tester.tap(load);
+    await tester.pumpAndSettle();
+    expect(service.calls, 1);
+    expect(find.text('20° / 8° C'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('weather validation and water calculation use real units',(){
     final forecast=OpenMeteoWeatherService.parse(payload,DateTime(2026,12,28));
     final result=WeatherWaterBalance.estimate(farm,crop,forecast.days)!;

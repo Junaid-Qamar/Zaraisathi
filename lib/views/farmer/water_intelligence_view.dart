@@ -44,10 +44,26 @@ class _WaterIntelligenceViewState extends State<WaterIntelligenceView> {
       ? null : RecordedWaterComparison.forCrop(irrigation.records, comparisonCrop.id, DateTime.now());
 
     return FarmerScaffold(title: t.waterIntelligence, selected: null,
-      body: ListView(padding: const EdgeInsets.all(18), children: [
-        Text(t.waterIntelligence, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 6), Text(t.waterIntelligenceIntro),
-        const SizedBox(height: 16),
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 18, 18, 30), children: [
+        ClipRRect(borderRadius: BorderRadius.circular(22),
+          child: Stack(children: [
+            const Positioned.fill(child: FarmPhoto(FarmPhotos.irrigation, radius: 0)),
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [Color(0xF00E3450), Color(0xBB0E3450), Color(0x660E3450)])))),
+            Padding(padding: const EdgeInsets.all(24), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.water_drop_outlined, color: Color(0xFFBDEAFF), size: 32),
+                const SizedBox(height: 10),
+                Text(t.waterIntelligence, style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6), Text(t.waterIntelligenceIntro,
+                  style: const TextStyle(color: Color(0xFFE0F4FF))),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+                  onPressed: () => context.goNamed(AppRoutes.irrigation),
+                  icon: const Icon(Icons.calendar_month_outlined), label: Text(t.dashboardPlan)),
+              ])),
+          ])),
+        const SizedBox(height: 18),
         if (farms.isLoading || crops.isLoading) const LinearProgressIndicator()
         else if (farms.hasError || crops.hasError) Text(t.errorUnknown)
         else if (farm == null) Card(child: Padding(padding: const EdgeInsets.all(16),
@@ -62,9 +78,17 @@ class _WaterIntelligenceViewState extends State<WaterIntelligenceView> {
             items: [for (final item in farms.items) DropdownMenuItem(value: item.id,
               child: Text(item.name, overflow: TextOverflow.ellipsis))],
             onChanged: (id) => setState(() { _farmId = id; _comparisonCropId = null; })),
+          const SizedBox(height: 10),
+          Card(margin: EdgeInsets.zero, child: ListTile(
+            leading: const Icon(Icons.location_on_outlined),
+            title: Text(FarmCoordinates.fromValues(farm.latitude, farm.longitude)?.display ?? t.locationNotSet),
+            subtitle: Text(farm.district),
+            trailing: const Icon(Icons.edit_location_alt_outlined),
+            onTap: () => context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}, queryParameters: {'returnTo': 'water'}),
+          )),
           const SizedBox(height: 14),
           FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: crops.forFarm(farm.id),
-            onEditLocation: () => context.goNamed(AppRoutes.farmEdit, pathParameters: {'farmId': farm.id}),
+            onEditLocation: () => context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}, queryParameters: {'returnTo': 'water'}),
             onAsk: (prompt) => context.goNamed(AppRoutes.askAdvisor, extra: prompt),
             onGemini: (prompt) => context.goNamed(AppRoutes.ai, extra: prompt),
             onSchedule: (cropId) => context.goNamed(AppRoutes.scheduleNew, queryParameters: {'cropId': cropId})),
@@ -106,7 +130,7 @@ class _WaterIntelligenceViewState extends State<WaterIntelligenceView> {
           const SizedBox(height: 16),
           _FeaturePhoto(asset: FarmPhotos.aerial, title: t.waterSat, subtitle: t.waterSatNote,
             icon: Icons.satellite_alt_outlined, action: FarmCoordinates.fromValues(farm.latitude, farm.longitude) == null
-              ? () => context.goNamed(AppRoutes.farmEdit, pathParameters: {'farmId': farm.id})
+              ? () => context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}, queryParameters: {'returnTo': 'water'})
               : () async {
                 final p = FarmCoordinates.fromValues(farm.latitude, farm.longitude)!;
                 if (!await launchUrl(p.satelliteUrl) && context.mounted) {

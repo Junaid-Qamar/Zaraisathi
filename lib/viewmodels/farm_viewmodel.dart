@@ -1,4 +1,5 @@
 import '../models/farm_model.dart';
+import '../services/location/farm_location.dart';
 import '../repositories/farm_repository.dart';
 import 'list_viewmodel.dart';
 
@@ -40,7 +41,11 @@ class FarmViewModel extends ListViewModel<FarmModel> {
     notifyListeners();
   }
 
-  Future<bool> save(FarmModel farm) => write(() => _repository.save(farm));
+  Future<bool> save(FarmModel farm, {bool confirmLocation = false}) =>
+      write(() => _repository.save(farm, confirmLocation: confirmLocation));
+
+  Future<bool> saveLocation(String farmId, FarmCoordinates point) =>
+      write(() => _repository.saveLocation(farmId, point));
 
   Future<bool> delete(String farmId, List<String> cropIds) =>
       write(() => _repository.delete(farmId, cropIds));

@@ -21,6 +21,8 @@ import '../../widgets/charts/dashboard_charts.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/location/farm_location.dart';
 import '../../models/crop_model.dart';
+import '../../models/farm_model.dart';
+import '../../services/weather/weather_service.dart';
 
 class FarmerDashboardView extends StatelessWidget {
   const FarmerDashboardView({super.key});
@@ -129,20 +131,10 @@ class FarmerDashboardView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 17),
-                  if (desktop)
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(flex: 6, child: DashboardHero(
-                        title: text.tagline, subtitle: text.farmOverview, height: 211,
-                        date: DateFormat.yMMMMd(locale).format(now))),
-                      const SizedBox(width: 14),
-                      Expanded(flex: 4, child: aiPanel),
-                    ])
-                  else ...[
-                    DashboardHero(title: text.tagline, subtitle: text.farmOverview,
-                      date: DateFormat.yMMMMd(locale).format(now)),
-                    const SizedBox(height: 12),
-                    aiPanel,
-                  ],
+                  DashboardHero(title: text.dashboardWaterTitle,
+                    subtitle: text.dashboardWaterSubtitle,
+                    date: DateFormat.yMMMMd(locale).format(now),
+                    onOpen: () => context.goNamed(AppRoutes.waterIntelligence)),
                   const SizedBox(height: 22),
                   if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError)
                     Card(
@@ -180,20 +172,16 @@ class FarmerDashboardView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 22),
-                  Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
-                    onTap: () => context.goNamed(AppRoutes.waterIntelligence),
-                    child: Row(children: [
-                      const FarmPhoto(FarmPhotos.irrigation, width: 112, height: 124, radius: 0),
-                      Expanded(child: Padding(padding: const EdgeInsets.all(14),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Icon(Icons.cloud_queue, color: colors.primary),
-                          const SizedBox(height: 5),
-                          Text(text.waterIntelligence, style: headline),
-                          Text(text.waterIntelligenceIntro, style: Theme.of(context).textTheme.bodySmall),
-                        ]))),
-                      const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.chevron_right)),
-                    ]))),
-                  const SizedBox(height: 20),
+                  if (desktop) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(flex: 6, child: DashboardWeatherOverview(farms: farms.items)),
+                    const SizedBox(width: 14),
+                    Expanded(flex: 4, child: aiPanel),
+                  ]) else ...[
+                    DashboardWeatherOverview(farms: farms.items),
+                    const SizedBox(height: 12),
+                    aiPanel,
+                  ],
+                  const SizedBox(height: 22),
                   Text(text.farmAnalytics, style: headline),
                   const SizedBox(height: 12),
                   if (desktop)
@@ -347,76 +335,160 @@ class FarmerDashboardView extends StatelessWidget {
 /// Responsive photographic welcome panel using only real account data.
 class DashboardHero extends StatelessWidget {
   const DashboardHero({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.date,
-    this.height,
+    super.key, required this.title, required this.subtitle,
+    required this.date, required this.onOpen,
   });
-
-  final String title;
-  final String subtitle;
-  final String date;
-  final double? height;
+  final String title, subtitle, date;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    const white = TextStyle(color: Colors.white);
-    final scale = (MediaQuery.textScalerOf(context).scale(14) / 14)
-        .clamp(1.0, 1.8);
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return LayoutBuilder(builder: (context, constraints) {
       final wide = constraints.maxWidth >= 680;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: SizedBox(
-          height: (height ?? (wide ? 215.0 : 180.0)) + (scale - 1) * 95,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const FarmPhoto(FarmPhotos.landscape, radius: 0),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.05, 0.45, 1],
-                    colors: [Color(0x40081C13), Color(0x60081C13), Color(0xEF081C13)],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(wide ? 26 : 18),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xB0113625),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Text(date, style: white.copyWith(fontSize: 13)),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: white.copyWith(fontSize: wide ? 30 : 23, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 5),
-                        Text(subtitle, style: white.copyWith(fontSize: 14),
-                            maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      final content = Padding(
+        padding: EdgeInsets.all(wide ? 28 : 18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(date, style: const TextStyle(color: Color(0xFFB7D9CA), fontSize: 12)),
+          const SizedBox(height: 8),
+          Text(title, style: theme.textTheme.headlineMedium?.copyWith(
+            color: Colors.white, fontWeight: FontWeight.w800, fontSize: wide ? 34 : 25)),
+          const SizedBox(height: 6),
+          Text(subtitle, style: const TextStyle(color: Color(0xFFE4F1E7))),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            key: const ValueKey('dashboard-water-intelligence'),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE4F2D4),
+              foregroundColor: const Color(0xFF104D3A)),
+            onPressed: onOpen, icon: const Icon(Icons.water_drop_outlined),
+            label: Text(t.dashboardWeatherOpen)),
+        ]),
       );
+      return ClipRRect(borderRadius: BorderRadius.circular(24), child: ColoredBox(
+        color: const Color(0xFF103C30),
+        child: wide
+          ? Row(children: [
+              Expanded(flex: 5, child: content),
+              Expanded(flex: 6, child: const FarmPhoto(FarmPhotos.irrigation,
+                height: 240, radius: 0, alignment: Alignment(0.3, 0))),
+            ])
+          : Stack(children: [
+              const Positioned.fill(child: FarmPhoto(FarmPhotos.irrigation, radius: 0)),
+              const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Color(0xF0103C30), Color(0xC0103C30), Color(0x77103C30)])))),
+              content,
+            ]),
+      ));
     });
+  }
+}
+
+/// Local forecast; only a deliberate tap transmits rounded coordinates.
+class DashboardWeatherOverview extends StatefulWidget {
+  const DashboardWeatherOverview({super.key, required this.farms, this.service});
+  final List<FarmModel> farms;
+  final WeatherService? service;
+  @override
+  State<DashboardWeatherOverview> createState() => _DashboardWeatherOverviewState();
+}
+class _DashboardWeatherOverviewState extends State<DashboardWeatherOverview> {
+  String? _selectedId;
+  FarmForecast? _forecast;
+  bool _loading = false, _failed = false;
+  int _request = 0;
+  FarmModel? _selected(List<FarmModel> farms) {
+    for (final f in farms) { if (f.id == _selectedId) return f; }
+    for (final f in farms) {
+      if (FarmCoordinates.fromValues(f.latitude, f.longitude) != null) return f;
+    }
+    return farms.isEmpty ? null : farms.first;
+  }
+  void _reset() { _request++; _forecast = null; _loading = false; _failed = false; }
+  @override
+  void didUpdateWidget(covariant DashboardWeatherOverview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final before = _selected(oldWidget.farms), after = _selected(widget.farms);
+    if (before?.id != after?.id || before?.latitude != after?.latitude ||
+        before?.longitude != after?.longitude) _reset();
+  }
+  Future<void> _load(FarmCoordinates point) async {
+    final request = ++_request;
+    setState(() { _loading = true; _failed = false; _forecast = null; });
+    try {
+      final result = await (widget.service ?? OpenMeteoWeatherService()).fetch(point);
+      if (mounted && request == _request) setState(() => _forecast = result);
+    } catch (_) {
+      if (mounted && request == _request) setState(() => _failed = true);
+    } finally {
+      if (mounted && request == _request) setState(() => _loading = false);
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final farm = _selected(widget.farms);
+    final point = FarmCoordinates.fromValues(farm?.latitude, farm?.longitude);
+    final day = _forecast == null || _forecast!.days.isEmpty ? null : _forecast!.days.first;
+    return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(padding: const EdgeInsets.all(11), decoration: BoxDecoration(
+            color: const Color(0xFFDDEFFC), borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.cloud_outlined, color: Color(0xFF22698C), size: 26)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t.dashboardWeatherTitle, style: theme.textTheme.titleLarge),
+            Text(t.dashboardWeatherReady, style: theme.textTheme.bodySmall),
+          ])),
+        ]),
+        if (farm != null) ...[
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(key: ValueKey(farm.id), value: farm.id, isExpanded: true,
+            decoration: InputDecoration(labelText: t.dashboardWeatherFarm, prefixIcon: const Icon(Icons.location_on_outlined)),
+            items: [for (final f in widget.farms) DropdownMenuItem(value: f.id,
+              child: Text(f.name, overflow: TextOverflow.ellipsis))],
+            onChanged: (id) => setState(() { _selectedId = id; _reset(); })),
+        ],
+        const SizedBox(height: 12),
+        if (point == null) ...[
+          Text(t.dashboardWeatherEmpty, style: TextStyle(color: colors.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(onPressed: () => farm == null
+            ? context.goNamed(AppRoutes.farmNew)
+            : context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}),
+            icon: const Icon(Icons.add_location_alt_outlined), label: Text(farm == null ? t.addFarm : t.locationSaveAction)),
+        ] else ...[
+          if (day != null) Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: const Color(0xFFE3F3FA), borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.dashboardWeatherToday, style: const TextStyle(color: Color(0xFF24576D))),
+              Text('${day.high.round()}° / ${day.low.round()}° C', style: const TextStyle(
+                color: Color(0xFF143F57), fontSize: 29, fontWeight: FontWeight.bold)),
+              Text('${t.weatherRainChanceLabel}: ${day.rainProbability.round()}% · ${day.rainMm.toStringAsFixed(1)} mm',
+                style: const TextStyle(color: Color(0xFF24576D))),
+              Text('${t.weatherWind}: ${day.windKmh.round()} km/h', style: const TextStyle(color: Color(0xFF24576D))),
+              Text('${t.weatherUpdated}: ${DateFormat.yMMMd().add_jm().format(_forecast!.fetchedAt)}',
+                style: const TextStyle(color: Color(0xFF24576D), fontSize: 12)),
+            ]),
+          ) else Text(t.weatherConsent, style: theme.textTheme.bodySmall),
+          if (_failed) Text(t.weatherFailed, style: TextStyle(color: colors.error)),
+          if (_loading) const LinearProgressIndicator(),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(key: const ValueKey('dashboard-load-weather'),
+            onPressed: _loading ? null : () => _load(point),
+            icon: Icon(day == null ? Icons.cloud_download_outlined : Icons.refresh),
+            label: Text(day == null ? t.loadForecast : t.retry)),
+        ],
+        TextButton.icon(onPressed: () => context.goNamed(AppRoutes.waterIntelligence,
+          queryParameters: {if (farm != null) 'farmId': farm.id}),
+          icon: const Icon(Icons.arrow_forward), label: Text(t.dashboardWeatherOpen)),
+      ]),
+    ));
   }
 }
 
