@@ -2404,6 +2404,126 @@ abstract class AppLocalizations {
   /// Expected rain
   String get weatherRainAmountLabel;
 
+  /// Your fields
+  String get farmPortfolio;
+
+  /// Manage field locations, soil and local forecasts.
+  String get farmPortfolioIntro;
+
+  /// Location saved
+  String get mappedFields;
+
+  /// Search farm, village or district
+  String get searchFields;
+
+  /// Without location
+  String get fieldsWithoutLocation;
+
+  /// Clear filters
+  String get clearFilters;
+
+  /// No records match your filters.
+  String get noFilterResults;
+
+  /// Crop portfolio
+  String get cropPortfolio;
+
+  /// Track growth stages and harvest dates for each field.
+  String get cropPortfolioIntro;
+
+  /// Search crops or stages
+  String get searchCrops;
+
+  /// Irrigation planner
+  String get irrigationWorkspace;
+
+  /// Plan watering, then record exactly how much water was used.
+  String get irrigationWorkspaceIntro;
+
+  /// Due today or earlier
+  String get dueTodayOrEarlier;
+
+  /// Record actual water
+  String get recordActualWater;
+
+  /// Complete using estimate
+  String get completeWithEstimate;
+
+  /// This will complete the plan with an estimated amount, not a measured water record.
+  String get completeEstimateNote;
+
+  /// Delete this irrigation plan?
+  String get deleteScheduleConfirm;
+
+  /// Water saved and irrigation plan completed.
+  String get irrigationCompleted;
+
+  /// The plan was not completed. Check the connection or refresh if it was already completed.
+  String get linkedRecordFailed;
+
+  /// Connect to the internet to complete or reschedule a plan.
+  String get linkedRecordOnline;
+
+  /// Enter the water actually used. Saving also completes this plan.
+  String get linkedRecordIntro;
+
+  /// Enter litres directly, or calculate from pump flow and running time.
+  String get recordWaterIntro;
+
+  /// Choose a crop, date and planned water amount.
+  String get planIrrigationIntro;
+
+  /// Planned water (litres)
+  String get plannedWaterAmount;
+
+  /// Leave empty to use the recommendation, or enter your own amount.
+  String get plannedAmountOptional;
+
+  /// Enter a positive amount to plan irrigation.
+  String get plannedAmountRequired;
+
+  /// Water usage report
+  String get waterReportTitle;
+
+  /// Compare your entered amounts with estimates and review trends.
+  String get waterReportIntro;
+
+  /// 7 days
+  String get lastSevenDays;
+
+  /// 30 days
+  String get lastThirtyDays;
+
+  /// 90 days
+  String get lastNinetyDays;
+
+  /// Water use over time
+  String get waterUsageTrend;
+
+  /// Advisor responses
+  String get advisorReplies;
+
+  /// No responses yet. Replies will appear here.
+  String get noAdvisorReplies;
+
+  /// Write a practical recommendation
+  String get advisorReplyHint;
+
+  /// Close this question? The advisor will no longer be able to reply.
+  String get closeQuestionConfirm;
+
+  /// Field review
+  String get advisorFieldReview;
+
+  /// Review assigned farms, crop stages, weather and irrigation plans.
+  String get advisorFieldReviewIntro;
+
+  /// Not saved. Your draft is still here; check the connection and try again.
+  String get contentDraftRetry;
+
+  /// Confirm account role change
+  String get confirmRoleChange;
+
 }
 
 class _AppLocalizationsDelegate

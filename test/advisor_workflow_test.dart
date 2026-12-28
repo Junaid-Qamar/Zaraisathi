@@ -19,6 +19,7 @@ import 'package:zarai_saathi/viewmodels/sync_viewmodel.dart';
 import 'package:zarai_saathi/views/advisor/advisor_home_view.dart';
 import 'package:zarai_saathi/views/farmer/ask_advisor_view.dart';
 import 'package:zarai_saathi/views/shared/content_list.dart';
+import 'package:zarai_saathi/views/shared/request_view.dart';
 
 const _farmer = UserModel(uid: 'farmer', name: 'Ali Farmer', email: 'ali@example.test',
   phone: '', village: 'Chak 12', district: 'Sahiwal',
@@ -62,6 +63,15 @@ class _Advisors extends FirestoreAdvisorRepository {
   final questions = StreamController<List<AdviceRequest>>.broadcast();
   bool fail = true;
   AdviceRequest? sent;
+  String? reply;
+  final responses = StreamController<List<AdviceResponse>>.broadcast();
+  @override
+  Stream<List<AdviceResponse>> watchResponses(String requestId, String field, String id) => responses.stream;
+  @override
+  Future<void> respond(AdviceRequest request, String message) async {
+    if (fail) throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+    reply = message; responses.add([AdviceResponse(message: message)]);
+  }
   @override
   Stream<List<AdvisorEntry>> watchDirectory() => Stream.value([_entry]);
   @override
@@ -77,6 +87,7 @@ class _Advisors extends FirestoreAdvisorRepository {
 }
 
 class _Content extends FirestoreContentRepository {
+  bool reject = false;
   final changes = StreamController<List<ContentItem>>.broadcast();
   List<ContentItem> items = const [
     ContentItem(id: 'other', title: 'Admin announcement', createdBy: 'admin'),
@@ -85,6 +96,7 @@ class _Content extends FirestoreContentRepository {
   Stream<List<ContentItem>> watch(String collection) => changes.stream;
   @override
   Future<void> add(String collection, {required String title, String detail = '', String tag = ''}) async {
+    if (reject) throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
     items = [...items, ContentItem(id: 'new', title: title, detail: detail, tag: tag, createdBy: 'advisor')];
     changes.add(items);
   }
@@ -118,7 +130,7 @@ void main() {
     final connection = ConnectivityViewModel(_Online());
     addTearDown(() {
       directory.dispose(); requests.dispose(); connection.dispose();
-      unawaited(users.profiles.close()); unawaited(repository.questions.close());
+      unawaited(users.profiles.close()); unawaited(repository.questions.close()); unawaited(repository.responses.close());
     });
     await tester.pumpWidget(MultiProvider(providers: [
       ChangeNotifierProvider.value(value: directory),
@@ -185,9 +197,33 @@ void main() {
     });
   }
 
+  testWidgets('advisor reply stays editable after failure and appears after confirmed retry', (tester) async {
+    _size(tester, const Size(1024, 1000));
+    final repository = _Advisors();
+    final connection = ConnectivityViewModel(_Online());
+    addTearDown(() { connection.dispose(); unawaited(repository.questions.close()); unawaited(repository.responses.close()); });
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: connection, child: _app(
+      RequestView(requestId: 'pending', field: 'advisorId', viewerId: 'advisor', repository: repository))));
+    repository.questions.add([_pending]);
+    repository.responses.add([]);
+    await tester.pumpAndSettle();
+    final input = find.byKey(const ValueKey('advisor-reply-draft'));
+    final send = find.byKey(const ValueKey('advisor-send-reply'));
+    await tester.ensureVisible(input); await tester.enterText(input, 'Check soil moisture.');
+    await tester.ensureVisible(send); await tester.tap(send); await tester.pumpAndSettle();
+    expect(repository.reply, isNull);
+    expect(tester.widget<TextFormField>(input).controller!.text, 'Check soil moisture.');
+    repository.fail = false;
+    await tester.tap(send); await tester.pumpAndSettle();
+    expect(repository.reply, 'Check soil moisture.');
+    expect(tester.widget<TextFormField>(input).controller!.text, isEmpty);
+    expect(find.text('Check soil moisture.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('content owner publishes and removes own guidance; cannot delete admin content', (tester) async {
     _size(tester, const Size(1000, 850));
-    final repo = _Content();
+    final repo = _Content()..reject = true;
     final text = lookupAppLocalizations(const Locale('en'));
     await tester.pumpWidget(_app(Scaffold(body: ContentList(collection: 'announcements',
       canEdit: true, editorUid: 'advisor', addLabel: text.publish, detailLabel: text.details,
@@ -200,6 +236,12 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.first, 'New guidance');
     await tester.enterText(fields.last, 'Check soil moisture');
+    await tester.tap(find.text(text.save));
+    await tester.pumpAndSettle();
+    expect(find.text(text.contentDraftRetry), findsOneWidget);
+    expect(tester.widget<TextField>(fields.first).controller!.text, 'New guidance');
+    expect(tester.widget<TextField>(fields.last).controller!.text, 'Check soil moisture');
+    repo.reject = false;
     await tester.tap(find.text(text.save));
     await tester.pumpAndSettle();
     expect(find.text('New guidance'), findsOneWidget);
@@ -215,3 +257,4 @@ void main() {
     await tester.pump();
   });
 }
+

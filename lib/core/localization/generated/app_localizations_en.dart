@@ -1213,4 +1213,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weatherRainAmountLabel => "Expected rain";
 
+  @override
+  String get farmPortfolio => "Your fields";
+
+  @override
+  String get farmPortfolioIntro => "Manage field locations, soil and local forecasts.";
+
+  @override
+  String get mappedFields => "Location saved";
+
+  @override
+  String get searchFields => "Search farm, village or district";
+
+  @override
+  String get fieldsWithoutLocation => "Without location";
+
+  @override
+  String get clearFilters => "Clear filters";
+
+  @override
+  String get noFilterResults => "No records match your filters.";
+
+  @override
+  String get cropPortfolio => "Crop portfolio";
+
+  @override
+  String get cropPortfolioIntro => "Track growth stages and harvest dates for each field.";
+
+  @override
+  String get searchCrops => "Search crops or stages";
+
+  @override
+  String get irrigationWorkspace => "Irrigation planner";
+
+  @override
+  String get irrigationWorkspaceIntro => "Plan watering, then record exactly how much water was used.";
+
+  @override
+  String get dueTodayOrEarlier => "Due today or earlier";
+
+  @override
+  String get recordActualWater => "Record actual water";
+
+  @override
+  String get completeWithEstimate => "Complete using estimate";
+
+  @override
+  String get completeEstimateNote => "This will complete the plan with an estimated amount, not a measured water record.";
+
+  @override
+  String get deleteScheduleConfirm => "Delete this irrigation plan?";
+
+  @override
+  String get irrigationCompleted => "Water saved and irrigation plan completed.";
+
+  @override
+  String get linkedRecordFailed => "The plan was not completed. Check the connection or refresh if it was already completed.";
+
+  @override
+  String get linkedRecordOnline => "Connect to the internet to complete or reschedule a plan.";
+
+  @override
+  String get linkedRecordIntro => "Enter the water actually used. Saving also completes this plan.";
+
+  @override
+  String get recordWaterIntro => "Enter litres directly, or calculate from pump flow and running time.";
+
+  @override
+  String get planIrrigationIntro => "Choose a crop, date and planned water amount.";
+
+  @override
+  String get plannedWaterAmount => "Planned water (litres)";
+
+  @override
+  String get plannedAmountOptional => "Leave empty to use the recommendation, or enter your own amount.";
+
+  @override
+  String get plannedAmountRequired => "Enter a positive amount to plan irrigation.";
+
+  @override
+  String get waterReportTitle => "Water usage report";
+
+  @override
+  String get waterReportIntro => "Compare your entered amounts with estimates and review trends.";
+
+  @override
+  String get lastSevenDays => "7 days";
+
+  @override
+  String get lastThirtyDays => "30 days";
+
+  @override
+  String get lastNinetyDays => "90 days";
+
+  @override
+  String get waterUsageTrend => "Water use over time";
+
+  @override
+  String get advisorReplies => "Advisor responses";
+
+  @override
+  String get noAdvisorReplies => "No responses yet. Replies will appear here.";
+
+  @override
+  String get advisorReplyHint => "Write a practical recommendation";
+
+  @override
+  String get closeQuestionConfirm => "Close this question? The advisor will no longer be able to reply.";
+
+  @override
+  String get advisorFieldReview => "Field review";
+
+  @override
+  String get advisorFieldReviewIntro => "Review assigned farms, crop stages, weather and irrigation plans.";
+
+  @override
+  String get contentDraftRetry => "Not saved. Your draft is still here; check the connection and try again.";
+
+  @override
+  String get confirmRoleChange => "Confirm account role change";
+
 }

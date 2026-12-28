@@ -1211,4 +1211,124 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get weatherRainAmountLabel => "متوقع بارش";
 
+  @override
+  String get farmPortfolio => "آپ کے کھیت";
+
+  @override
+  String get farmPortfolioIntro => "کھیت کی معلومات، مٹی اور مقامی موسم کا انتظام کریں۔";
+
+  @override
+  String get mappedFields => "مقام محفوظ ہے";
+
+  @override
+  String get searchFields => "کھیت، گاؤں یا ضلع تلاش کریں";
+
+  @override
+  String get fieldsWithoutLocation => "مقام کے بغیر";
+
+  @override
+  String get clearFilters => "فلٹر ہٹائیں";
+
+  @override
+  String get noFilterResults => "فلٹر کے مطابق کوئی ریکارڈ نہیں ملا۔";
+
+  @override
+  String get cropPortfolio => "فصلوں کا ریکارڈ";
+
+  @override
+  String get cropPortfolioIntro => "ہر کھیت کی فصل کی نشوونما اور کٹائی کی تاریخ دیکھیں۔";
+
+  @override
+  String get searchCrops => "فصل یا مرحلہ تلاش کریں";
+
+  @override
+  String get irrigationWorkspace => "آبپاشی منصوبہ";
+
+  @override
+  String get irrigationWorkspaceIntro => "آبپاشی کی منصوبہ بندی کریں، پھر استعمال شدہ پانی درج کریں۔";
+
+  @override
+  String get dueTodayOrEarlier => "آج یا پہلے واجب";
+
+  @override
+  String get recordActualWater => "استعمال شدہ پانی درج کریں";
+
+  @override
+  String get completeWithEstimate => "اندازے کے ساتھ مکمل کریں";
+
+  @override
+  String get completeEstimateNote => "منصوبہ اندازے کے ساتھ مکمل ہوگا، حقیقی مقدار کے طور پر درج نہیں ہوگا۔";
+
+  @override
+  String get deleteScheduleConfirm => "یہ آبپاشی منصوبہ حذف کریں؟";
+
+  @override
+  String get irrigationCompleted => "پانی محفوظ اور آبپاشی منصوبہ مکمل ہو گیا۔";
+
+  @override
+  String get linkedRecordFailed => "منصوبہ مکمل نہیں ہوا۔ انٹرنیٹ چیک کریں یا پہلے مکمل ہونے پر دوبارہ دیکھیں۔";
+
+  @override
+  String get linkedRecordOnline => "منصوبہ مکمل یا تبدیل کرنے کے لیے انٹرنیٹ استعمال کریں۔";
+
+  @override
+  String get linkedRecordIntro => "استعمال شدہ پانی درج کریں۔ محفوظ کرنے سے منصوبہ بھی مکمل ہوگا۔";
+
+  @override
+  String get recordWaterIntro => "لیٹر درج کریں یا پمپ کی رفتار اور وقت سے حساب کریں۔";
+
+  @override
+  String get planIrrigationIntro => "فصل، تاریخ اور پانی کی متوقع مقدار منتخب کریں۔";
+
+  @override
+  String get plannedWaterAmount => "متوقع پانی (لیٹر)";
+
+  @override
+  String get plannedAmountOptional => "تجویز استعمال کرنے کے لیے خالی چھوڑیں یا اپنی مقدار درج کریں۔";
+
+  @override
+  String get plannedAmountRequired => "آبپاشی کے لیے مثبت مقدار درج کریں۔";
+
+  @override
+  String get waterReportTitle => "پانی کے استعمال کی رپورٹ";
+
+  @override
+  String get waterReportIntro => "درج شدہ مقدار اور اندازوں کا موازنہ اور رجحانات دیکھیں۔";
+
+  @override
+  String get lastSevenDays => "7 دن";
+
+  @override
+  String get lastThirtyDays => "30 دن";
+
+  @override
+  String get lastNinetyDays => "90 دن";
+
+  @override
+  String get waterUsageTrend => "وقت کے ساتھ پانی کا استعمال";
+
+  @override
+  String get advisorReplies => "مشیر کے جوابات";
+
+  @override
+  String get noAdvisorReplies => "ابھی کوئی جواب نہیں۔ جوابات یہاں دکھائی دیں گے۔";
+
+  @override
+  String get advisorReplyHint => "عملی مشورہ لکھیں";
+
+  @override
+  String get closeQuestionConfirm => "یہ سوال بند کریں؟ مشیر مزید جواب نہیں دے سکے گا۔";
+
+  @override
+  String get advisorFieldReview => "کھیت کا جائزہ";
+
+  @override
+  String get advisorFieldReviewIntro => "تفویض شدہ کھیتوں، فصلوں، موسم اور آبپاشی کے منصوبوں کا جائزہ لیں۔";
+
+  @override
+  String get contentDraftRetry => "محفوظ نہیں ہوا۔ مسودہ موجود ہے؛ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔";
+
+  @override
+  String get confirmRoleChange => "اکاؤنٹ کا کردار تبدیل کرنے کی تصدیق کریں";
+
 }

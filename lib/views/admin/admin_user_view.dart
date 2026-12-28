@@ -59,6 +59,7 @@ class _UserForm extends StatefulWidget {
 
 class _UserFormState extends State<_UserForm> {
   final _formKey = GlobalKey<FormState>();
+  int _roleVersion = 0;
   late final _profile = ProfileControllers(widget.user);
 
   @override
@@ -149,12 +150,22 @@ class _UserFormState extends State<_UserForm> {
           const SizedBox(height: 14),
           _panel(text.adminAccountAccess, [
             DropdownButtonFormField<UserRole>(
-              key: ValueKey(user.role), value: user.role, isExpanded: true,
+              key: ValueKey((user.role, _roleVersion)), value: user.role, isExpanded: true,
               decoration: InputDecoration(labelText: text.roleLabel),
               items: [for (final role in UserRole.values)
                 DropdownMenuItem(value: role, child: Text(text.role(role), overflow: TextOverflow.ellipsis))],
-              onChanged: saving ? null : (role) {
-                if (role != null) _run(() => repository.setRole(user, role));
+              onChanged: saving ? null : (role) async {
+                if (role == null || role == user.role) return;
+                final yes = await showDialog<bool>(context: context, builder: (dialog) => AlertDialog(
+                  title: Text(text.confirmRoleChange),
+                  content: Text('${user.name}: ${text.role(user.role)} → ${text.role(role)}'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(text.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(dialog, true), child: Text(text.save)),
+                  ]));
+                if (!mounted) return;
+                if (yes == true) await _run(() => repository.setRole(user, role));
+                if (mounted) setState(() => _roleVersion++);
               },
             ),
             const SizedBox(height: 12),
@@ -192,7 +203,7 @@ class _UserFormState extends State<_UserForm> {
             _person(text.roleFacilitator, user.facilitatorId, UserRole.facilitator,
               (id) => _run(() => repository.assignFacilitator(user.uid, id))),
             OutlinedButton.icon(icon: const Icon(Icons.agriculture), label: Text(text.manageFarm),
-              onPressed: () {
+              onPressed: saving ? null : () {
                 context.read<ActingFarmer>().select(user);
                 context.goNamed(AppRoutes.homeName('farmer'));
               }),

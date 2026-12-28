@@ -15,6 +15,8 @@ import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/common/text_dialog.dart';
 import '../shared/farm_weather_panel.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 
 /// An authorized farmer's records. The advisor can adjust planned irrigation.
 class AdvisorFarmerView extends StatelessWidget {
@@ -65,8 +67,20 @@ class AdvisorFarmerView extends StatelessWidget {
 
         return FormPage(
           title: text.farmers,
-          maxWidth: 820,
+          maxWidth: 1000,
           children: [
+            WorkspaceHero(asset: FarmPhotos.landscape, title: text.advisorFieldReview,
+              subtitle: text.advisorFieldReviewIntro),
+            const SizedBox(height: 14),
+            WorkspaceGrid(minWidth: 135, children: [
+              WorkspaceStat(icon: Icons.landscape_outlined, label: text.farms,
+                value: farms.isLoading || farms.hasError ? '—' : '${farms.items.length}'),
+              WorkspaceStat(icon: Icons.grass_outlined, label: text.activeCrops,
+                value: crops.isLoading || crops.hasError ? '—' : '${crops.items.where((c) => c.isActive).length}'),
+              WorkspaceStat(icon: Icons.event_available_outlined, label: text.upcoming,
+                value: irrigation.isLoading || irrigation.hasError ? '—' : '${irrigation.upcoming.length}'),
+            ]),
+            const SizedBox(height: 16),
             if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError) Text(text.errorUnknown),
             if (farms.isLoading || crops.isLoading || irrigation.isLoading || irrigation.recordsLoading)
               const LinearProgressIndicator(),
@@ -74,7 +88,7 @@ class AdvisorFarmerView extends StatelessWidget {
             if (!farms.isLoading && farms.items.isEmpty && !farms.hasError) Text(text.noFarms),
             for (final farm in farms.items)
               Card(child: ListTile(
-                leading: const Icon(Icons.landscape_outlined),
+                leading: const FarmPhoto(FarmPhotos.aerial, width: 58, height: 58, radius: 10),
                 title: Text(farm.name),
                 subtitle: Text(
                     '${farm.area} ${text.unitName(farm.unit)} · ${text.soilName(farm.soil)} · ${text.sourceName(farm.waterSource)}'),
@@ -90,7 +104,7 @@ class AdvisorFarmerView extends StatelessWidget {
             if (!crops.isLoading && crops.items.isEmpty && !crops.hasError) Text(text.noCrops),
             for (final crop in crops.items)
               Card(child: ListTile(
-                leading: const Icon(Icons.grass_outlined),
+                leading: FarmPhoto(FarmPhotos.crop(crop.type), width: 58, height: 58, radius: 10),
                 title: Text(text.cropTitle(crop)),
                 subtitle: Text(
                     '${text.stageName(crop.stage)} · ${formatDate(crop.plantingDate)}'),
@@ -105,7 +119,7 @@ class AdvisorFarmerView extends StatelessWidget {
                 subtitle: Text('${formatDate(s.date)} ${s.advisorNote}'),
                 trailing: IconButton(
                   icon: const Icon(Icons.edit_calendar),
-                  onPressed: () => adjust(s),
+                  onPressed: irrigation.isSaving ? null : () => adjust(s),
                 ),
               )),
             const SizedBox(height: 12),
@@ -116,7 +130,7 @@ class AdvisorFarmerView extends StatelessWidget {
                 leading: const Icon(Icons.water_drop_outlined),
                 title: Text(cropName(r.cropId)),
                 subtitle: Text(
-                    '${formatDate(r.date)} · ${r.litres.round()} ${text.litres}'),
+                    '${formatDate(r.date)} · ${r.litres.round()} ${text.litres} · ${r.isEstimate ? text.estimated : text.recorded}'),
               )),
           ],
         );

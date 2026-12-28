@@ -38,6 +38,7 @@ import 'package:zarai_saathi/views/farmer/farm_form_view.dart';
 import 'package:zarai_saathi/views/farmer/farm_list_view.dart';
 import 'package:zarai_saathi/views/farmer/farmer_dashboard_view.dart';
 import 'package:zarai_saathi/views/farmer/irrigation_view.dart';
+import 'package:zarai_saathi/views/farmer/irrigation_form_view.dart';
 import 'package:zarai_saathi/views/farmer/water_view.dart';
 import 'package:zarai_saathi/widgets/cards/crop_card.dart';
 import 'package:zarai_saathi/widgets/common/farm_photos.dart';
@@ -83,6 +84,9 @@ class _CropRepo implements CropRepository {
 }
 
 class _IrrigationRepo implements IrrigationRepository {
+  WaterRecordModel? lastRecord;
+  ScheduleModel? lastSchedule;
+  bool failRecord = false;
   @override
   Stream<List<ScheduleModel>> watchSchedules(String userId) => Stream.value([
     ScheduleModel(
@@ -105,7 +109,10 @@ class _IrrigationRepo implements IrrigationRepository {
   @override
   Future<void> advise(String scheduleId, DateTime date, String note) async {}
   @override
-  Future<void> addRecord(WaterRecordModel record, {ScheduleModel? schedule}) async {}
+  Future<void> addRecord(WaterRecordModel record, {ScheduleModel? schedule}) async {
+    if (failRecord) throw StateError('denied');
+    lastRecord = record; lastSchedule = schedule;
+  }
   @override
   Future<void> deleteRecord(String id) async {}
 }
@@ -162,6 +169,7 @@ Future<_Harness> _open(
   String path = '/farmer',
   AiPhotoPicker? photoPicker,
   _FarmRepo? farmRepo,
+  _IrrigationRepo? irrigationRepo,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -177,7 +185,7 @@ Future<_Harness> _open(
   final auth = AuthViewModel(FirebaseAuthRepository(), FirestoreUserRepository());
   final farms = FarmViewModel(farmRepo ?? _FarmRepo(), 'farmer-1');
   final crops = CropViewModel(_CropRepo(), 'farmer-1');
-  final irrigation = IrrigationViewModel(_IrrigationRepo(), 'farmer-1');
+  final irrigation = IrrigationViewModel(irrigationRepo ?? _IrrigationRepo(), 'farmer-1');
   final ai = _Ai();
   final router = GoRouter(
     initialLocation: path,
@@ -196,6 +204,9 @@ Future<_Harness> _open(
           builder: (_, state) => CropDetailView(cropId: state.pathParameters['cropId']!)),
       GoRoute(path: '/farmer/irrigation', name: AppRoutes.irrigation,
           builder: (_, _) => const IrrigationView()),
+      GoRoute(path: '/farmer/irrigation/record', name: AppRoutes.recordNew,
+          builder: (_, state) => IrrigationFormView(isRecord: true,
+            cropId: state.uri.queryParameters['cropId'], scheduleId: state.uri.queryParameters['scheduleId'])),
       GoRoute(path: '/farmer/water', name: AppRoutes.water,
           builder: (_, _) => const WaterView()),
       GoRoute(path: '/farmer/ai', name: AppRoutes.ai,
@@ -296,6 +307,7 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, strings.crops));
     await tester.pumpAndSettle();
     expect(find.byType(CropCard), findsOneWidget);
+    await _scrollTo(tester, find.byType(CropCard));
     await tester.tap(find.byType(CropCard));
     await tester.pumpAndSettle();
     expect(find.byType(CropDetailView), findsOneWidget);
@@ -304,6 +316,7 @@ void main() {
 
     app.router.goNamed(AppRoutes.farms);
     await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text(_farm.name));
     await tester.tap(find.text(_farm.name));
     await tester.pumpAndSettle();
     expect(find.byType(FarmDetailView), findsOneWidget);
@@ -316,6 +329,48 @@ void main() {
     app.router.goNamed(AppRoutes.water);
     await tester.pumpAndSettle();
     expect(find.byType(WaterView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('linked irrigation completion uses measured water and preserves a rejected draft', (tester) async {
+    final repository = _IrrigationRepo()..failRecord = true;
+    final app = await _open(tester, size: const Size(390, 844), path: '/farmer/irrigation', irrigationRepo: repository);
+    final plan = find.byKey(const ValueKey('record-schedule-schedule-1'));
+    await _scrollTo(tester, plan);
+    await tester.tap(plan); await tester.pumpAndSettle();
+    expect(app.router.routeInformationProvider.value.uri.queryParameters['scheduleId'], 'schedule-1');
+    final input = find.byKey(const ValueKey('measured-litres'));
+    final save = find.byKey(const ValueKey('save-irrigation-record'));
+    await tester.ensureVisible(input);
+    await tester.enterText(input, '475');
+    FocusManager.instance.primaryFocus?.unfocus(); await tester.pumpAndSettle();
+    await tester.tap(save); await tester.pumpAndSettle();
+    expect(repository.lastRecord, isNull);
+    expect(tester.widget<TextFormField>(input).controller!.text, '475');
+    repository.failRecord = false;
+    await tester.tap(save); await tester.pumpAndSettle();
+    expect(repository.lastSchedule?.id, 'schedule-1');
+    expect(repository.lastRecord?.litres, 475);
+    expect(repository.lastRecord?.isEstimate, isFalse);
+    expect(app.router.routeInformationProvider.value.uri.path, '/farmer/irrigation');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('field and crop searches filter actual repository records', (tester) async {
+    final app = await _open(tester, size: const Size(1280, 900), path: '/farmer/farms');
+    final search = find.byKey(const ValueKey('farm-search'));
+    await tester.enterText(search, 'Sahiwal');
+    await tester.pumpAndSettle();
+    expect(find.text(_farm.name), findsOneWidget);
+    await tester.enterText(search, 'no such field');
+    await tester.pumpAndSettle();
+    expect(find.text(_farm.name), findsNothing);
+    app.router.goNamed(AppRoutes.crops); await tester.pumpAndSettle();
+    final cropSearch = find.byKey(const ValueKey('crop-search'));
+    await tester.enterText(cropSearch, 'wheat'); await tester.pumpAndSettle();
+    expect(find.byType(CropCard), findsOneWidget);
+    await tester.enterText(cropSearch, 'no such crop'); await tester.pumpAndSettle();
+    expect(find.byType(CropCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

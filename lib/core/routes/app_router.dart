@@ -284,6 +284,7 @@ List<RouteBase> _farmRoutes(AuthViewModel auth) => [
             builder: (context, state) => IrrigationFormView(
               isRecord: true,
               cropId: state.uri.queryParameters['cropId'],
+              scheduleId: state.uri.queryParameters['scheduleId'],
             ),
           ),
         ],
@@ -356,3 +357,4 @@ List<RouteBase> _farmRoutes(AuthViewModel auth) => [
         ],
       ),
     ];
+
