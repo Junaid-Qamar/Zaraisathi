@@ -22,6 +22,7 @@ class DashboardWaterChart extends StatefulWidget {
   final VoidCallback onRecord;
   final bool loading;
   final bool error;
+  final bool featured;
 
   @override
   State<DashboardWaterChart> createState() => _DashboardWaterChartState();

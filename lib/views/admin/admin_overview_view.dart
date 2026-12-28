@@ -313,6 +313,6 @@ class _NewRegistrations extends StatelessWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
               ])))),
         ])),
-      ]))));
+      ])));
   }
 }
