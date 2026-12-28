@@ -205,7 +205,6 @@ void main() {
     await tester.pumpWidget(ChangeNotifierProvider.value(value: connection, child: _app(
       RequestView(requestId: 'pending', field: 'advisorId', viewerId: 'advisor', repository: repository))));
     repository.questions.add([_pending]);
-    await tester.pumpAndSettle();
     repository.responses.add([]);
     await tester.pumpAndSettle();
     final input = find.byKey(const ValueKey('advisor-reply-draft'));
