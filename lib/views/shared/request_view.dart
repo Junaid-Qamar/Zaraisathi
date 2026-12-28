@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -47,6 +50,7 @@ class _ConversationState extends State<_Conversation> {
   final _scroll = ScrollController();
   late final _directory = widget.repository.watchDirectory();
   String? _seenVersion;
+  Object? _sendError;
 
   @override
   void dispose() {
@@ -95,10 +99,16 @@ class _ConversationState extends State<_Conversation> {
     Future<void> send() async {
       if (!ready || !open || !_form.currentState!.validate()) return;
       final draft = _reply.text.trim();
-      final ok = await reportLiveWrite(context, replies, () => widget.repository.respond(r, draft));
-      if (ok && mounted) {
+      setState(() => _sendError = null);
+      // A snackbar at the bottom would cover the persistent send button.
+      // Keep any rejection beside the composer, without losing the message.
+      final ok = await replies.run(() => widget.repository.respond(r, draft));
+      if (!mounted) return;
+      if (ok) {
         _reply.clear();
         if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+      } else {
+        setState(() => _sendError = replies.lastWriteError ?? StateError('Message not sent'));
       }
     }
 
@@ -175,6 +185,17 @@ class _ConversationState extends State<_Conversation> {
                   timestamp: m.$2 == null ? null : date.format(m.$2!.toLocal()));
               },
             )),
+            if (_sendError != null && open)
+              Container(width: double.infinity, color: colors.errorContainer,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Text(
+                  _sendError is FirebaseException && (_sendError as FirebaseException).code == 'permission-denied'
+                    ? t.writePermissionDenied
+                    : _sendError is TimeoutException ||
+                      (_sendError is FirebaseException && ['unavailable','deadline-exceeded','aborted'].contains((_sendError as FirebaseException).code))
+                      ? t.writeConnectionRequired
+                      : _sendError is StateError ? t.workflowChanged : t.errorUnknown,
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.onErrorContainer))),
             if (open)
               Material(color: colors.surface, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
                 child: Form(key: _form, child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

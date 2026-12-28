@@ -35,7 +35,8 @@ void main() {
       await tester.tap(find.text(text.registerFarmer));
       expect(registrations,1);
       final chat=find.widgetWithText(TextButton,text.chatConversations);
-      await tester.scrollUntilVisible(chat,180);
+      await tester.scrollUntilVisible(chat,180,
+        scrollable: find.descendant(of:find.byType(FacilitatorDirectoryPanel), matching:find.byType(Scrollable)).first);
       await tester.pumpAndSettle();
       expect(find.text('Suspended Farmer'),findsNothing);
       await tester.tap(chat);
