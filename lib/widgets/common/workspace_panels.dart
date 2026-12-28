@@ -10,26 +10,35 @@ class WorkspaceHero extends StatelessWidget {
   final Color tint;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(22),
-    child: Stack(children: [
-      Positioned.fill(child: FarmPhoto(asset, radius: 0)),
-      Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-        gradient: LinearGradient(begin: AlignmentDirectional.centerStart,
-          end: AlignmentDirectional.centerEnd, colors: [tint, tint.withValues(alpha: .76), tint.withValues(alpha: .72)])))),
-      Padding(padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: Colors.white, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: Colors.white, height: 1.35)),
-          if (action != null) ...[
-            const SizedBox(height: 12),
-            Align(alignment: AlignmentDirectional.centerStart, child: action),
-          ],
-        ])),
-    ]),
-  );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    final wide = box.maxWidth >= 490;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: ColoredBox(color: tint, child: Stack(children: [
+        if (wide) PositionedDirectional(end: 0, top: 0, bottom: 0,
+          width: box.maxWidth * .48, child: FarmPhoto(asset, radius: 0))
+        else Positioned.fill(child: FarmPhoto(asset, radius: 0)),
+        Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+          gradient: LinearGradient(begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd, stops: wide ? const [.0, .51, .92] : const [.0, .45, 1],
+            colors: [tint, tint.withValues(alpha: .94), tint.withValues(alpha: wide ? .08 : .75)])))),
+        Align(alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(constraints: BoxConstraints(maxWidth: wide ? box.maxWidth * .60 : box.maxWidth),
+            child: Padding(padding: EdgeInsets.symmetric(horizontal: wide ? 27 : 18, vertical: wide ? 24 : 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -.5)),
+                const SizedBox(height: 6),
+                Text(subtitle, style: const TextStyle(color: Color(0xFFE4F2DF), height: 1.4)),
+                if (action != null) ...[
+                  const SizedBox(height: 14),
+                  Align(alignment: AlignmentDirectional.centerStart, child: action),
+                ],
+              ])))),
+      ])),
+    );
+  });
+
 }
 
 /// Variable-height cards instead of fixed grids that clip translated content.

@@ -131,34 +131,24 @@ class _Overview extends StatelessWidget {
         const SizedBox(height: 6),
         Text(text.advisorDashboardIntro, style: TextStyle(color: colors.onSurfaceVariant)),
         const SizedBox(height: 18),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
-          const Positioned.fill(child: FarmPhoto(FarmPhotos.landscape, radius: 0, alignment: Alignment(0, -.25))),
-          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-            begin: AlignmentDirectional.centerStart, end: AlignmentDirectional.centerEnd,
-            colors: [Color(0xF010382C), Color(0xBA10382C), Color(0x8010382C)])))),
-          Padding(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(text.advisorSupportTitle, style: const TextStyle(color: Colors.white,
-              fontSize: 25, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Text(text.advisorSupportIntro, style: const TextStyle(color: Colors.white, height: 1.4)),
-            const SizedBox(height: 16),
-            Wrap(spacing: 10, runSpacing: 8, children: [
-              FilledButton.icon(onPressed: () => onQueue(RequestStatus.pending),
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE6F3DD),
-                  foregroundColor: const Color(0xFF174933)),
-                icon: const Icon(Icons.forum_outlined), label: Text(text.advisorReviewQuestions)),
-              OutlinedButton.icon(onPressed: onGuidance,
-                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                icon: const Icon(Icons.campaign_outlined), label: Text(text.publish)),
-            ]),
+        WorkspaceHero(asset: FarmPhotos.landscape, title: text.advisorSupportTitle,
+          subtitle: text.advisorSupportIntro,
+          action: Wrap(spacing: 10, runSpacing: 8, children: [
+            FilledButton.icon(onPressed: () => onQueue(RequestStatus.pending),
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD9EDBD),
+                foregroundColor: const Color(0xFF174933)),
+              icon: const Icon(Icons.forum_outlined), label: Text(text.advisorReviewQuestions)),
+            OutlinedButton.icon(onPressed: onGuidance,
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+              icon: const Icon(Icons.campaign_outlined), label: Text(text.publish)),
           ])),
-        ])),
         const SizedBox(height: 20),
         if (requests.hasError || farmers.hasError)
           Card(child: ListTile(leading: const Icon(Icons.cloud_off_outlined), title: Text(text.errorUnknown))),
         WorkspaceGrid(minWidth: 145, maxColumns: 4, children: [
           for (final (label, value, icon, tint, action) in metrics)
             Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+              color: theme.brightness == Brightness.light ? Color.alphaBlend(tint.withAlpha(18), Colors.white) : colors.surface,
               child: InkWell(onTap: action, child: Padding(padding: const EdgeInsets.all(15),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [

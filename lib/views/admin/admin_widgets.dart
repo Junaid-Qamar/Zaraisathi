@@ -112,17 +112,22 @@ class AdminMetric extends StatelessWidget {
     final text = AppLocalizations.of(context);
     final dark = theme.brightness == Brightness.dark;
     final ink = dark ? Color.lerp(tint, Colors.white, .45)! : tint;
+    final primary = tint == AppTheme.deepGreen;
+    final foreground = primary ? Colors.white : colors.onSurface;
+    final muted = primary ? const Color(0xFFD0E5D1) : colors.onSurfaceVariant;
     return Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+      color: primary ? const Color(0xFF164B37)
+        : dark ? colors.surface : Color.alphaBlend(tint.withAlpha(17), Colors.white),
       child: InkWell(onTap: onTap, child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(width: 42, height: 42,
-              decoration: BoxDecoration(color: tint.withAlpha(dark ? 65 : 22),
+              decoration: BoxDecoration(color: primary ? const Color(0xFFD9EDBD) : tint.withAlpha(dark ? 65 : 22),
                 borderRadius: BorderRadius.circular(11)),
-              child: Icon(icon, color: ink, size: 23)),
+              child: Icon(icon, color: primary ? const Color(0xFF164B37) : ink, size: 23)),
             const Spacer(),
-            if (onTap != null) Icon(Icons.chevron_right, size: 19, color: colors.onSurfaceVariant),
+            if (onTap != null) Icon(Icons.arrow_outward, size: 17, color: muted),
           ]),
           const SizedBox(height: 14),
           if (loading)
@@ -131,10 +136,10 @@ class AdminMetric extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2))))
           else
             Text(value == null || error ? '—' : adminNumber(context, value!),
-              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: foreground),
               maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 4),
-          Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+          Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
           if (error) ...[
             const SizedBox(height: 5),
             Text(text.adminUnavailable, style: theme.textTheme.labelSmall?.copyWith(color: colors.error)),

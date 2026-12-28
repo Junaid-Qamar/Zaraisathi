@@ -78,9 +78,6 @@ class _AdminOverviewState extends State<AdminOverview> {
             tooltip: text.adminRefresh, onPressed: _refresh, icon: const Icon(Icons.refresh)),
         ]),
         const SizedBox(height: 18),
-        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent,
-          pendingCount: ready ? pending.length : null, onApprovals: () => widget.onUsers(AccountStatus.pending)),
-        const SizedBox(height: 22),
         Text(text.adminAccounts, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
         AdminGrid(minWidth: 135, children: [
@@ -100,6 +97,9 @@ class _AdminOverviewState extends State<AdminOverview> {
             Expanded(flex: 4, child: distribution),
           ])
         else ...[approval, const SizedBox(height: 12), distribution],
+        const SizedBox(height: 22),
+        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent,
+          pendingCount: ready ? pending.length : null, onApprovals: () => widget.onUsers(AccountStatus.pending)),
         const SizedBox(height: 22),
         Text(text.adminRecords, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),

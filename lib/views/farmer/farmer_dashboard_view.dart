@@ -17,6 +17,7 @@ import '../../widgets/navigation/farmer_scaffold.dart';
 import '../../widgets/cards/crop_card.dart';
 import '../../widgets/common/farm_photos.dart';
 import '../../widgets/common/gemini_badge.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/charts/dashboard_charts.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/location/farm_location.dart';
@@ -92,17 +93,46 @@ class FarmerDashboardView extends StatelessWidget {
     );
     final upcomingPanel = Card(
       margin: EdgeInsets.zero,
-      child: ListTile(
-        leading: const Icon(Icons.event_available_outlined, color: AppTheme.harvestGold),
-        title: Text(text.upcomingIrrigation),
-        subtitle: Text(irrigation.isLoading || irrigation.hasError ? '—'
-          : upcoming.isEmpty ? text.nothingScheduled : DateFormat.yMMMd(locale).format(upcoming.first.date)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => context.goNamed(AppRoutes.irrigation),
-      ),
+      child: Padding(padding: const EdgeInsets.all(16), child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(text.upcomingIrrigation, style: headline)),
+            IconButton(tooltip: text.viewAll, onPressed: () => context.goNamed(AppRoutes.irrigation),
+              icon: const Icon(Icons.arrow_outward, size: 19)),
+          ]),
+          if (irrigation.isLoading || irrigation.hasError)
+            Text(irrigation.hasError ? text.errorUnknown : '—')
+          else if (upcoming.isEmpty) ...[
+            Text(text.nothingScheduled, style: TextStyle(color: colors.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(onPressed: () => context.goNamed(AppRoutes.scheduleNew),
+              icon: const Icon(Icons.add), label: Text(text.scheduleIrrigation)),
+          ] else for (final plan in upcoming.take(2))
+            Padding(padding: const EdgeInsets.only(top: 9), child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => context.goNamed(AppRoutes.irrigation),
+              child: Row(children: [
+                Container(width: 54, padding: const EdgeInsets.symmetric(vertical: 7),
+                  decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(11)),
+                  child: Column(children: [
+                    Text(DateFormat.d(locale).format(plan.date), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: colors.onPrimaryContainer)),
+                    Text(DateFormat.MMM(locale).format(plan.date), style: TextStyle(color: colors.onPrimaryContainer, fontSize: 11)),
+                  ])),
+                const SizedBox(width: 11),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(text.cropTitle(crops.byId(plan.cropId)!), style: Theme.of(context).textTheme.titleMedium),
+                  Text('${number.format(plan.estimatedLitres.round())} ${text.litres}', style: Theme.of(context).textTheme.bodySmall),
+                ])),
+                Icon(Icons.chevron_right, size: 18, color: colors.onSurfaceVariant),
+              ]),
+            )),
+        ],
+      )),
     );
-
-
+    final hero = DashboardHero(title: text.dashboardWaterTitle,
+      subtitle: text.dashboardWaterSubtitle,
+      date: DateFormat.yMMMMd(locale).format(now),
+      onOpen: () => context.goNamed(AppRoutes.waterIntelligence));
 
     return FarmerScaffold(
       title: text.dashboard,
@@ -114,25 +144,21 @@ class FarmerDashboardView extends StatelessWidget {
               return ListView(
                 padding: EdgeInsets.symmetric(horizontal: desktop ? 28 : 16, vertical: 20),
                 children: [
-                  Row(
-                    children: [
-                      Expanded(child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(greeting, style: Theme.of(context).textTheme.headlineMedium,
-                            maxLines: 2, overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 4),
-                          Text(text.dashboardIntro, style: TextStyle(color: colors.onSurfaceVariant)),
-                        ],
-                      )),
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(DateFormat.yMMMMd(locale).format(now), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
+                      const SizedBox(height: 5),
+                      Text(greeting, style: Theme.of(context).textTheme.headlineMedium,
+                        maxLines: 2, overflow: TextOverflow.ellipsis),
+                      if (desktop) Text(text.dashboardIntro, style: TextStyle(color: colors.onSurfaceVariant)),
+                    ])),
+                    if (desktop) ...[
+                      const SizedBox(width: 16),
+                      FilledButton.icon(onPressed: () => context.goNamed(AppRoutes.farmNew),
+                        icon: const Icon(Icons.add), label: Text(text.addFarm)),
                     ],
-                  ),
-                  const SizedBox(height: 17),
-                  DashboardHero(title: text.dashboardWaterTitle,
-                    subtitle: text.dashboardWaterSubtitle,
-                    date: DateFormat.yMMMMd(locale).format(now),
-                    onOpen: () => context.goNamed(AppRoutes.waterIntelligence)),
-                  const SizedBox(height: 22),
+                  ]),
+                  const SizedBox(height: 16),
                   if (farms.hasError || crops.hasError || irrigation.hasError || irrigation.recordsHasError)
                     Card(
                       color: colors.errorContainer,
@@ -154,10 +180,8 @@ class FarmerDashboardView extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  Text(text.farmOverview, style: headline?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 10),
                   DashboardTileGrid(
-                    minTileWidth: 132,
+                    minTileWidth: 125,
                     maxColumns: 4,
                     stretchLast: false,
                     children: [
@@ -169,58 +193,51 @@ class FarmerDashboardView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
+                  WorkspaceSplit(breakpoint: 735, mainFlex: 3, supportFlex: 2,
+                    main: hero, support: upcomingPanel),
+                  const SizedBox(height: 18),
                   Text(text.quickActions, style: headline),
-                  const SizedBox(height: 10),
-                  Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
-                    child: Padding(padding: const EdgeInsets.all(10), child: DashboardTileGrid(
-                      minTileWidth: 128, maxColumns: 6, stretchLast: false,
-                      children: [
-                        for (final (icon, label, route) in actions)
-                          InkWell(onTap: () => context.goNamed(route),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                              child: Column(children: [
-                                Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(
-                                  color: colors.primaryContainer, borderRadius: BorderRadius.circular(12)),
-                                  child: Icon(icon, size: 22, color: colors.primary)),
-                                const SizedBox(height: 6),
-                                Text(label, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelMedium),
-                              ]))),
-                      ]))),
-                  const SizedBox(height: 22),
-                  if (desktop) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(flex: 6, child: DashboardWeatherOverview(farms: farms.items)),
-                    const SizedBox(width: 14),
-                    Expanded(flex: 4, child: aiPanel),
-                  ]) else ...[
-                    DashboardWeatherOverview(farms: farms.items),
-                    const SizedBox(height: 12),
-                    aiPanel,
-                  ],
+                  const SizedBox(height: 9),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final (icon, label, route) in actions)
+                      ActionChip(
+                        avatar: Icon(icon, size: 18, color: colors.primary),
+                        label: Text(label),
+                        onPressed: () => context.goNamed(route),
+                        backgroundColor: colors.surface,
+                        side: BorderSide(color: colors.outlineVariant),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                  ]),
                   const SizedBox(height: 22),
                   Text(text.farmAnalytics, style: headline),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   if (desktop)
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(flex: 6, child: Column(children: [
+                      Expanded(flex: 3, child: Column(children: [
                         waterChart,
-                        const SizedBox(height: 12),
-                        upcomingPanel,
+                        const SizedBox(height: 14),
+                        cropChart,
                       ])),
                       const SizedBox(width: 14),
-                      Expanded(flex: 4, child: Column(children: [
-                        cropChart,
-                        const SizedBox(height: 12),
+                      Expanded(flex: 2, child: Column(children: [
+                        DashboardWeatherOverview(farms: farms.items),
+                        const SizedBox(height: 14),
+                        aiPanel,
+                        const SizedBox(height: 14),
                         locationPanel,
                       ])),
                     ])
                   else ...[
-                    upcomingPanel,
-                    const SizedBox(height: 12),
+                    aiPanel,
+                    const SizedBox(height: 14),
                     waterChart,
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
+                    DashboardWeatherOverview(farms: farms.items),
+                    const SizedBox(height: 14),
                     cropChart,
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     locationPanel,
                   ],
                   if (summary.totalFarms == 0 && !farms.hasError) ...[
@@ -270,6 +287,11 @@ class FarmerDashboardView extends StatelessWidget {
                         ),
                       ),
                     )
+                  else if (desktop)
+                    DashboardTileGrid(minTileWidth: 205, maxColumns: 3, children: [
+                      for (final crop in activeCrops)
+                        CropCard(crop: crop, farmName: farms.byId(crop.farmId)?.name ?? '', featured: true),
+                    ])
                   else
                     for (final crop in activeCrops)
                       CropCard(crop: crop, farmName: farms.byId(crop.farmId)?.name ?? ''),
@@ -325,43 +347,14 @@ class DashboardHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 680;
-      final content = Padding(
-        padding: EdgeInsets.all(wide ? 28 : 18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(date, style: const TextStyle(color: Color(0xFFB7D9CA), fontSize: 12)),
-          const SizedBox(height: 8),
-          Text(title, style: theme.textTheme.headlineMedium?.copyWith(
-            color: Colors.white, fontWeight: FontWeight.w800, fontSize: wide ? 34 : 25)),
-          const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(color: Color(0xFFE4F1E7))),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            key: const ValueKey('dashboard-water-intelligence'),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE4F2D4),
-              foregroundColor: const Color(0xFF104D3A)),
-            onPressed: onOpen, icon: const Icon(Icons.water_drop_outlined),
-            label: Text(t.dashboardWeatherOpen)),
-        ]),
-      );
-      return ClipRRect(borderRadius: BorderRadius.circular(24), child: ColoredBox(
-        color: const Color(0xFF103C30),
-        child: wide
-          ? Row(children: [
-              Expanded(flex: 5, child: content),
-              Expanded(flex: 6, child: const FarmPhoto(FarmPhotos.irrigation,
-                height: 240, radius: 0, alignment: Alignment(0.3, 0))),
-            ])
-          : Stack(children: [
-              const Positioned.fill(child: FarmPhoto(FarmPhotos.irrigation, radius: 0)),
-              const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xF0103C30), Color(0xC0103C30), Color(0x77103C30)])))),
-              content,
-            ]),
-      ));
-    });
+    return WorkspaceHero(asset: FarmPhotos.irrigation, title: title, subtitle: subtitle,
+      action: FilledButton.icon(
+        key: const ValueKey('dashboard-water-intelligence'),
+        style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD9EDBD),
+          foregroundColor: const Color(0xFF123A2D)),
+        onPressed: onOpen, icon: const Icon(Icons.water_drop_outlined),
+        label: Text(t.dashboardWeatherOpen)));
+
   }
 }
 
@@ -488,6 +481,7 @@ class DashboardAiPanel extends StatelessWidget {
     final colors = theme.colorScheme;
     return Card(
       margin: EdgeInsets.zero,
+      color: theme.brightness == Brightness.light ? const Color(0xFFF0F4FC) : colors.surface,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('dashboard-gemini'),
@@ -512,7 +506,7 @@ class DashboardAiPanel extends StatelessWidget {
               Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
               const SizedBox(height: 12),
               Row(children: [
-                const FarmPhoto('assets/images/photos/other.jpg', width: 65, height: 53, radius: 10),
+                const FarmPhoto('assets/images/photos/other.jpg', width: 82, height: 65, radius: 12),
                 const SizedBox(width: 12),
                 Expanded(child: Text(AppLocalizations.of(context).askGemini,
                   style: theme.textTheme.labelLarge?.copyWith(color: colors.primary, fontWeight: FontWeight.w800))),
@@ -588,42 +582,33 @@ class DashboardMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final primaryTile = tint == AppTheme.deepGreen;
+    final background = primaryTile ? const Color(0xFF164B37)
+        : dark ? colors.surface : Color.alphaBlend(tint.withAlpha(19), Colors.white);
+    final foreground = primaryTile ? Colors.white : colors.onSurface;
+    final secondary = primaryTile ? const Color(0xFFD0E5D1) : colors.onSurfaceVariant;
     return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: tint.withAlpha(25),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, size: 23, color: theme.brightness == Brightness.dark ? colors.primary : tint),
-                ),
-                const Spacer(),
-                Icon(Icons.chevron_right, color: colors.outline, size: 18),
-              ]),
-              const SizedBox(height: 12),
-              Text(value, style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colors.onSurface,
-              )),
-              const SizedBox(height: 4),
-              Text(label, style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              )),
-            ],
-          ),
-        ),
-      ),
+      color: background, margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(
+              color: primaryTile ? const Color(0xFFD9EDBD) : tint.withAlpha(28),
+              borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, size: 20, color: primaryTile ? const Color(0xFF164B37) : dark ? colors.primary : tint)),
+            const Spacer(),
+            Icon(Icons.arrow_outward, color: secondary, size: 16),
+          ]),
+          const SizedBox(height: 9),
+          Text(value, style: theme.textTheme.headlineSmall?.copyWith(color: foreground, letterSpacing: -.7, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 2),
+          Text(label, style: theme.textTheme.bodySmall?.copyWith(color: secondary)),
+        ]),
+      )),
     );
+
   }
 }
 

@@ -9,6 +9,7 @@ import '../common/sync_button.dart';
 import '../common/brand_header.dart';
 import '../common/conversation_notifications.dart';
 import '../../models/user_model.dart';
+import 'workspace_rail.dart';
 
 /// Advisor, facilitator and admin homes: sidebar on desktop, bottom bar on phones.
 class SectionScaffold extends StatefulWidget {
@@ -105,12 +106,12 @@ class _SectionScaffoldState extends State<SectionScaffold> {
       appBar: desktop ? null : toolbar,
       body: SafeArea(top: desktop, bottom: false,
         child: desktop ? Row(children: [
-          SizedBox(width: 238, child: ColoredBox(color: colors.surface, child: Column(
+          SizedBox(width: 230, child: WorkspaceRail(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Padding(padding: EdgeInsets.fromLTRB(18, 25, 18, 12),
-                child: BrandHeader(markSize: 37, showTagline: false)),
+                child: BrandHeader(markSize: 35, showTagline: false, light: true)),
               Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
-                child: Text(widget.title, style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant))),
+                child: Text(widget.title, style: theme.textTheme.labelMedium?.copyWith(color: WorkspaceRail.subtle))),
               Expanded(child: ListView(padding: const EdgeInsets.symmetric(horizontal: 12), children: [
                 for (var i = 0; i < widget.sections.length; i++)
                   Padding(padding: const EdgeInsets.only(bottom: 5), child: ListTile(
@@ -130,7 +131,6 @@ class _SectionScaffoldState extends State<SectionScaffold> {
               )),
             ],
           ))),
-          const VerticalDivider(width: 1),
           Expanded(child: Column(children: [
             SizedBox(height: 65, child: toolbar),
             const Divider(height: 1),
