@@ -136,7 +136,10 @@ Enter the public reCAPTCHA Enterprise site key (or accept the existing
 ZaraiSaathi site key), and paste the **already registered web App Check debug
 token privately into the prompt**. These are different values. The script
 stores debug defines in your Windows user profile, outside Git; it uses a
-fixed localhost port. On future launches:
+fixed localhost port. If your working setup passes Firebase options using a
+local JSON file rather than FlutterFire-generated Dart options, use
+`-FirebaseDefinesFile path-to-your-existing-config.json` during configuration;
+the original file is not modified. On future launches:
 
     powershell -ExecutionPolicy Bypass -File .\tools\run_web.ps1
 
@@ -150,7 +153,7 @@ The updated conversations allow follow-up messages from farmers and authorized
 facilitators. Deploy the checked-in original-app Firestore rules before testing
 them in the live Firebase project (not the separate records workspace):
 
-    firebase deploy --only firestore:rules --project zaraisaathi
+    firebase deploy --config firebase.json --only firestore:rules --project zaraisaathi
 
 Use the actual configured Firebase project if different. The in-app
 conversation activity list and badge derive from live request documents and
@@ -159,7 +162,7 @@ Scheduled water alerts and external email still require deployed Cloud
 Functions and configured email delivery; if using them, redeploy the updated
 functions:
 
-    firebase deploy --only functions --project zaraisaathi
+    firebase deploy --config firebase.json --only functions:water-automation --project zaraisaathi
 
 See WATER_INTELLIGENCE.md for opt-in and server setup. These commands do not
 delete existing farm, request, account or message records.

@@ -34,9 +34,9 @@ void main() {
       final text=lookupAppLocalizations(const Locale('en'));
       await tester.tap(find.text(text.registerFarmer));
       expect(registrations,1);
-      final chat=find.widgetWithText(TextButton,text.chatConversations);
+      final chat=find.byKey(const ValueKey('facilitator-chat-f1'));
       await tester.scrollUntilVisible(chat,180,
-        scrollable: find.descendant(of:find.byType(FacilitatorDirectoryPanel), matching:find.byType(Scrollable)).first);
+        scrollable: find.descendant(of:find.byKey(const ValueKey('facilitator-directory-list')), matching:find.byType(Scrollable)).first);
       await tester.pumpAndSettle();
       expect(find.text('Suspended Farmer'),findsNothing);
       await tester.tap(chat);

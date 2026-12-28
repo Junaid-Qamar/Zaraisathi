@@ -74,7 +74,7 @@ class _FacilitatorDirectoryPanelState extends State<FacilitatorDirectoryPanel> {
       context.read<ActingFarmer>().select(farmer);
       context.goNamed(target);
     }
-    return ListView(padding: const EdgeInsets.all(20), children: [
+    return ListView(key: const ValueKey('facilitator-directory-list'), padding: const EdgeInsets.all(20), children: [
       WorkspaceHero(asset: widget.water ? FarmPhotos.irrigation : FarmPhotos.landscape,
         title: widget.water ? text.waterVillage : text.staffManagedFarmers,
         subtitle: widget.water ? text.waterVillageIntro : text.facilitatorIntro,
@@ -118,7 +118,7 @@ class _FacilitatorDirectoryPanelState extends State<FacilitatorDirectoryPanel> {
                 if (!widget.water) ...[
                   TextButton.icon(onPressed: () => open(farmer, AppRoutes.villageWater),
                     icon: const Icon(Icons.water_drop_outlined, size: 19), label: Text(text.water)),
-                  TextButton.icon(onPressed: () => open(farmer, AppRoutes.askAdvisor),
+                  TextButton.icon(key: ValueKey('facilitator-chat-${farmer.uid}'), onPressed: () => open(farmer, AppRoutes.askAdvisor),
                     icon: const Icon(Icons.forum_outlined, size: 19), label: Text(text.chatConversations)),
                 ],
               ]),
