@@ -42,6 +42,7 @@ import 'package:zarai_saathi/views/farmer/irrigation_form_view.dart';
 import 'package:zarai_saathi/views/farmer/water_view.dart';
 import 'package:zarai_saathi/widgets/cards/crop_card.dart';
 import 'package:zarai_saathi/widgets/common/farm_photos.dart';
+import 'package:zarai_saathi/widgets/navigation/workspace_rail.dart';
 
 const _farm = FarmModel(
   id: 'farm-1', userId: 'farmer-1', name: 'Sahiwal Field',
@@ -266,7 +267,10 @@ void main() {
         (tester) async {
       final app = await _open(tester, size: size, locale: locale, dark: dark);
       expect(find.byType(DashboardHero), findsOneWidget);
-      expect(find.byType(DashboardMetricTile), findsWidgets);
+      expect(find.byType(DashboardMetricTile), findsNWidgets(4));
+      expect(tester.getTopLeft(find.byType(DashboardMetricTile).first).dy,
+        lessThan(tester.getTopLeft(find.byType(DashboardHero)).dy));
+      if (size.width >= 900) expect(find.byType(WorkspaceRail), findsOneWidget);
       await _scrollTo(tester, find.byType(DashboardAiPanel));
       expect(tester.takeException(), isNull);
       await tester.tap(find.byType(DashboardAiPanel));

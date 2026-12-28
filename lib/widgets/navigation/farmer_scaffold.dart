@@ -13,6 +13,7 @@ import '../../models/user_model.dart';
 import '../common/gemini_badge.dart';
 import '../common/offline_banner.dart';
 import '../common/sync_button.dart';
+import 'workspace_rail.dart';
 
 /// Farmer pages: a sidebar on wide screens; a drawer and bottom bar on phones.
 class FarmerScaffold extends StatelessWidget {
@@ -98,11 +99,11 @@ class FarmerScaffold extends StatelessWidget {
     Widget caption(String value) => Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
       child: Text(value, style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: colors.onSurfaceVariant, fontWeight: FontWeight.w700)));
+        color: WorkspaceRail.subtle, fontWeight: FontWeight.w700)));
     List<Widget> menu() => [
           const Padding(
             padding: EdgeInsets.fromLTRB(12, 20, 12, 22),
-            child: BrandHeader(markSize: 37, showTagline: false),
+            child: BrandHeader(markSize: 35, showTagline: false, light: true),
           ),
           caption(text.navFarmWorkspace),
           for (var i = 0; i < pages.length; i++)
@@ -115,7 +116,8 @@ class FarmerScaffold extends StatelessWidget {
           const Divider(),
           caption(text.navSupport),
           for (final (icon, label, onTap) in links)
-            ListTile(leading: icon == Icons.auto_awesome ? const GeminiMark() : Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
+            ListTile(selected: selected == null && (title == label || (icon == Icons.auto_awesome && title == text.geminiAdvisor)),
+              leading: icon == Icons.auto_awesome ? const GeminiMark() : Icon(icon), title: Text(label), onTap: () => invoke(onTap)),
         ];
 
     final content = Column(
@@ -162,19 +164,16 @@ class FarmerScaffold extends StatelessWidget {
       ),
       floatingActionButton: floatingActionButton,
       drawer: wide ? null : Drawer(
-        backgroundColor: colors.surface,
-        child: SafeArea(child: ListView(padding: const EdgeInsets.all(10), children: menu())),
+        backgroundColor: WorkspaceRail.background,
+        child: SafeArea(child: WorkspaceRail(child: ListView(padding: const EdgeInsets.all(12), children: menu()))),
       ),
       body: wide
           ? SafeArea(
               child: Row(
                 children: [
-                  Container(
-                    width: 235,
-                    color: colors.surface,
-                    child: ListView(padding: const EdgeInsets.all(11), children: menu()),
-                  ),
-                  const VerticalDivider(width: 1),
+                  SizedBox(width: 230, child: WorkspaceRail(
+                    child: ListView(padding: const EdgeInsets.all(12), children: menu()),
+                  )),
                   Expanded(
                     child: Column(
                       children: [
@@ -186,6 +185,12 @@ class FarmerScaffold extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis)),
                             const SyncButton(),
                             if (acting == null && profile != null && profile.role == UserRole.farmer) ConversationBell(key: ValueKey(profile.uid), profile: profile),
+                            if (acting == null && profile != null && profile.name.trim().isNotEmpty) ...[
+                              const SizedBox(width: 6),
+                              ConstrainedBox(constraints: const BoxConstraints(maxWidth: 145),
+                                child: Text(profile.name, overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelLarge)),
+                            ],
                             if (acting == null) profileAction() else backToStaff(),
                           ]),
                         ),

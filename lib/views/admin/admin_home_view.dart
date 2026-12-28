@@ -14,6 +14,7 @@ import '../../widgets/common/account_actions.dart';
 import '../../widgets/common/brand_header.dart';
 import '../../widgets/common/offline_banner.dart';
 import '../../widgets/common/sync_button.dart';
+import '../../widgets/navigation/workspace_rail.dart';
 import '../shared/content_list.dart';
 import 'admin_overview_view.dart';
 import 'admin_users_view.dart';
@@ -130,12 +131,12 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
       appBar: wide ? null : toolbar,
       body: SafeArea(top: wide, bottom: false, child: wide
         ? Row(children: [
-          SizedBox(width: 242, child: ColoredBox(color: colors.surface, child: Column(
+          SizedBox(width: 230, child: WorkspaceRail(child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Padding(padding: EdgeInsets.fromLTRB(18, 25, 18, 12),
-                child: BrandHeader(markSize: 37, showTagline: false)),
+                child: BrandHeader(markSize: 35, showTagline: false, light: true)),
               Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: Text(text.adminWorkspace, style: theme.textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant))),
+                child: Text(text.adminWorkspace, style: theme.textTheme.labelMedium?.copyWith(color: WorkspaceRail.subtle))),
               Expanded(child: ListView(padding: const EdgeInsets.symmetric(horizontal: 12), children: [
                 for (var i = 0; i < sections.length; i++) Padding(padding: const EdgeInsets.only(bottom: 5),
                   child: ListTile(key: ValueKey('admin-nav-$i'),
@@ -154,7 +155,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
               )),
             ],
           ))),
-          const VerticalDivider(width: 1), Expanded(child: content),
+          Expanded(child: content),
         ]) : content),
       bottomNavigationBar: wide ? null : NavigationBar(
         selectedIndex: _section, onDestinationSelected: _select,
