@@ -2524,6 +2524,40 @@ abstract class AppLocalizations {
   /// Confirm account role change
   String get confirmRoleChange;
 
+  /// Request breakdown
+  String get staffRequestBreakdown;
+
+  /// Oldest first
+  String get staffOldestFirst;
+
+  /// Newest first
+  String get staffNewestFirst;
+
+  /// Pending first
+  String get staffPendingFirst;
+
+  /// Name A–Z
+  String get staffNameOrder;
+
+  /// Select a farm
+  String get staffSelectField;
+
+  /// Search content
+  String get staffSearchContent;
+
+  /// Search farmers
+  String get staffSearchFarmers;
+
+  /// Assigned farmers
+  String get staffAssignedFarmers;
+
+  /// Village farmer services
+  String get staffManagedFarmers;
+
+  /// Content details
+  String get staffContentDetail;
+
+
 }
 
 class _AppLocalizationsDelegate

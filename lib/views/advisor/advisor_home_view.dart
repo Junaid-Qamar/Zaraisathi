@@ -15,6 +15,7 @@ import '../../repositories/user_repository.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/live_list.dart';
 import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/navigation/section_scaffold.dart';
 import '../shared/content_list.dart';
 
@@ -110,7 +111,8 @@ class _Overview extends StatelessWidget {
     final requests = context.watch<LiveList<AdviceRequest>>();
     final farmers = context.watch<LiveList<UserModel>>();
     final number = NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag());
-    final pending = requests.items.where((r) => r.status == RequestStatus.pending).toList();
+    final pending = requests.items.where((r) => r.status == RequestStatus.pending).toList()
+      ..sort(_oldestFirst);
     String count(int value, bool loading, bool error) => loading || error ? '—' : number.format(value);
     final metrics = <(String, String, IconData, Color, VoidCallback)>[
       (text.advisorAssignedFarmers, count(farmers.items.length, farmers.isLoading, farmers.hasError),
@@ -151,40 +153,110 @@ class _Overview extends StatelessWidget {
             ]),
           ])),
         ])),
-        const SizedBox(height: 12),
-        Card(child: ListTile(leading: const Icon(Icons.notifications_outlined), title: Text(text.waterAlerts),
-          trailing: const Icon(Icons.chevron_right), onTap: () => context.goNamed(AppRoutes.advisorAlerts))),
         const SizedBox(height: 20),
         if (requests.hasError || farmers.hasError)
           Card(child: ListTile(leading: const Icon(Icons.cloud_off_outlined), title: Text(text.errorUnknown))),
-        LayoutBuilder(builder: (context, grid) {
-          final columns = ((grid.maxWidth + 12) / 150).floor().clamp(1, 4).toInt();
-          final width = (grid.maxWidth - (columns - 1) * 12) / columns;
-          return Wrap(spacing: 12, runSpacing: 12, children: [
-            for (final (label, value, icon, tint, action) in metrics)
-              SizedBox(width: width, child: Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
-                child: InkWell(onTap: action, child: Padding(padding: const EdgeInsets.all(15),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(icon, color: tint, size: 27), const SizedBox(height: 12),
-                    Text(value, style: theme.textTheme.headlineMedium),
-                    const SizedBox(height: 4), Text(label, style: theme.textTheme.bodyMedium),
-                  ])))),
-              ),
-          ]);
-        }),
-        const SizedBox(height: 22),
-        Row(children: [
-          Expanded(child: Text(text.advisorAwaitingReply, style: theme.textTheme.titleLarge)),
-          TextButton(onPressed: () => onQueue(RequestStatus.pending), child: Text(text.viewAll)),
+        WorkspaceGrid(minWidth: 145, maxColumns: 4, children: [
+          for (final (label, value, icon, tint, action) in metrics)
+            Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+              child: InkWell(onTap: action, child: Padding(padding: const EdgeInsets.all(15),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    DecoratedBox(decoration: BoxDecoration(color: tint.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(12)),
+                      child: Padding(padding: const EdgeInsets.all(10), child: Icon(icon, color: tint, size: 23))),
+                    const Spacer(), Icon(Icons.arrow_outward, size: 16, color: colors.onSurfaceVariant),
+                  ]),
+                  const SizedBox(height: 13),
+                  Text(value, style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                ])))),
         ]),
+        const SizedBox(height: 20),
+        LayoutBuilder(builder: (context, layout) {
+          final queue = Card(margin: EdgeInsets.zero, child: Padding(
+            padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Text(text.advisorAwaitingReply, style: theme.textTheme.titleLarge)),
+                TextButton(onPressed: () => onQueue(RequestStatus.pending), child: Text(text.viewAll)),
+              ]),
+              const SizedBox(height: 8),
+              if (requests.isLoading) const Center(child: CircularProgressIndicator())
+              else if (requests.hasError) Text(text.errorUnknown)
+              else if (pending.isEmpty) WorkspaceEmpty(icon: Icons.check_circle_outline, text: text.advisorNoQuestions)
+              else for (final request in pending.take(4)) _QuestionCard(request: request, onOpen: onOpen),
+            ])));
+          final insights = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _RequestDistribution(requests: requests, onQueue: onQueue),
+            const SizedBox(height: 12),
+            Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias,
+              child: InkWell(onTap: () => context.goNamed(AppRoutes.advisorAlerts), child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const FarmPhoto(FarmPhotos.irrigation, height: 108, radius: 0),
+                  ListTile(leading: Icon(Icons.notifications_outlined, color: colors.primary),
+                    title: Text(text.waterAlerts, style: theme.textTheme.titleMedium),
+                    trailing: const Icon(Icons.chevron_right)),
+                ]))),
+          ]);
+          return layout.maxWidth >= 780
+            ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(flex: 3, child: queue), const SizedBox(width: 14), Expanded(flex: 2, child: insights),
+              ])
+            : Column(children: [queue, const SizedBox(height: 12), insights]);
+        }),
+      ]);
+    });
+  }
+}
+
+// Put the oldest unanswered requests first; undated records follow dated ones.
+int _oldestFirst(AdviceRequest a, AdviceRequest b) {
+  if (a.createdAt == null) return b.createdAt == null ? a.id.compareTo(b.id) : 1;
+  if (b.createdAt == null) return -1;
+  final result = a.createdAt!.compareTo(b.createdAt!);
+  return result == 0 ? a.id.compareTo(b.id) : result;
+}
+
+class _RequestDistribution extends StatelessWidget {
+  const _RequestDistribution({required this.requests, required this.onQueue});
+  final LiveList<AdviceRequest> requests;
+  final ValueChanged<RequestStatus?> onQueue;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final text = AppLocalizations.of(context);
+    final colors = theme.colorScheme;
+    final total = requests.items.length;
+    final palette = [colors.tertiary, colors.secondary, colors.primary, colors.outline];
+    return Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(text.staffRequestBreakdown, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         if (requests.isLoading) const Center(child: CircularProgressIndicator())
         else if (requests.hasError) Text(text.errorUnknown)
-        else if (pending.isEmpty) Card(child: ListTile(leading: const Icon(Icons.check_circle_outline),
-          title: Text(text.advisorNoQuestions)))
-        else for (final request in pending.take(4)) _QuestionCard(request: request, onOpen: onOpen),
-      ]);
-    });
+        else ...[
+          Text(NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()).format(total),
+            style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(text.requests, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          for (final status in RequestStatus.values) ...[
+            InkWell(borderRadius: BorderRadius.circular(10), onTap: () => onQueue(status),
+              child: Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Column(children: [
+                Row(children: [
+                  Expanded(child: Text(text.statusName(status))),
+                  Text('${requests.items.where((r) => r.status == status).length}',
+                    style: theme.textTheme.titleSmall),
+                  const SizedBox(width: 4), const Icon(Icons.chevron_right, size: 16),
+                ]),
+                const SizedBox(height: 7),
+                LinearProgressIndicator(minHeight: 7, borderRadius: BorderRadius.circular(8),
+                  value: total == 0 ? 0 : requests.items.where((r) => r.status == status).length / total,
+                  color: palette[status.index], backgroundColor: colors.surfaceContainerHighest),
+              ]))),
+          ],
+        ],
+      ])));
   }
 }
 
@@ -198,21 +270,53 @@ class _Requests extends StatefulWidget {
 class _RequestsState extends State<_Requests> {
   late RequestStatus? _status = widget.initialStatus;
   String _query = '';
+  QuestionCategory? _category;
+  bool _oldest = true;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final list = context.watch<LiveList<AdviceRequest>>();
     final filtered = list.items.where((r) => (_status == null || r.status == _status) &&
-      '${r.farmerName} ${r.question}'.toLowerCase().contains(_query.trim().toLowerCase())).toList();
+      (_category == null || r.category == _category) &&
+      '${r.farmerName} ${r.question}'.toLowerCase().contains(_query.trim().toLowerCase())).toList()
+      ..sort((a, b) {
+        // Keep undated items last in either order.
+        if (a.createdAt == null || b.createdAt == null) return _oldestFirst(a, b);
+        return _oldest ? _oldestFirst(a, b) : _oldestFirst(b, a);
+      });
     return ListView(padding: const EdgeInsets.all(20), children: [
       Text(text.advisorInbox, style: theme.textTheme.headlineMedium),
       const SizedBox(height: 6),
       Text(text.advisorInboxIntro, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
       const SizedBox(height: 18),
-      TextField(key: const ValueKey('advisor-inbox-search'),
-        decoration: InputDecoration(labelText: text.search, prefixIcon: const Icon(Icons.search)),
-        onChanged: (v) => setState(() => _query = v)),
+      Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(14), child:
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      LayoutBuilder(builder: (context, box) {
+        final search = TextField(key: const ValueKey('advisor-inbox-search'), controller: _search,
+          decoration: InputDecoration(labelText: text.search, prefixIcon: const Icon(Icons.search)),
+          onChanged: (v) => setState(() => _query = v));
+        final category = DropdownButtonFormField<QuestionCategory>(
+          key: ValueKey('advisor-category-filter-${_category?.name ?? 'all'}'),
+          value: _category, isExpanded: true,
+          decoration: InputDecoration(labelText: text.categories, prefixIcon: const Icon(Icons.filter_alt_outlined)),
+          items: [
+            DropdownMenuItem<QuestionCategory>(value: null, child: Text(text.all)),
+            for (final c in QuestionCategory.values)
+              DropdownMenuItem(value: c, child: Text(text.categoryName(c), overflow: TextOverflow.ellipsis)),
+          ], onChanged: (v) => setState(() => _category = v));
+        return box.maxWidth >= 550 ? Row(children: [
+          Expanded(flex: 2, child: search), const SizedBox(width: 12), Expanded(child: category),
+        ]) : Column(children: [search, const SizedBox(height: 8), category]);
+      }),
       const SizedBox(height: 12),
       Wrap(spacing: 7, runSpacing: 7, children: [
         for (final status in [null, ...RequestStatus.values])
@@ -220,10 +324,24 @@ class _RequestsState extends State<_Requests> {
             label: Text(status == null ? text.all : text.statusName(status)), selected: status == _status,
             onSelected: (_) => setState(() => _status = status)),
       ]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        FilterChip(key: const ValueKey('advisor-sort-oldest'), selected: _oldest,
+          avatar: const Icon(Icons.swap_vert, size: 18), label: Text(_oldest ? text.staffOldestFirst : text.staffNewestFirst),
+          onSelected: (v) => setState(() => _oldest = v)),
+        if (_status != null || _category != null || _query.isNotEmpty)
+          TextButton(onPressed: () => setState(() {
+            _status = null; _category = null; _query = ''; _search.clear();
+          }), child: Text(text.clearFilters)),
+      ]),
+      ]))),
       const SizedBox(height: 14),
+      if (!list.isLoading && !list.hasError)
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${text.requests}: ${filtered.length} / ${list.items.length}',
+          style: theme.textTheme.titleSmall)),
       if (list.isLoading) const Center(child: CircularProgressIndicator())
       else if (list.hasError) Text(text.errorUnknown)
-      else if (filtered.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(20), child: Text(text.nothingYet)))
+      else if (filtered.isEmpty) WorkspaceEmpty(icon: Icons.search_off, text: list.items.isEmpty ? text.nothingYet : text.noFilterResults)
       else for (final request in filtered) _QuestionCard(request: request, onOpen: widget.onOpen),
     ]);
   }
@@ -280,7 +398,8 @@ class _FarmersState extends State<_Farmers> {
     final text = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final list = context.watch<LiveList<UserModel>>();
-    final found = list.items.where((f) => '${f.name} ${f.village} ${f.district}'.toLowerCase().contains(_query.trim().toLowerCase())).toList();
+    final found = list.items.where((f) => '${f.name} ${f.village} ${f.district} ${f.phone}'.toLowerCase().contains(_query.trim().toLowerCase())).toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return ListView(padding: const EdgeInsets.all(20), children: [
       Text(text.advisorAssignedFarmers, style: theme.textTheme.headlineMedium),
       const SizedBox(height: 6),
@@ -291,13 +410,29 @@ class _FarmersState extends State<_Farmers> {
       const SizedBox(height: 12),
       if (list.isLoading) const Center(child: CircularProgressIndicator())
       else if (list.hasError) Text(text.errorUnknown)
-      else if (found.isEmpty) Text(text.nothingYet)
-      else for (final farmer in found) Card(child: ListTile(
-        leading: CircleAvatar(backgroundColor: theme.colorScheme.primaryContainer,
-          child: const Icon(Icons.agriculture_outlined)),
-        title: Text(farmer.name), subtitle: Text('${farmer.village} · ${farmer.district}'),
-        trailing: const Icon(Icons.chevron_right), onTap: () => widget.onOpen(farmer.uid),
-      )),
+      else if (found.isEmpty) WorkspaceEmpty(icon: Icons.person_search_outlined,
+        text: list.items.isEmpty ? text.nothingYet : text.noFilterResults)
+      else WorkspaceGrid(minWidth: 300, children: [
+        for (final farmer in found)
+          Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: InkWell(
+            onTap: () => widget.onOpen(farmer.uid), child: Padding(padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  CircleAvatar(radius: 22, backgroundColor: theme.colorScheme.primaryContainer,
+                    child: const Icon(Icons.agriculture_outlined)),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(farmer.name, style: theme.textTheme.titleMedium)),
+                ]),
+                const SizedBox(height: 14),
+                if (farmer.village.isNotEmpty || farmer.district.isNotEmpty)
+                  Text([farmer.village, farmer.district].where((s) => s.isNotEmpty).join(' · ')),
+                if (farmer.phone.isNotEmpty) Text(farmer.phone, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 14),
+                const Divider(height: 1),
+                TextButton.icon(onPressed: () => widget.onOpen(farmer.uid),
+                  icon: const Icon(Icons.landscape_outlined), label: Text(text.advisorFieldReview)),
+              ])))),
+      ]),
     ]);
   }
 }

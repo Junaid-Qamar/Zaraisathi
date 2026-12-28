@@ -24,6 +24,7 @@ class AdminUsersPanel extends StatefulWidget {
 class _AdminUsersPanelState extends State<AdminUsersPanel> {
   String _query = '';
   UserRole? _role;
+  bool _pendingFirst = true;
   late AccountStatus? _status = widget.initialStatus;
   final _search = TextEditingController();
 
@@ -37,6 +38,7 @@ class _AdminUsersPanelState extends State<AdminUsersPanel> {
     _query = '';
     _role = null;
     _status = null;
+    _pendingFirst = true;
     _search.clear();
   });
 
@@ -64,7 +66,13 @@ class _AdminUsersPanelState extends State<AdminUsersPanel> {
       u.role == UserRole.facilitator && u.status == AccountStatus.active).toList();
     final found = list.items.where((u) =>
       (_role == null || u.role == _role) && (_status == null || u.status == _status) &&
-      '${u.name} ${u.email} ${u.phone} ${u.village} ${u.district}'.toLowerCase().contains(_query.trim().toLowerCase())).toList();
+      '${u.name} ${u.email} ${u.phone} ${u.village} ${u.district}'.toLowerCase().contains(_query.trim().toLowerCase())).toList()
+      ..sort((a, b) {
+        if (_pendingFirst && (a.status == AccountStatus.pending) != (b.status == AccountStatus.pending)) {
+          return a.status == AccountStatus.pending ? -1 : 1;
+        }
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
     final filters = _query.isNotEmpty || _role != null || _status != null;
 
     Widget actions(UserModel user) => user.uid == widget.currentUserId
@@ -128,7 +136,11 @@ class _AdminUsersPanelState extends State<AdminUsersPanel> {
                     ChoiceChip(key: ValueKey('admin-filter-${status?.name ?? 'all'}'),
                       label: Text(status == null ? text.all : accountStatusLabel(text, status)),
                       selected: _status == status, onSelected: (_) => setState(() => _status = status)),
-                  if (filters) TextButton(onPressed: _reset, child: Text(text.adminClearFilters)),
+                  FilterChip(key: const ValueKey('admin-sort-pending'), selected: _pendingFirst,
+                    avatar: const Icon(Icons.swap_vert, size: 18),
+                    label: Text(_pendingFirst ? text.staffPendingFirst : text.staffNameOrder),
+                    onSelected: (value) => setState(() => _pendingFirst = value)),
+                  if (filters || !_pendingFirst) TextButton(onPressed: _reset, child: Text(text.adminClearFilters)),
                 ]),
               ]),
             )),

@@ -491,5 +491,16 @@
   "advisorFieldReview": "کھیت کا جائزہ",
   "advisorFieldReviewIntro": "تفویض شدہ کھیتوں، فصلوں، موسم اور آبپاشی کے منصوبوں کا جائزہ لیں۔",
   "contentDraftRetry": "محفوظ نہیں ہوا۔ مسودہ موجود ہے؛ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
-  "confirmRoleChange": "اکاؤنٹ کا کردار تبدیل کرنے کی تصدیق کریں"
+  "confirmRoleChange": "اکاؤنٹ کا کردار تبدیل کرنے کی تصدیق کریں",
+  "staffRequestBreakdown": "سوالات کی صورتحال",
+  "staffOldestFirst": "پرانے پہلے",
+  "staffNewestFirst": "نئے پہلے",
+  "staffPendingFirst": "زیرِ التوا پہلے",
+  "staffNameOrder": "نام کے حساب سے",
+  "staffSelectField": "کھیت منتخب کریں",
+  "staffSearchContent": "مواد تلاش کریں",
+  "staffSearchFarmers": "کسان تلاش کریں",
+  "staffAssignedFarmers": "تفویض کردہ کسان",
+  "staffManagedFarmers": "گاؤں کے کسانوں کی خدمات",
+  "staffContentDetail": "مواد کی تفصیل"
 }

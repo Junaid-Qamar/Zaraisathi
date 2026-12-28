@@ -78,7 +78,8 @@ class _AdminOverviewState extends State<AdminOverview> {
             tooltip: text.adminRefresh, onPressed: _refresh, icon: const Icon(Icons.refresh)),
         ]),
         const SizedBox(height: 18),
-        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent),
+        _OverviewHero(onUsers: () => widget.onUsers(null), onContent: widget.onContent,
+          pendingCount: ready ? pending.length : null, onApprovals: () => widget.onUsers(AccountStatus.pending)),
         const SizedBox(height: 22),
         Text(text.adminAccounts, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
@@ -95,10 +96,10 @@ class _AdminOverviewState extends State<AdminOverview> {
         const SizedBox(height: 22),
         if (wide)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: distribution), const SizedBox(width: 14),
-            Expanded(child: approval),
+            Expanded(flex: 5, child: approval), const SizedBox(width: 14),
+            Expanded(flex: 4, child: distribution),
           ])
-        else ...[distribution, const SizedBox(height: 12), approval],
+        else ...[approval, const SizedBox(height: 12), distribution],
         const SizedBox(height: 22),
         Text(text.adminRecords, style: theme.textTheme.titleLarge),
         const SizedBox(height: 10),
@@ -127,39 +128,61 @@ class _AdminOverviewState extends State<AdminOverview> {
 }
 
 class _OverviewHero extends StatelessWidget {
-  const _OverviewHero({required this.onUsers, required this.onContent});
-  final VoidCallback onUsers;
-  final VoidCallback onContent;
+  const _OverviewHero({required this.onUsers, required this.onContent,
+    required this.pendingCount, required this.onApprovals});
+  final VoidCallback onUsers, onContent, onApprovals;
+  final int? pendingCount;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    return ClipRRect(borderRadius: BorderRadius.circular(20), child: Stack(children: [
-      const Positioned.fill(child: FarmPhoto(FarmPhotos.landscape, radius: 0,
-        alignment: Alignment(0, -.25))),
-      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xF010382C), Color(0xCC10382C), Color(0x8A10382C)],
-          begin: AlignmentDirectional.centerStart, end: AlignmentDirectional.centerEnd),
-      ))),
-      Padding(padding: const EdgeInsets.all(22), child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(text.adminManageTitle, style: const TextStyle(color: Colors.white,
-            fontSize: 25, fontWeight: FontWeight.w800, height: 1.15)),
-          const SizedBox(height: 8),
-          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 540),
-            child: Text(text.adminManageIntro, style: const TextStyle(color: Colors.white, height: 1.4))),
-          const SizedBox(height: 17),
-          Wrap(spacing: 10, runSpacing: 8, children: [
-            FilledButton.icon(key: const ValueKey('admin-manage-users'), onPressed: onUsers,
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE6F3DD), foregroundColor: const Color(0xFF174933)),
-              icon: const Icon(Icons.people_outline), label: Text(text.adminManageUsers)),
-            OutlinedButton.icon(onPressed: onContent,
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-              icon: const Icon(Icons.campaign_outlined), label: Text(text.announcements)),
-          ]),
-        ],
-      )),
-    ]));
+    final theme = Theme.of(context);
+    final panel = Padding(padding: const EdgeInsets.all(22), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(text.adminManageTitle, style: theme.textTheme.headlineSmall?.copyWith(
+          color: Colors.white, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Text(text.adminManageIntro, style: const TextStyle(color: Color(0xFFE2EDE5), height: 1.4)),
+        const SizedBox(height: 16),
+        Wrap(spacing: 10, runSpacing: 8, children: [
+          FilledButton.icon(key: const ValueKey('admin-manage-users'), onPressed: onUsers,
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDDEBCE), foregroundColor: const Color(0xFF174933)),
+            icon: const Icon(Icons.people_outline), label: Text(text.adminManageUsers)),
+          OutlinedButton.icon(onPressed: onContent,
+            style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+            icon: const Icon(Icons.campaign_outlined), label: Text(text.announcements)),
+        ]),
+      ]));
+    final queue = InkWell(onTap: onApprovals, borderRadius: BorderRadius.circular(14),
+      child: Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(
+        color: const Color(0xF2F4F4EA), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.fact_check_outlined, color: Color(0xFF175743), size: 29),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(pendingCount == null ? '—' : adminNumber(context, pendingCount!),
+              style: theme.textTheme.headlineSmall?.copyWith(color: const Color(0xFF174933), fontWeight: FontWeight.w800)),
+            Text(text.approvalPending, style: const TextStyle(color: Color(0xFF174933))),
+          ])),
+          const Icon(Icons.arrow_outward, color: Color(0xFF175743), size: 18),
+        ])));
+    return ClipRRect(borderRadius: BorderRadius.circular(20), child: ColoredBox(
+      color: const Color(0xFF153E32), child: LayoutBuilder(builder: (context, box) {
+        if (box.maxWidth >= 680) return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 3, child: panel),
+          Expanded(flex: 2, child: Stack(children: [
+            const Positioned.fill(child: FarmPhoto(FarmPhotos.aerial, radius: 0)),
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd, colors: [Color(0xAA153E32), Color(0x22153E32)])))),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 44, 20, 44), child: queue),
+          ])),
+        ]);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          panel,
+          Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 18), child: queue),
+        ]);
+      })));
   }
 }
 
@@ -183,7 +206,15 @@ class _RoleDistribution extends StatelessWidget {
         if (loading) const Center(child: CircularProgressIndicator())
         else if (error) AdminEmpty(icon: Icons.cloud_off_outlined, label: text.errorUnknown)
         else if (users.isEmpty) AdminEmpty(icon: Icons.people_outline, label: text.nothingYet)
-        else for (final role in UserRole.values) ...[
+        else ...[
+          ClipRRect(borderRadius: BorderRadius.circular(9), child: Row(children: [
+            for (final role in UserRole.values)
+              if (users.any((u) => u.role == role))
+                Expanded(flex: users.where((u) => u.role == role).length,
+                  child: Container(height: 16, color: roleColor(role))),
+          ])),
+          const SizedBox(height: 20),
+          for (final role in UserRole.values) ...[
           Builder(builder: (context) {
             final count = users.where((u) => u.role == role).length;
             final fraction = count / users.length;
@@ -200,6 +231,7 @@ class _RoleDistribution extends StatelessWidget {
             ]);
           }),
           const SizedBox(height: 14),
+          ],
         ],
       ]),
     ));
@@ -232,7 +264,7 @@ class _ApprovalQueue extends StatelessWidget {
         else for (final user in users.take(4)) ...[
           ListTile(contentPadding: EdgeInsets.zero, leading: AdminAvatar(user),
             title: Text(user.name, maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text(text.role(user.role)), trailing: const Icon(Icons.chevron_right),
+            subtitle: Text([text.role(user.role), if (user.district.isNotEmpty) user.district].join(' · ')), trailing: const Icon(Icons.chevron_right),
             onTap: () => onOpenUser(user)),
           const Divider(height: 1),
         ],

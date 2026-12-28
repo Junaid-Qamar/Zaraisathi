@@ -11,6 +11,8 @@ import '../../repositories/content_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../viewmodels/live_list.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/forms/profile_fields.dart';
 
 /// Register a farmer who has no account, with their permission.
@@ -42,13 +44,17 @@ class _RegisterManagedViewState extends State<RegisterManagedView> {
         builder: (context, villages, _) => FormPage(
           title: text.registerFarmer,
           formKey: _formKey,
+          maxWidth: 680,
           children: [
+            WorkspaceHero(asset: FarmPhotos.landscape, title: text.registerFarmer, subtitle: text.consent),
+            const SizedBox(height: 18),
             if (villages.items.isNotEmpty) ...[
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 decoration: InputDecoration(labelText: text.village),
                 items: [
                   for (final v in villages.items)
-                    DropdownMenuItem(value: v.id, child: Text(v.title)),
+                    DropdownMenuItem(value: v.id, child: Text(v.title, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (id) {
                   for (final v in villages.items) {
@@ -66,16 +72,17 @@ class _RegisterManagedViewState extends State<RegisterManagedView> {
               onChanged: (v) => setState(() => _consent = v ?? false),
               title: Text(text.consent),
             ),
+            if (villages.isSaving) const LinearProgressIndicator(),
             FilledButton(
               onPressed: !_consent || villages.isSaving
                   ? null
                   : () async {
                       if (!_formKey.currentState!.validate()) return;
                       final router = GoRouter.of(context);
-                      final ok = villages.run(() => locator<UserRepository>()
-                          .registerManagedFarmer(_profile.details));
-                      await report(context, ok);
-                      if (await ok) {
+                      final ok = await reportLiveWrite(context, villages,
+                        () => locator<UserRepository>().registerManagedFarmer(_profile.details),
+                        success: text.saved);
+                      if (ok && context.mounted) {
                         router.goNamed(AppRoutes.homeName('facilitator'));
                       }
                     },

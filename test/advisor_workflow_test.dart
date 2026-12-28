@@ -189,10 +189,21 @@ void main() {
       await tester.tap(find.text(text.advisorReviewQuestions));
       await tester.pumpAndSettle();
       expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('advisor-inbox-pending'))).selected, isTrue);
-      expect(find.text(_pending.question), findsOneWidget);
+      final question = find.text(_pending.question);
+      await tester.scrollUntilVisible(question, 160,
+        scrollable: find.descendant(of: find.byType(AdvisorWorkspace), matching: find.byType(Scrollable)).first);
+      await tester.pumpAndSettle();
+      expect(question, findsOneWidget);
       expect(find.text(_answered.question), findsNothing);
-      await tester.tap(find.text(_pending.question));
+      await tester.tap(question);
       expect(opened, 'pending');
+      final search = find.byKey(const ValueKey('advisor-inbox-search'));
+      await tester.ensureVisible(search);
+      await tester.enterText(search, 'no-match-for-this-question');
+      await tester.pumpAndSettle();
+      expect(question, findsNothing);
+      await tester.enterText(search, '');
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   }
@@ -233,7 +244,7 @@ void main() {
     expect(find.byTooltip(text.delete), findsNothing);
     await tester.tap(find.text(text.publish));
     await tester.pumpAndSettle();
-    final fields = find.byType(TextField);
+    final fields = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
     await tester.enterText(fields.first, 'New guidance');
     await tester.enterText(fields.last, 'Check soil moisture');
     await tester.tap(find.text(text.save));
@@ -246,6 +257,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New guidance'), findsOneWidget);
     expect(find.byTooltip(text.delete), findsOneWidget);
+    final search = find.byKey(const ValueKey('content-search-announcements'));
+    await tester.enterText(search, 'Admin');
+    await tester.pumpAndSettle();
+    expect(find.text('New guidance'), findsNothing);
+    expect(find.text('Admin announcement'), findsOneWidget);
+    await tester.enterText(search, 'New guid');
+    await tester.pumpAndSettle();
+    expect(find.text('New guidance'), findsOneWidget);
+    expect(find.text('Admin announcement'), findsNothing);
+    await tester.enterText(search, '');
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(text.delete));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, text.delete));
