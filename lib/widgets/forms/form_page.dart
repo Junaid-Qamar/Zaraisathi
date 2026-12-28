@@ -11,6 +11,7 @@ class FormPage extends StatelessWidget {
     this.formKey,
     this.maxWidth = 420,
     this.footer,
+    this.alignTop = false,
   });
 
   final String title;
@@ -18,6 +19,7 @@ class FormPage extends StatelessWidget {
   final GlobalKey<FormState>? formKey;
   final double maxWidth;
   final Widget? footer;
+  final bool alignTop;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,8 @@ class FormPage extends StatelessWidget {
           children: [
             const OfflineBanner(),
             Expanded(
-              child: Center(
+              child: Align(
+                alignment: alignTop ? Alignment.topCenter : Alignment.center,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(

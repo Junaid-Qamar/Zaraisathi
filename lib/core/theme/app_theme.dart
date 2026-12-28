@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Warm agricultural neutrals, with a rich forest-green primary and jade accent.
 abstract final class AppTheme {
-  static const deepGreen = Color(0xFF245B45);
-  static const leafGreen = Color(0xFFC0DBAB);
+  static const deepGreen = Color(0xFF185C43);
+  static const leafGreen = Color(0xFFC2E4B0);
   static const waterBlue = Color(0xFF397E9C);
   static const harvestGold = Color(0xFF98641B);
   static const jade = Color(0xFF33796B);
@@ -13,20 +13,20 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final light = brightness == Brightness.light;
-    final bg = light ? const Color(0xFFF6F5EF) : const Color(0xFF151D19);
+    final bg = light ? const Color(0xFFF4F7F3) : const Color(0xFF151D19);
     final surface = light ? Colors.white : const Color(0xFF1C2A24);
-    final border = light ? const Color(0xFFE4E4D9) : const Color(0xFF34453B);
+    final border = light ? const Color(0xFFDFE7DF) : const Color(0xFF34453B);
     final scheme = ColorScheme.fromSeed(seedColor: deepGreen, brightness: brightness).copyWith(
       primary: light ? deepGreen : leafGreen,
       onPrimary: light ? Colors.white : const Color(0xFF123A29),
-      primaryContainer: light ? const Color(0xFFE3EDD8) : const Color(0xFF294E39),
+      primaryContainer: light ? const Color(0xFFDDEFD9) : const Color(0xFF294E39),
       onPrimaryContainer: light ? const Color(0xFF174933) : const Color(0xFFD1ECCD),
-      surfaceContainerLow: light ? const Color(0xFFF0F2EA) : const Color(0xFF223029),
-      surfaceContainerHighest: light ? const Color(0xFFE7EBE1) : const Color(0xFF34453B),
+      surfaceContainerLow: light ? const Color(0xFFF3F7F2) : const Color(0xFF223029),
+      surfaceContainerHighest: light ? const Color(0xFFE6EEE5) : const Color(0xFF34453B),
       secondary: light ? jade : const Color(0xFF8CD8C5),
       tertiary: light ? harvestGold : const Color(0xFFF1C27A),
       surface: surface,
-      onSurface: light ? const Color(0xFF242D25) : const Color(0xFFE9F2EA),
+      onSurface: light ? const Color(0xFF172C23) : const Color(0xFFE9F2EA),
       onSurfaceVariant: light ? const Color(0xFF5D6A60) : const Color(0xFFB9C9BD),
       outlineVariant: border,
     );
@@ -50,7 +50,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 20, fontWeight: FontWeight.w600),
+        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 20, fontWeight: FontWeight.w700),
       ),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
@@ -69,11 +69,11 @@ abstract final class AppTheme {
         color: surface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: border)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerLow,
+        fillColor: scheme.surface,
         labelStyle: TextStyle(color: scheme.onSurfaceVariant),
         border: inputBorder(border),
         enabledBorder: inputBorder(border),

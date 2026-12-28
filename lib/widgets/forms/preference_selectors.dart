@@ -14,10 +14,20 @@ class PreferenceSelectors extends StatelessWidget {
     final text = AppLocalizations.of(context);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(text.theme),
         const SizedBox(height: 8),
-        SegmentedButton<ThemeMode>(
+        LayoutBuilder(builder: (context, box) {
+          if (box.maxWidth < 310 || MediaQuery.textScalerOf(context).scale(14) > 17) {
+            return Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final (mode, label) in [(ThemeMode.system, text.themeSystem),
+                (ThemeMode.light, text.themeLight), (ThemeMode.dark, text.themeDark)])
+                ChoiceChip(label: Text(label), selected: settings.themeMode == mode,
+                  onSelected: (_) => settings.setThemeMode(mode)),
+            ]);
+          }
+          return SizedBox(width: double.infinity, child: SegmentedButton<ThemeMode>(
           showSelectedIcon: false,
           segments: [
             ButtonSegment(
@@ -27,11 +37,11 @@ class PreferenceSelectors extends StatelessWidget {
           ],
           selected: {settings.themeMode},
           onSelectionChanged: (value) => settings.setThemeMode(value.first),
-        ),
+        )); }),
         const SizedBox(height: 16),
         Text(text.language),
         const SizedBox(height: 8),
-        SegmentedButton<String>(
+        SizedBox(width: double.infinity, child: SegmentedButton<String>(
           showSelectedIcon: false,
           // Each language is written in its own script.
           segments: const [
@@ -40,7 +50,7 @@ class PreferenceSelectors extends StatelessWidget {
           ],
           selected: {settings.locale.languageCode},
           onSelectionChanged: (value) => settings.setLanguage(value.first),
-        ),
+        )),
       ],
     );
   }

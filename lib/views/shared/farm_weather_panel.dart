@@ -8,6 +8,8 @@ import '../../services/location/farm_location.dart';
 import '../../services/weather/weather_service.dart';
 import '../../services/irrigation/weather_water_balance.dart';
 import '../../widgets/common/farm_photos.dart';
+import '../../widgets/charts/weather_temperature_chart.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../core/utils/farm_labels.dart';
 
 /// Shared by farmers and advisors; never fetches a location until requested.
@@ -93,20 +95,25 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
         '${t.waterDryReview}';
       return prompt.length > 480 ? prompt.substring(0, 480) : prompt;
     }
-    Widget metric(String label, String value, IconData icon) => Card(margin: EdgeInsets.zero,
-      color: c.surfaceContainerLow, child: Padding(padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: c.primary), const SizedBox(height: 8),
-          Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4), Text(label, style: theme.textTheme.bodySmall),
-        ])));
+    Widget metric(String label, String value, IconData icon) => Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.outlineVariant),
+        borderRadius: BorderRadius.circular(13)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(
+          color: const Color(0xFF397E9C).withAlpha(25), borderRadius: BorderRadius.circular(9)),
+          child: Icon(icon, color: theme.brightness == Brightness.dark ? c.primary : const Color(0xFF397E9C), size: 21)),
+        const SizedBox(height: 9),
+        Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4), Text(label, style: theme.textTheme.bodySmall),
+      ]));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(height: 164, child: Stack(fit: StackFit.expand, children: [
-          const FarmPhoto(FarmPhotos.landscape, radius: 0, alignment: Alignment(0, -.4)),
-          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
-            colors: [Color(0xE0184A6B), Color(0x44184A6B)]))),
+        Stack(children: [
+          const Positioned.fill(child: FarmPhoto(FarmPhotos.landscape, radius: 0, alignment: Alignment(0, -.4))),
+          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            colors: [Color(0xE0184A6B), Color(0x88184A6B)])))),
           Padding(padding: const EdgeInsets.all(20), child: Column(
             mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -116,7 +123,7 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
               Text('${widget.farm.name} · ${widget.farm.district}',
                 style: const TextStyle(color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
             ])),
-        ])),
+        ]),
         Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (point == null) ...[
             Text(t.weatherNoLocation),
@@ -129,43 +136,43 @@ class _FarmWeatherPanelState extends State<FarmWeatherPanel> {
             if (_loading) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
             if (forecast == null) const SizedBox(height: 12),
             if (forecast != null) ...[
-              Row(children: [
-                Icon(_condition(forecast.days.first.code, t).$1, size: 44, color: c.primary),
-                const SizedBox(width: 12),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${forecast.days.first.high.round()}° / ${forecast.days.first.low.round()}° C',
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                  Text(_condition(forecast.days.first.code, t).$2),
-                  Text('${t.weatherWind}: ${n.format(forecast.days.first.windKmh)} km/h'),
+              Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
+                color: const Color(0xFFE3F1F7), borderRadius: BorderRadius.circular(16)),
+                child: Row(children: [
+                  Icon(_condition(forecast.days.first.code, t).$1, size: 48, color: const Color(0xFF236487)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t.dashboardWeatherToday, style: const TextStyle(color: Color(0xFF24576D))),
+                    Text('${forecast.days.first.high.round()}° / ${forecast.days.first.low.round()}° C',
+                      style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF143F57))),
+                    Text(_condition(forecast.days.first.code, t).$2, style: const TextStyle(color: Color(0xFF24576D))),
+                  ])),
                 ])),
+              const SizedBox(height: 12),
+              WorkspaceGrid(minWidth: 130, maxColumns: 3, children: [
+                metric(t.weatherRainChanceLabel, '${forecast.days.first.rainProbability.round()}%', Icons.umbrella_outlined),
+                metric(t.weatherRainAmountLabel, '${n.format(forecast.days.first.rainMm)} mm', Icons.water_drop_outlined),
+                metric(t.weatherWind, '${n.format(forecast.days.first.windKmh)} km/h', Icons.air),
               ]),
+              const SizedBox(height: 20),
+              Text(t.dashboardWeatherReady, style: theme.textTheme.titleMedium),
               const SizedBox(height: 12),
-              LayoutBuilder(builder: (context, box) => Wrap(spacing: 10, runSpacing: 10, children: [
-                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
-                  child: metric(t.weatherRainChanceLabel, '${forecast.days.first.rainProbability.round()}%', Icons.umbrella_outlined)),
-                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
-                  child: metric(t.weatherRainAmountLabel, '${n.format(forecast.days.first.rainMm)} mm', Icons.water_drop_outlined)),
-                SizedBox(width: box.maxWidth >= 500 ? (box.maxWidth - 20) / 3 : box.maxWidth,
-                  child: metric(t.weatherWind, '${n.format(forecast.days.first.windKmh)} km/h', Icons.air)),
+              WeatherTemperatureChart(key: const ValueKey('temperature-range-chart'), days: forecast.days),
+              const SizedBox(height: 14),
+              SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+                for (final day in forecast.days)
+                  Container(width: 108, margin: const EdgeInsetsDirectional.only(end: 8),
+                    padding: const EdgeInsets.all(10), decoration: BoxDecoration(
+                      color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(12)),
+                    child: Column(children: [
+                      Text(DateFormat('EEE, d MMM', locale).format(day.date), maxLines: 1,
+                        overflow: TextOverflow.ellipsis, style: theme.textTheme.labelMedium),
+                      const SizedBox(height: 6), Icon(_condition(day.code, t).$1, color: c.primary),
+                      const SizedBox(height: 6), Text('${n.format(day.rainMm)} mm', style: theme.textTheme.titleSmall),
+                      Text('${day.rainProbability.round()}% · ${n.format(day.et0Mm)} ET₀',
+                        style: theme.textTheme.bodySmall, maxLines: 2, textAlign: TextAlign.center),
+                    ])),
               ])),
-              const SizedBox(height: 12),
-              SizedBox(height: 158, child: ListView.separated(scrollDirection: Axis.horizontal,
-                itemCount: forecast.days.length, separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final day = forecast.days[index];
-                  return SizedBox(width: 122, child: Card(margin: EdgeInsets.zero,
-                    color: c.surfaceContainerLow, child: Padding(padding: const EdgeInsets.all(10),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(DateFormat('EEE, d MMM', locale).format(day.date), maxLines: 1,
-                          overflow: TextOverflow.ellipsis, style: theme.textTheme.labelMedium),
-                        const SizedBox(height: 5), Icon(_condition(day.code, t).$1, color: c.primary),
-                        const SizedBox(height: 5), Text('${day.high.round()}° / ${day.low.round()}°',
-                          style: theme.textTheme.titleMedium),
-                        Text('${n.format(day.rainMm)} mm', style: TextStyle(color: c.primary)),
-                        Text('${day.rainProbability.round()}% · ${n.format(day.et0Mm)} ET₀',
-                          style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ]))));
-                })),
               const SizedBox(height: 10),
               Text(t.weatherForecastNote, style: theme.textTheme.bodySmall),
               Text('${t.weatherUpdated}: ${DateFormat.yMMMd(locale).add_jm().format(forecast.fetchedAt)}',

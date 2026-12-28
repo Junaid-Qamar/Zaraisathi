@@ -8,6 +8,7 @@ import '../../repositories/content_repository.dart';
 import '../../repositories/crop_repository.dart';
 import '../../repositories/farm_repository.dart';
 import '../../repositories/irrigation_repository.dart';
+import '../../repositories/notification_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/conversation_activity.dart';
@@ -56,6 +57,7 @@ Future<void> setupDependencies() async {
   locator.registerLazySingleton<AdvisorRepository>(
     () => FirestoreAdvisorRepository(),
   );
+  locator.registerLazySingleton<NotificationRepository>(() => FirestoreNotificationRepository());
   locator.registerLazySingleton<ContentRepository>(
     () => FirestoreContentRepository(),
   );

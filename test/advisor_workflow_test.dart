@@ -161,8 +161,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.sent?.advisorId, 'advisor');
     expect(repository.sent?.category, QuestionCategory.soil);
-    expect(tester.widget<TextFormField>(input).controller!.text, isEmpty);
+    expect(input, findsNothing);
     expect(find.text('When should I irrigate my wheat?'), findsOneWidget);
+    await tester.tap(find.text(lookupAppLocalizations(const Locale('en')).advisorNewQuestion));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(input).controller!.text, isEmpty);
     expect(tester.takeException(), isNull);
   });
 

@@ -1,12 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/di/service_locator.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/localization/generated/app_localizations.dart';
 import '../../models/user_model.dart';
+import '../../repositories/notification_repository.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../models/crop_model.dart';
 import '../../core/utils/farm_labels.dart';
 import '../../viewmodels/acting_farmer.dart';
@@ -28,33 +30,30 @@ class WaterAlertsView extends StatelessWidget {
     // another person, nor read their private notification inbox.
     final panel = profile == null || acting != null ? Text(t.writePermissionDenied) :
       WaterAlertsPanel(key: ValueKey(profile.uid), profile: profile);
-    return advisor ? FormPage(title: t.chatNotifications, maxWidth: 760, children: [panel]) :
+    return advisor ? FormPage(title: t.chatNotifications, maxWidth: 1150, alignTop: true, children: [panel]) :
       FarmerScaffold(title: t.chatNotifications, selected: null,
         body: ListView(padding: const EdgeInsets.all(18), children: [panel]));
   }
 }
 
 class WaterAlertsPanel extends StatefulWidget {
-  const WaterAlertsPanel({super.key, required this.profile});
+  const WaterAlertsPanel({super.key, required this.profile, this.repository});
   final UserModel profile;
+  final NotificationRepository? repository;
   @override
   State<WaterAlertsPanel> createState() => _WaterAlertsPanelState();
 }
 class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
-  late final _settings = FirebaseFirestore.instance.collection('water_preferences').doc(widget.profile.uid);
-  late final _preferences = _settings.snapshots();
-  late final _items = FirebaseFirestore.instance.collection('users').doc(widget.profile.uid)
-    .collection('water_alerts').orderBy('createdAt', descending: true).limit(50).snapshots();
+  late final NotificationRepository _repository = widget.repository ?? locator<NotificationRepository>();
+  late final _preferences = _repository.watchPreferences(widget.profile.uid);
+  late final _items = _repository.watchWaterAlerts(widget.profile.uid);
   bool _saving = false;
 
   Future<void> _save(bool enabled, bool email, String language) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await FirebaseFirestore.instance.runTransaction<void>((tx) async {
-        tx.set(_settings, {'enabled': enabled, 'email': email, 'language': language,
-          'updatedAt': FieldValue.serverTimestamp()});
-      }, timeout: const Duration(seconds: 20));
+      await _repository.savePreferences(widget.profile.uid, enabled: enabled, email: email, language: language);
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(AppLocalizations.of(context).writePermissionDenied)));
@@ -63,12 +62,9 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
     }
   }
 
-  Future<void> _read(DocumentReference<Map<String, dynamic>> ref) async {
+  Future<void> _read(String alertId) async {
     try {
-      await FirebaseFirestore.instance.runTransaction<void>((tx) async {
-        final doc = await tx.get(ref);
-        if (doc.exists) tx.update(ref, {'read': true});
-      }, timeout: const Duration(seconds: 20));
+      await _repository.markWaterRead(widget.profile.uid, alertId);
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(AppLocalizations.of(context).errorUnknown)));
@@ -101,20 +97,48 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
       'reply' => t.waterAlertAdvisor, 'question' => t.waterAlertQuestion,
       'turn' => t.waterAlertTurn, _ => t.waterAlerts,
     };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return WorkspaceSplit(
+      main: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ConversationActivityPanel(key: ValueKey(widget.profile.uid), profile: widget.profile),
       const SizedBox(height: 22),
-      Text(t.waterAlerts, style: theme.textTheme.titleLarge),
-      const SizedBox(height: 10),
-      Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
+      WorkspaceSection(icon: Icons.water_drop_outlined, title: t.waterAlerts, child:
+      StreamBuilder<List<WaterAlertItem>>(stream: _items, builder: (context, snap) {
+        if (snap.hasError) return Text(t.errorUnknown);
+        if (!snap.hasData) return const LinearProgressIndicator();
+        final alerts = snap.data!;
+        if (alerts.isEmpty) return Text(t.waterAlertEmpty);
+        return Column(children: [for (final doc in alerts)
+          Card(color: doc.read ? theme.colorScheme.surface : theme.colorScheme.primaryContainer, child: ListTile(
+            leading: Icon(doc.read ? Icons.notifications_outlined : Icons.notifications_active, color: theme.colorScheme.primary),
+            title: Text(label(doc.type)),
+            subtitle: Text([
+              if (doc.data['farmName'] is String) doc.data['farmName'] as String,
+              if (doc.createdAt != null) DateFormat.yMMMd(locale.toLanguageTag()).add_jm().format(doc.createdAt!.toLocal()),
+              if (doc.type == 'rain') t.waterRainReview,
+              if (doc.type == 'due' || doc.type == 'review') t.waterDryReview,
+              ...forecastDetails(doc.data),
+            ].join('\n')),
+            onTap: () {
+              if (!doc.read) _read(doc.id);
+              if (farmer && doc.type == 'turn') {
+                context.goNamed(AppRoutes.villageWater);
+              } else if (farmer && doc.data['farmId'] is String) {
+                context.goNamed(AppRoutes.waterIntelligence, queryParameters: {'farmId': doc.data['farmId'] as String});
+              }
+            },
+            trailing: doc.read ? null : IconButton(tooltip: t.waterMarkRead, icon: const Icon(Icons.done_all), onPressed: () => _read(doc.id)),
+          )),
+        ]);
+      })),
+      ]),
+      support: WorkspaceSection(icon: Icons.tune_outlined, title: t.waterAlertPreferences,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t.waterAlertPreferences, style: theme.textTheme.titleLarge),
           if (farmer) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t.waterAlertsIntro)),
-          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(stream: _preferences,
+          StreamBuilder<Map<String, dynamic>>(stream: _preferences,
             builder: (context, snap) {
               if (snap.hasError) return Text(t.writePermissionDenied);
               if (!snap.hasData) return const LinearProgressIndicator();
-              final data = snap.data!.data() ?? {};
+              final data = snap.data!;
               final enabled = data['enabled'] == true;
               final email = data['email'] == true;
               return Column(children: [
@@ -129,44 +153,7 @@ class _WaterAlertsPanelState extends State<WaterAlertsPanel> {
               ]);
             }),
           Text(t.waterEmailNote, style: theme.textTheme.bodySmall),
-        ]))),
-      const SizedBox(height: 20),
-      StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(stream: _items, builder: (context, snap) {
-        if (snap.hasError) return Text(t.errorUnknown);
-        if (!snap.hasData) return const LinearProgressIndicator();
-        final alerts = snap.data!.docs.where((doc) => !['reply','question'].contains(doc.data()['type'])).toList();
-        if (alerts.isEmpty) return Text(t.waterAlertEmpty);
-        return Column(children: [for (final doc in alerts)
-          Card(child: ListTile(
-            leading: Icon(doc.data()['read'] == true ? Icons.notifications_outlined : Icons.notifications_active,
-              color: theme.colorScheme.primary),
-            title: Text(label(doc.data()['type'] as String?)),
-            subtitle: Text([
-              if ((doc.data()['farmName'] as String? ?? '').isNotEmpty) doc.data()['farmName'] as String,
-              if (doc.data()['createdAt'] is Timestamp)
-                DateFormat.yMMMd(locale.toLanguageTag()).add_jm().format((doc.data()['createdAt'] as Timestamp).toDate().toLocal()),
-              if (doc.data()['type'] == 'rain') t.waterRainReview,
-              if (doc.data()['type'] == 'due' || doc.data()['type'] == 'review') t.waterDryReview,
-              ...forecastDetails(doc.data()),
-            ].join('\n')),
-            onTap: () {
-              if (doc.data()['read'] != true) _read(doc.reference);
-              final data = doc.data();
-              final request = data['requestId'];
-              if (request is String && request.isNotEmpty && ['reply','question'].contains(data['type'])) {
-                context.goNamed(farmer ? AppRoutes.farmerRequest : AppRoutes.advisorRequest,
-                  pathParameters: {'requestId': request});
-              } else if (farmer && data['type'] == 'turn') {
-                context.goNamed(AppRoutes.villageWater);
-              } else if (farmer && data['farmId'] is String) {
-                context.goNamed(AppRoutes.waterIntelligence, queryParameters: {'farmId': data['farmId'] as String});
-              }
-            },
-            trailing: doc.data()['read'] == true ? null : IconButton(
-              tooltip: t.waterMarkRead, icon: const Icon(Icons.done_all), onPressed: () => _read(doc.reference)),
-          )),
-        ]);
-      }),
-    ]);
+        ])),
+    );
   }
 }

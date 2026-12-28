@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +90,6 @@ class _ConversationState extends State<_Conversation> {
     final busy = requests.isSaving || replies.isSaving;
     final ready = online && !busy && !requests.isLoading && !replies.isLoading && !requests.hasError && !replies.hasError;
     if (!replies.isLoading && !replies.hasError) _markRead(r);
-    final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm();
     final (ink, fill) = switch (r.status) {
       RequestStatus.pending => (colors.onTertiaryContainer, colors.tertiaryContainer),
       RequestStatus.underReview => (colors.onSecondaryContainer, colors.secondaryContainer),
@@ -140,33 +140,11 @@ class _ConversationState extends State<_Conversation> {
         (reply.message, reply.createdAt, reply.fromAdvisor == widget.isAdvisor,
           reply.fromAdvisor ? t.roleAdvisor : t.roleFarmer),
     ];
-    return Scaffold(
-      appBar: AppBar(backgroundColor: colors.surface, titleSpacing: 0,
-        title: widget.isAdvisor ? partner(r.farmerName) : StreamBuilder<List<AdvisorEntry>>(
-          stream: _directory, builder: (context, snap) {
-            final names = (snap.data ?? []).where((a) => a.id == r.advisorId);
-            return partner(names.isEmpty ? t.roleAdvisor : names.first.name);
-          }),
-        actions: [
-          if (open && (!widget.isAdvisor || r.status == RequestStatus.pending)) PopupMenuButton<String>(tooltip: t.details,
-            enabled: ready, onSelected: (action) {
-              if (action == 'review') {
-                reportLiveWrite(context, requests, () => widget.repository.setStatus(r.id, RequestStatus.underReview), success: t.saved);
-              } else if (action == 'close') { close(); }
-            },
-            itemBuilder: (_) => [
-              if (widget.isAdvisor && r.status == RequestStatus.pending)
-                PopupMenuItem(value: 'review', child: Text(t.startReview)),
-              if (!widget.isAdvisor) PopupMenuItem(value: 'close', child: Text(t.closeQuestion)),
-            ]),
-          const SizedBox(width: 8),
-        ]),
-      body: SafeArea(top: false, child: Column(children: [
-        const OfflineBanner(),
-        Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900),
-          child: Column(children: [
+    final thread = Column(children: [
             Container(color: colors.surface, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Row(children: [
+                const Icon(Icons.forum_outlined, size: 19),
+                const SizedBox(width: 8),
                 Expanded(child: Text(t.chatConversation, style: theme.textTheme.labelLarge)),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(20)),
@@ -176,15 +154,24 @@ class _ConversationState extends State<_Conversation> {
             if (replies.isLoading || busy) const LinearProgressIndicator(),
             if (replies.hasError || requests.hasError)
               Padding(padding: const EdgeInsets.all(12), child: Text(t.errorUnknown, style: TextStyle(color: colors.error))),
-            Expanded(child: ListView.builder(
+            Expanded(child: ColoredBox(color: theme.scaffoldBackgroundColor, child: ListView.builder(
               controller: _scroll, reverse: true, padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
               itemCount: messages.length,
               itemBuilder: (context, index) {
-                final m = messages[messages.length - 1 - index];
-                return _Bubble(message: m.$1, own: m.$3, sender: m.$4,
-                  timestamp: m.$2 == null ? null : date.format(m.$2!.toLocal()));
+                final position = messages.length - 1 - index;
+                final m = messages[position];
+                final stamp = m.$2?.toLocal();
+                final previous = position > 0 ? messages[position - 1].$2?.toLocal() : null;
+                final newDay = stamp != null && (previous == null || !DateUtils.isSameDay(stamp, previous));
+                return Column(children: [
+                  if (stamp != null && newDay) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Chip(
+                    label: Text(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(stamp)),
+                    backgroundColor: colors.surface)),
+                  _Bubble(message: m.$1, own: m.$3, sender: m.$4,
+                    timestamp: stamp == null ? null : DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(stamp)),
+                ]);
               },
-            )),
+            ))),
             if (_sendError != null && open)
               Container(width: double.infinity, color: colors.errorContainer,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -218,8 +205,53 @@ class _ConversationState extends State<_Conversation> {
                   )),
                 ]))))
             else Padding(padding: const EdgeInsets.all(16), child: Text(t.statusClosed)),
-          ]),
-        ))),
+          ]);
+    return Scaffold(
+      appBar: AppBar(backgroundColor: colors.surface, titleSpacing: 0,
+        title: widget.isAdvisor ? partner(r.farmerName) : StreamBuilder<List<AdvisorEntry>>(
+          stream: _directory, builder: (context, snap) {
+            final names = (snap.data ?? []).where((a) => a.id == r.advisorId);
+            return partner(names.isEmpty ? t.roleAdvisor : names.first.name);
+          }),
+        actions: [
+          if (open && (!widget.isAdvisor || r.status == RequestStatus.pending)) PopupMenuButton<String>(tooltip: t.details,
+            enabled: ready, onSelected: (action) {
+              if (action == 'review') {
+                reportLiveWrite(context, requests, () => widget.repository.setStatus(r.id, RequestStatus.underReview), success: t.saved);
+              } else if (action == 'close') { close(); }
+            },
+            itemBuilder: (_) => [
+              if (widget.isAdvisor && r.status == RequestStatus.pending)
+                PopupMenuItem(value: 'review', child: Text(t.startReview)),
+              if (!widget.isAdvisor) PopupMenuItem(value: 'close', child: Text(t.closeQuestion)),
+            ]),
+          const SizedBox(width: 8),
+        ]),
+      body: SafeArea(top: false, child: Column(children: [
+        const OfflineBanner(),
+        Expanded(child: LayoutBuilder(builder: (context, box) {
+          if (box.maxWidth < 900) return thread;
+          return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1180), child: Padding(
+            padding: const EdgeInsets.all(18), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 280, child: SingleChildScrollView(child: WorkspaceSection(
+                icon: Icons.info_outline, title: t.details,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(r.farmerName, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(t.roleFarmer, style: theme.textTheme.bodySmall),
+                  const Divider(height: 24),
+                  Text(t.categoryName(r.category), style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  Chip(label: Text(t.statusName(r.status)), backgroundColor: fill),
+                  const Divider(height: 24),
+                  Text(t.chatConversations, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: 6),
+                  Text('${messages.length}', style: theme.textTheme.headlineSmall),
+                ])))),
+              const SizedBox(width: 16),
+              Expanded(child: Card(margin: EdgeInsets.zero, clipBehavior: Clip.antiAlias, child: thread)),
+            ]))));
+        })),
       ])),
     );
   }
@@ -237,24 +269,24 @@ class _Bubble extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return LayoutBuilder(builder: (context, box) => Align(
       alignment: own ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .86),
+      child: ConstrainedBox(constraints: BoxConstraints(maxWidth: math.min(540.0, box.maxWidth * .86)),
         child: Container(margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: own ? colors.primaryContainer : colors.surface,
-            border: Border.all(color: own ? colors.primaryContainer : colors.outlineVariant),
+            color: own ? colors.primary : colors.surface,
+            border: Border.all(color: own ? colors.primary : colors.outlineVariant),
             borderRadius: BorderRadiusDirectional.only(
               topStart: const Radius.circular(17), topEnd: const Radius.circular(17),
               bottomStart: Radius.circular(own ? 17 : 4), bottomEnd: Radius.circular(own ? 4 : 17))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(own ? text.chatYou : sender, style: theme.textTheme.labelSmall?.copyWith(
-              color: own ? colors.onPrimaryContainer : colors.primary, fontWeight: FontWeight.w700)),
+              color: own ? colors.onPrimary : colors.primary, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             SelectableText(message, style: theme.textTheme.bodyLarge?.copyWith(
-              color: own ? colors.onPrimaryContainer : colors.onSurface, height: 1.4)),
+              color: own ? colors.onPrimary : colors.onSurface, height: 1.4)),
             if (timestamp != null) ...[
               const SizedBox(height: 5),
-              Text(timestamp!, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+              Text(timestamp!, style: theme.textTheme.labelSmall?.copyWith(color: own ? colors.onPrimary.withAlpha(210) : colors.onSurfaceVariant)),
             ],
           ]),
         ),
