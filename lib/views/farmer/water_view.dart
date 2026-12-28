@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:go_router/go_router.dart';
-import '../../core/routes/app_routes.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
@@ -75,8 +73,22 @@ class _WaterViewState extends State<WaterView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          FilledButton.tonalIcon(onPressed: () => context.goNamed(AppRoutes.waterIntelligence),
-            icon: const Icon(Icons.cloud_queue), label: Text(text.waterIntelligence)),
+          WorkspaceHero(asset: FarmPhotos.irrigation, title: text.waterReportTitle,
+            subtitle: text.waterReportIntro, tint: const Color(0xFF123D59),
+            action: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE7F5FB), foregroundColor: const Color(0xFF17465C)),
+              onPressed: () => context.goNamed(AppRoutes.waterIntelligence, queryParameters: {if (selected != null) 'farmId': selected}),
+              icon: const Icon(Icons.cloud_outlined), label: Text(text.dashboardWeatherOpen))),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<String>(key: ValueKey(selected), value: selected, isExpanded: true,
+            decoration: InputDecoration(labelText: text.farmName, prefixIcon: const Icon(Icons.landscape_outlined)),
+            items: [DropdownMenuItem<String>(value: null, child: Text(text.all)),
+              for (final f in farms.items) DropdownMenuItem(value: f.id, child: Text(f.name, overflow: TextOverflow.ellipsis))],
+            onChanged: (id) => setState(() => _farmId = id)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            for (final (days, label) in [(7, text.lastSevenDays), (30, text.lastThirtyDays), (90, text.lastNinetyDays)])
+              ChoiceChip(key: ValueKey('water-period-$days'), label: Text(label), selected: _days == days, onSelected: (_) => _quickRange(days)),
+          ]),
           const SizedBox(height: 12),
           if (!irrigation.recordsLoading && !irrigation.recordsHasError)
             Card(

@@ -68,7 +68,7 @@ class FirestoreIrrigationRepository implements IrrigationRepository {
 
   @override
   Future<void> saveSchedule(ScheduleModel s) {
-    if (!s.estimatedLitres.isFinite || s.estimatedLitres <= 0) {
+    if (s.id.isEmpty && (!s.estimatedLitres.isFinite || s.estimatedLitres <= 0)) {
       throw ArgumentError('Planned water amount must be positive');
     }
     final isNew = s.id.isEmpty;

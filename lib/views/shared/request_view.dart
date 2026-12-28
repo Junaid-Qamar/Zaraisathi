@@ -63,7 +63,7 @@ class _ConversationState extends State<_Conversation> {
     final r = found.first;
     final open = r.status != RequestStatus.closed;
     final busy = requests.isSaving || replies.isSaving;
-    final ready = online && !busy && !requests.hasError && !replies.hasError;
+    final ready = online && !busy && !requests.isLoading && !replies.isLoading && !requests.hasError && !replies.hasError;
     final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm();
     final (ink, fill) = switch (r.status) {
       RequestStatus.pending => (colors.onTertiaryContainer, colors.tertiaryContainer),
