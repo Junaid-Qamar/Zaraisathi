@@ -92,6 +92,7 @@ void main() {
       await tester.ensureVisible(button); await tester.tap(button); await tester.pumpAndSettle();
       expect(weather.calls,1);
       expect(find.text('20° / 8° C'),findsOneWidget);
+      expect(find.byKey(const ValueKey('temperature-range-chart')), findsOneWidget);
       expect(tester.takeException(),isNull);
     });
   }

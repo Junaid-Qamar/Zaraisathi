@@ -16,6 +16,7 @@ import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/connectivity_viewmodel.dart';
 import '../../viewmodels/live_list.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
+import '../../widgets/common/workspace_panels.dart';
 
 /// Select an approved advisor and explicitly submit a question.
 class AskAdvisorView extends StatelessWidget {
@@ -84,42 +85,37 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
       final selected = farmer?.advisorId ?? '';
       final known = advisors.items.any((a) => a.id == selected);
       final ready = farmer != null && !snapshot.hasError && !advisors.hasError &&
-          !advisors.isLoading && online && !advisors.isSaving && !requests.isSaving;
-      return ListView(padding: const EdgeInsets.all(20), children: [
-        Row(children: [
-          Expanded(child: Text(text.chatConversations, style: theme.textTheme.headlineMedium)),
-          if (requests.items.isNotEmpty) IconButton.filledTonal(
-            tooltip: text.advisorNewQuestion, icon: Icon(_composing ? Icons.close : Icons.edit_note),
-            onPressed: () => setState(() => _composing = !_composing)),
-        ]),
-        const SizedBox(height: 6),
-        Text(text.advisorRequestIntro, style: TextStyle(color: colors.onSurfaceVariant)),
-        const SizedBox(height: 18),
-        if (requests.isLoading) const LinearProgressIndicator()
-        else if (requests.hasError) Text(text.errorUnknown)
-        else if (requests.items.isNotEmpty) ...[
-          for (final request in requests.items)
+          !advisors.isLoading && !requests.isLoading && !requests.hasError && online && !advisors.isSaving && !requests.isSaving;
+      final inbox = WorkspaceSection(icon: Icons.forum_outlined, title: text.advisorInbox,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (requests.isLoading) const LinearProgressIndicator()
+          else if (requests.hasError) Text(text.errorUnknown)
+          else if (requests.items.isEmpty) WorkspaceEmpty(icon: Icons.chat_bubble_outline, text: text.chatNoActivity)
+          else for (final request in requests.items)
             Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               leading: CircleAvatar(backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.forum_outlined, color: colors.primary)),
+                child: Icon(Icons.support_agent_outlined, color: colors.onPrimaryContainer)),
               title: Text(request.question, maxLines: 2, overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium),
-              subtitle: Text([
-                text.categoryName(request.category), text.statusName(request.status),
-                if ((request.updatedAt ?? request.createdAt) != null)
-                  DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(
-                    (request.updatedAt ?? request.createdAt)!.toLocal()),
-              ].join(' · ')),
+              subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text([
+                  for (final entry in advisors.items.where((a) => a.id == request.advisorId)) entry.name,
+                  text.categoryName(request.category),
+                  if ((request.updatedAt ?? request.createdAt) != null)
+                    DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(
+                      (request.updatedAt ?? request.createdAt)!.toLocal()),
+                ].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 5),
+                Text(text.statusName(request.status), style: theme.textTheme.labelMedium?.copyWith(
+                  color: request.status == RequestStatus.pending ? colors.tertiary : colors.primary,
+                  fontWeight: FontWeight.w700)),
+              ]),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => widget.onOpenRequest(request.id),
             )),
-          const SizedBox(height: 10),
-          if (!_composing) FilledButton.icon(onPressed: () => setState(() => _composing = true),
-            icon: const Icon(Icons.edit_note), label: Text(text.advisorNewQuestion)),
-        ],
-        if (_composing || requests.items.isEmpty) ...[
-        const SizedBox(height: 18),
+        ]));
+      final compose = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(text.chooseAdvisor, style: theme.textTheme.titleLarge),
@@ -182,7 +178,7 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
                   AdviceRequest(farmerId: widget.farmerId, farmerName: farmer.name,
                     advisorId: selected, category: _category, question: draft)),
                   success: text.questionSent);
-                if (ok && mounted) { setState(() => _composing = true); _question.clear(); }
+                if (ok && mounted) { _question.clear(); setState(() => _composing = false); }
               } : null,
               icon: requests.isSaving
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -190,7 +186,31 @@ class _AdvisorQuestionPanelState extends State<AdvisorQuestionPanel> {
               label: Text(text.sendQuestion)),
           ])),
         )),
-        ],
+      ]);
+      final showCompose = _composing || requests.items.isEmpty;
+      return ListView(padding: const EdgeInsets.all(18), children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12, runSpacing: 8, children: [
+          Text(text.chatConversations, style: theme.textTheme.headlineMedium),
+          if (requests.items.isNotEmpty) FilledButton.tonalIcon(
+            onPressed: requests.isSaving ? null : () => setState(() => _composing = !_composing),
+            icon: Icon(_composing ? Icons.close : Icons.edit_note),
+            label: Text(_composing ? text.cancel : text.advisorNewQuestion)),
+        ]),
+        const SizedBox(height: 6),
+        Text(text.advisorRequestIntro, style: TextStyle(color: colors.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        if (!showCompose) inbox
+        else LayoutBuilder(builder: (context, box) {
+          if (box.maxWidth >= 820 && requests.items.isNotEmpty) {
+            return WorkspaceSplit(main: inbox, support: compose);
+          }
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            compose,
+            const SizedBox(height: 16),
+            if (requests.items.isNotEmpty) inbox,
+          ]);
+        }),
       ]);
     });
   }

@@ -86,3 +86,59 @@ class WorkspaceStat extends StatelessWidget {
     ]),
   ));
 }
+
+/// A reusable responsive content/support layout. Both panels retain their
+/// intrinsic height; no desktop-sized empty gutters on phones.
+class WorkspaceSplit extends StatelessWidget {
+  const WorkspaceSplit({super.key, required this.main, required this.support,
+    this.breakpoint = 820, this.mainFlex = 3, this.supportFlex = 2});
+  final Widget main, support;
+  final double breakpoint;
+  final int mainFlex, supportFlex;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+    if (box.maxWidth < breakpoint) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        main, const SizedBox(height: 16), support,
+      ]);
+    }
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(flex: mainFlex, child: main),
+      const SizedBox(width: 16),
+      Expanded(flex: supportFlex, child: support),
+    ]);
+  });
+}
+
+/// Shared settings and analytics panel with accessible section headings.
+class WorkspaceSection extends StatelessWidget {
+  const WorkspaceSection({super.key, required this.icon, required this.title,
+    required this.child, this.subtitle});
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = theme.colorScheme;
+    return Card(margin: EdgeInsets.zero, child: Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Container(padding: const EdgeInsets.all(9), decoration: BoxDecoration(
+            color: c.primaryContainer, borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, size: 21, color: c.onPrimaryContainer)),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: theme.textTheme.titleLarge),
+            if (subtitle != null) Text(subtitle!, style: theme.textTheme.bodySmall),
+          ])),
+        ]),
+        const SizedBox(height: 18),
+        child,
+      ]),
+    ));
+  }
+}

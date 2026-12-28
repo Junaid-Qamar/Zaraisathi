@@ -46,9 +46,15 @@ class ConversationReadState extends ChangeNotifier {
 
   bool isUnread(String uid, ConversationActivity event) => !_forUser(uid).contains(event.version);
 
-  Future<void> markRead(String uid, ConversationActivity event) async {
+  Future<void> markRead(String uid, ConversationActivity event) => markAllRead(uid, [event]);
+
+  Future<void> markAllRead(String uid, Iterable<ConversationActivity> events) async {
     final values = _forUser(uid);
-    if (!values.add(event.version)) return;
+    var changed = false;
+    for (final event in events) {
+      if (values.add(event.version)) changed = true;
+    }
+    if (!changed) return;
     // Bounded storage; never retain unbounded historical activity.
     while (values.length > 300) { values.remove(values.first); }
     notifyListeners();

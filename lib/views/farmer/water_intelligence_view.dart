@@ -15,6 +15,7 @@ import '../../viewmodels/farm_viewmodel.dart';
 import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/common/farm_photos.dart';
+import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
 import '../shared/farm_weather_panel.dart';
 
@@ -87,12 +88,12 @@ class _WaterIntelligenceViewState extends State<WaterIntelligenceView> {
             onTap: () => context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}, queryParameters: {'returnTo': 'water'}),
           )),
           const SizedBox(height: 14),
-          FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: crops.forFarm(farm.id),
+          WorkspaceSplit(main: FarmWeatherPanel(key: ValueKey(farm.id), farm: farm, crops: crops.forFarm(farm.id),
             onEditLocation: () => context.goNamed(AppRoutes.farmLocation, pathParameters: {'farmId': farm.id}, queryParameters: {'returnTo': 'water'}),
             onAsk: (prompt) => context.goNamed(AppRoutes.askAdvisor, extra: prompt),
             onGemini: (prompt) => context.goNamed(AppRoutes.ai, extra: prompt),
             onSchedule: (cropId) => context.goNamed(AppRoutes.scheduleNew, queryParameters: {'cropId': cropId})),
-          const SizedBox(height: 16),
+          support: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(t.waterComparison, style: theme.textTheme.titleLarge),
@@ -137,13 +138,15 @@ class _WaterIntelligenceViewState extends State<WaterIntelligenceView> {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.errorUnknown)));
                 }
               }),
+          ])),
         ],
         const SizedBox(height: 16),
+        WorkspaceGrid(minWidth: 300, maxColumns: 2, children: [
         _FeaturePhoto(asset: FarmPhotos.irrigation, title: t.waterVillage, subtitle: t.waterVillageIntro,
           icon: Icons.groups_outlined, action: () => context.goNamed(AppRoutes.villageWater)),
-        const SizedBox(height: 12),
         _FeaturePhoto(asset: FarmPhotos.crop(CropType.wheat), title: t.waterIot, subtitle: t.waterIotNote,
           icon: Icons.sensors, badge: t.waterIotSoon),
+        ]),
         const SizedBox(height: 12),
         Card(child: ListTile(leading: const Icon(Icons.notifications_active_outlined), title: Text(t.waterAlerts),
           subtitle: Text(t.waterAlertsIntro), trailing: const Icon(Icons.chevron_right),
