@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { ref as storageRef, uploadBytes, getMetadata, deleteObject } from 'firebase/storage';
 import { collection, doc, setDoc, getDoc, getDocs, getCountFromServer, updateDoc, deleteDoc, query, where, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 let env;
@@ -19,6 +20,7 @@ before(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-zaraisaathi',
     firestore: { rules: readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8') },
+    storage: { rules: readFileSync(new URL('../firebase/storage.rules', import.meta.url), 'utf8') },
   });
 });
 beforeEach(async () => {
@@ -232,4 +234,78 @@ test('village water turns and issues are restricted to the assigned farmer and f
   await assertFails(getDocs(collection(other,'users/ali/water_issues')));
   await assertFails(updateDoc(doc(farmer,'users/ali/water_issues/issue'),{resolved:true}));
   await assertSucceeds(updateDoc(doc(fac,'users/ali/water_issues/issue'),{resolved:true}));
+});
+
+test('community posts, comments and reactions enforce verified membership and authorship', async () => {
+  const ali = db('ali'), bilal = db('bilal');
+  const post = (uid, name, photoPath = '') => ({ authorId: uid, authorName: name,
+    text: 'How can I save irrigation water?', photoPath, createdAt: serverTimestamp() });
+  await assertSucceeds(setDoc(doc(ali, 'community_posts/one'), post('ali', 'Ali')));
+  await assertSucceeds(getDocs(collection(bilal, 'community_posts')));
+  await assertSucceeds(getDoc(doc(db('adv'), 'community_posts/one')));
+  await assertFails(getDoc(doc(db('pending'), 'community_posts/one')));
+  await assertFails(getDoc(doc(db('ali', false), 'community_posts/one')));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'community_posts/one')));
+  await assertFails(setDoc(doc(bilal, 'community_posts/spoof'), post('ali', 'Ali')));
+  await assertFails(setDoc(doc(bilal, 'community_posts/spoofname'), post('bilal', 'Ali')));
+  await assertFails(setDoc(doc(ali, 'community_posts/abcdefghijklmnopqrst'), post('ali', 'Ali', 'communityPhotos/bilal/abcdefghijklmnopqrst')));
+  await assertSucceeds(setDoc(doc(ali, 'community_posts/abcdefghijklmnopqrst'), post('ali', 'Ali', 'communityPhotos/ali/abcdefghijklmnopqrst')));
+  await assertFails(updateDoc(doc(ali, 'community_posts/one'), { authorName: 'Fake' }));
+  const comment = { authorId: 'bilal', authorName: 'Bilal', text: 'Check soil moisture.', createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(bilal, 'community_posts/one/comments/reply'), comment));
+  await assertFails(setDoc(doc(ali, 'community_posts/one/comments/spoof'), comment));
+  await assertSucceeds(setDoc(doc(bilal, 'community_posts/one/reactions/bilal'), { createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(bilal, 'community_posts/one/reactions/ali'), { createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(bilal, 'community_posts/one/reactions/bilal'), { createdAt: serverTimestamp() }));
+  await assertSucceeds(deleteDoc(doc(bilal, 'community_posts/one/reactions/bilal')));
+  await assertFails(deleteDoc(doc(bilal, 'community_posts/one')));
+  await assertSucceeds(deleteDoc(doc(ali, 'community_posts/one')));
+  await assertFails(getDocs(collection(bilal, 'community_posts/one/comments')));
+  await assertFails(setDoc(doc(bilal, 'community_posts/one/comments/orphan'), comment));
+});
+
+test('community and advisor photo storage enforces membership, ownership and request participants', async () => {
+  const storage = (uid, verified = true) => env.authenticatedContext(uid,
+    { email: uid + '@example.test', email_verified: verified }).storage();
+  const id = 'AbCdEfGhIjKlMnOpQrSt';
+  const community = 'communityPhotos/ali/' + id;
+  const image = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+  const jpeg = { contentType: 'image/jpeg' };
+  const object = (uid, path, verified = true) => storageRef(storage(uid, verified), path);
+  await assertFails(uploadBytes(object('bilal', community), image, jpeg));
+  await assertFails(uploadBytes(object('ali', community, false), image, jpeg));
+  await assertFails(uploadBytes(object('ali', community), image, { contentType: 'text/plain' }));
+  await assertSucceeds(uploadBytes(object('ali', community), image, jpeg));
+  await assertFails(getMetadata(object('bilal', community)));
+  await assertSucceeds(setDoc(doc(db('ali'), 'community_posts/' + id), {
+    authorId: 'ali', authorName: 'Ali', text: 'A field photo', photoPath: community, createdAt: serverTimestamp(),
+  }));
+  await assertSucceeds(getMetadata(object('bilal', community)));
+  await assertFails(getMetadata(object('pending', community)));
+  await assertFails(getMetadata(object('ali', community, false)));
+  await assertFails(deleteObject(object('bilal', community)));
+  await assertSucceeds(deleteDoc(doc(db('ali'), 'community_posts/' + id)));
+  await assertFails(getMetadata(object('bilal', community)));
+  await assertSucceeds(deleteObject(object('ali', community)));
+
+  const requestId = 'XyZaBcDeFgHiJkLmNoPq';
+  const privatePath = 'advisorPhotos/ali/' + requestId;
+  await assertSucceeds(uploadBytes(object('ali', privatePath), image, jpeg));
+  await assertFails(getMetadata(object('adv', privatePath)));
+  await assertSucceeds(setDoc(doc(db('ali'), 'advisor_requests/' + requestId), {
+    ...question('ali', 'Ali', 'adv'), photoPath: privatePath,
+  }));
+  await assertSucceeds(getMetadata(object('ali', privatePath)));
+  await assertSucceeds(getMetadata(object('adv', privatePath)));
+  await assertFails(getMetadata(object('fac', privatePath)));
+  await assertFails(getMetadata(object('bilal', privatePath)));
+  await assertFails(getMetadata(object('pending', privatePath)));
+  await assertFails(getMetadata(object('adv', privatePath, false)));
+  await assertFails(deleteObject(object('adv', privatePath)));
+  await assertFails(setDoc(doc(db('ali'), 'advisor_requests/AnotherValidId123456'), {
+    ...question('ali', 'Ali', 'adv'), photoPath: privatePath,
+  }));
+  await assertSucceeds(deleteDoc(doc(db('ali'), 'advisor_requests/' + requestId)));
+  await assertFails(getMetadata(object('adv', privatePath)));
+  await assertSucceeds(deleteObject(object('ali', privatePath)));
 });

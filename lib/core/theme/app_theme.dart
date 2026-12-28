@@ -1,48 +1,45 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_radius.dart';
+import 'app_typography.dart';
 
 /// Warm agricultural neutrals, with a rich forest-green primary and jade accent.
 abstract final class AppTheme {
-  static const deepGreen = Color(0xFF185C43);
+  static const deepGreen = AppColors.forest;
   static const leafGreen = Color(0xFFC2E4B0);
-  static const waterBlue = Color(0xFF397E9C);
-  static const harvestGold = Color(0xFF98641B);
-  static const jade = Color(0xFF33796B);
+  static const waterBlue = AppColors.waterInk;
+  static const harvestGold = AppColors.amberInk;
+  static const jade = AppColors.emerald;
 
   static final ThemeData light = _build(Brightness.light);
   static final ThemeData dark = _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
     final light = brightness == Brightness.light;
-    final bg = light ? const Color(0xFFF4F7F3) : const Color(0xFF151D19);
-    final surface = light ? Colors.white : const Color(0xFF1C2A24);
-    final border = light ? const Color(0xFFDFE7DF) : const Color(0xFF34453B);
-    final scheme = ColorScheme.fromSeed(seedColor: deepGreen, brightness: brightness).copyWith(
-      primary: light ? deepGreen : leafGreen,
+    final bg = light ? AppColors.ivory : AppColors.darkBackground;
+    final surface = light ? Colors.white : AppColors.darkSurface;
+    final border = light ? const Color(0xFFE3E8DF) : const Color(0xFF34453B);
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.emerald, brightness: brightness).copyWith(
+      primary: light ? AppColors.emerald : leafGreen,
       onPrimary: light ? Colors.white : const Color(0xFF123A29),
-      primaryContainer: light ? const Color(0xFFDDEFD9) : const Color(0xFF294E39),
+      primaryContainer: light ? AppColors.mint : const Color(0xFF294E39),
       onPrimaryContainer: light ? const Color(0xFF174933) : const Color(0xFFD1ECCD),
       surfaceContainerLow: light ? const Color(0xFFF3F7F2) : const Color(0xFF223029),
       surfaceContainerHighest: light ? const Color(0xFFE6EEE5) : const Color(0xFF34453B),
       secondary: light ? jade : const Color(0xFF8CD8C5),
       tertiary: light ? harvestGold : const Color(0xFFF1C27A),
       surface: surface,
-      onSurface: light ? const Color(0xFF172C23) : const Color(0xFFE9F2EA),
-      onSurfaceVariant: light ? const Color(0xFF5D6A60) : const Color(0xFFB9C9BD),
+      onSurface: light ? AppColors.charcoal : const Color(0xFFE9F2EA),
+      onSurfaceVariant: light ? AppColors.muted : const Color(0xFFB9C9BD),
       outlineVariant: border,
     );
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(13));
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.control));
     OutlineInputBorder inputBorder(Color color, {double width = 1}) =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: color, width: width));
+        OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.control), borderSide: BorderSide(color: color, width: width));
     return base.copyWith(
       scaffoldBackgroundColor: bg,
-      textTheme: base.textTheme.copyWith(
-        headlineLarge: base.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.7),
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-        titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
-        titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.4),
-      ),
+      textTheme: AppTypography.apply(base.textTheme),
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
         foregroundColor: scheme.onSurface,
@@ -50,26 +47,30 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 20, fontWeight: FontWeight.w700),
+        titleTextStyle: TextStyle(color: scheme.onSurface, fontSize: 18, fontWeight: FontWeight.w700),
       ),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
-        height: 66,
+        height: 64,
         backgroundColor: surface,
         indicatorColor: scheme.primaryContainer,
-        labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(size: 22,
+          color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant)),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(fontSize: 10.5,
+          color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
       ),
       listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.control)),
         selectedColor: scheme.primary,
         selectedTileColor: scheme.primaryContainer,
         iconColor: scheme.onSurfaceVariant,
       ),
       cardTheme: CardThemeData(
         color: surface,
-        elevation: 0,
+        elevation: light ? 1 : 0,
+        shadowColor: const Color(0x18103D2B),
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card), side: BorderSide(color: border)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -94,6 +95,11 @@ abstract final class AppTheme {
         backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
+      dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)), backgroundColor: surface),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24)))),
+      chipTheme: base.chipTheme.copyWith(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        selectedColor: scheme.primaryContainer, side: BorderSide(color: border), labelStyle: TextStyle(color: scheme.onSurface)),
       dividerTheme: DividerThemeData(color: border, thickness: 1),
     );
   }

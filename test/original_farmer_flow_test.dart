@@ -266,11 +266,17 @@ void main() {
     testWidgets('original photographic dashboard at ${size.width} / ${locale.languageCode}',
         (tester) async {
       final app = await _open(tester, size: size, locale: locale, dark: dark);
-      expect(find.byType(DashboardHero), findsOneWidget);
-      expect(find.byType(DashboardMetricTile), findsNWidgets(4));
-      expect(tester.getTopLeft(find.byType(DashboardMetricTile).first).dy,
-        lessThan(tester.getTopLeft(find.byType(DashboardHero)).dy));
-      if (size.width >= 900) expect(find.byType(WorkspaceRail), findsOneWidget);
+      final desktop = size.width >= 900;
+      expect(find.byType(DashboardMetricTile), findsNWidgets(desktop ? 4 : 3));
+      if (desktop) {
+        expect(find.byType(DashboardHero), findsOneWidget);
+        expect(tester.getTopLeft(find.byType(DashboardHero)).dy,
+          lessThan(tester.getTopLeft(find.byType(DashboardMetricTile).first).dy));
+        expect(find.byType(WorkspaceRail), findsOneWidget);
+      } else {
+        await _scrollTo(tester, find.byType(DashboardHero));
+        expect(find.byType(DashboardHero), findsOneWidget);
+      }
       await _scrollTo(tester, find.byType(DashboardAiPanel));
       expect(tester.takeException(), isNull);
       await tester.tap(find.byType(DashboardAiPanel));

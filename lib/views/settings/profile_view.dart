@@ -7,6 +7,7 @@ import '../../core/routes/app_routes.dart';
 import '../../models/user_model.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../widgets/common/account_actions.dart';
+import '../../widgets/common/brand_header.dart';
 import '../../widgets/common/farm_photos.dart';
 import '../../widgets/common/text_dialog.dart';
 import '../../widgets/common/workspace_panels.dart';
@@ -108,7 +109,23 @@ class _ProfileViewState extends State<ProfileView> {
                 ListTile(contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.policy_outlined), title: Text(text.privacyPolicy),
                   trailing: const Icon(Icons.chevron_right), onTap: () => openPrivacy(context)),
+                ListTile(contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.info_outline), title: Text(text.aboutZaraiSaathi),
+                  trailing: const Icon(Icons.chevron_right), onTap: () => showDialog<void>(
+                    context: context, builder: (dialog) => AlertDialog(
+                      title: const BrandHeader(), content: Text(text.aboutDescription),
+                      actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(text.cancel))],
+                    ))),
+                if (profile?.role == UserRole.farmer || profile?.role == UserRole.advisor)
+                  ListTile(contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.notifications_outlined), title: Text(text.chatNotifications),
+                    trailing: const Icon(Icons.chevron_right), onTap: () => context.goNamed(
+                      profile?.role == UserRole.advisor ? AppRoutes.advisorAlerts : AppRoutes.waterAlerts)),
                 const Divider(),
+                FilledButton.icon(onPressed: () => confirmSignOut(context),
+                  style: FilledButton.styleFrom(backgroundColor: c.error, foregroundColor: c.onError),
+                  icon: const Icon(Icons.logout), label: Text(text.logout)),
+                const SizedBox(height: 8),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: c.error),
                   icon: const Icon(Icons.delete_forever_outlined),

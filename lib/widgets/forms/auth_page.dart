@@ -43,11 +43,11 @@ class AuthPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _AuthSwitch(signUp: signUp),
-            const SizedBox(height: 24),
+            const SizedBox(height: 17),
             Text(title, style: theme.textTheme.headlineMedium),
             const SizedBox(height: 8),
             Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
-            const SizedBox(height: 25),
+            const SizedBox(height: 18),
             ...children,
             const SizedBox(height: 8),
             if (signUp && !professional)
@@ -124,10 +124,10 @@ class AuthPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           header,
-                          const SizedBox(height: 12),
-                          const _AuthPhoto(height: 168),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 18),
                           form,
+                          const SizedBox(height: 18),
+                          const _AuthPhoto(height: 128),
                         ],
                       ),
                     ),

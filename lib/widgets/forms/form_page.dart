@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../common/offline_banner.dart';
+import '../navigation/workspace_toolbar.dart';
 
 /// Shared layout: a centred, scrollable column that suits phones and desktops.
 class FormPage extends StatelessWidget {
@@ -23,8 +24,14 @@ class FormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 900;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        backgroundColor: mobile ? workspaceMobileBarBackground : null,
+        foregroundColor: mobile ? Colors.white : null,
+        systemOverlayStyle: mobile ? workspaceMobileBarOverlay : null,
+        titleTextStyle: mobile ? workspaceMobileBarStyle : null,
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
       bottomNavigationBar: footer == null ? null : SafeArea(
         child: Padding(padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
           child: Center(heightFactor: 1, child: ConstrainedBox(

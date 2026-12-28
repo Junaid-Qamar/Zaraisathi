@@ -28,6 +28,7 @@ class _CropListViewState extends State<CropListView> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final mobile = MediaQuery.sizeOf(context).width < 900;
     final vm = context.watch<CropViewModel>();
     final farms = context.watch<FarmViewModel>();
     final selected = farms.byId(_farmId ?? '')?.id;
@@ -39,7 +40,8 @@ class _CropListViewState extends State<CropListView> {
       floatingActionButton: FloatingActionButton.extended(onPressed: () => context.goNamed(AppRoutes.cropNew),
         icon: const Icon(Icons.add), label: Text(t.addCrop)),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
-        WorkspaceHero(asset: FarmPhotos.crop(CropType.wheat), title: t.cropPortfolio, subtitle: t.cropPortfolioIntro),
+        if (mobile) Text(t.cropPortfolio, style: Theme.of(context).textTheme.headlineSmall)
+        else WorkspaceHero(asset: FarmPhotos.crop(CropType.wheat), title: t.cropPortfolio, subtitle: t.cropPortfolioIntro),
         const SizedBox(height: 12),
         SegmentedButton<bool>(segments: [
           ButtonSegment(value: false, icon: const Icon(Icons.grass), label: Text(t.activeCrops)),
@@ -65,7 +67,7 @@ class _CropListViewState extends State<CropListView> {
           text: vm.visibleCrops.isEmpty ? t.noCrops : t.noFilterResults,
           action: vm.visibleCrops.isNotEmpty ? TextButton(onPressed: reset, child: Text(t.clearFilters))
             : vm.showHistory ? null : TextButton(onPressed: () => context.goNamed(AppRoutes.cropNew), child: Text(t.addCrop)))
-        else WorkspaceGrid(children: [for (final c in crops) CropCard(crop: c, farmName: farms.byId(c.farmId)?.name ?? '', featured: true)]),
+        else WorkspaceGrid(children: [for (final c in crops) CropCard(crop: c, farmName: farms.byId(c.farmId)?.name ?? '', featured: !mobile)]),
       ]),
     );
   }

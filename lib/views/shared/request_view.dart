@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:math' as math;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -17,6 +18,7 @@ import '../../viewmodels/connectivity_viewmodel.dart';
 import '../../widgets/common/offline_banner.dart';
 import '../../widgets/common/workspace_panels.dart';
 import '../../widgets/forms/form_page.dart';
+import '../../widgets/navigation/workspace_toolbar.dart';
 
 /// A private live conversation between the original two parties.
 class RequestView extends StatelessWidget {
@@ -52,6 +54,8 @@ class _ConversationState extends State<_Conversation> {
   late final _directory = widget.repository.watchDirectory();
   String? _seenVersion;
   Object? _sendError;
+  String? _photoPath;
+  Future<Uint8List?>? _photo;
 
   @override
   void dispose() {
@@ -86,6 +90,10 @@ class _ConversationState extends State<_Conversation> {
       else WorkspaceEmpty(icon: Icons.forum_outlined, text: requests.hasError ? t.errorUnknown : t.notFound),
     ]);
     final r = found.first;
+    if (r.photoPath.isNotEmpty && r.photoPath != _photoPath && widget.repository is AdvisorPhotoRepository) {
+      _photoPath = r.photoPath;
+      _photo = (widget.repository as AdvisorPhotoRepository).loadRequestPhoto(r.photoPath);
+    }
     final open = r.status != RequestStatus.closed;
     final busy = requests.isSaving || replies.isSaving;
     final ready = online && !busy && !requests.isLoading && !replies.isLoading && !requests.hasError && !replies.hasError;
@@ -123,13 +131,14 @@ class _ConversationState extends State<_Conversation> {
         () => widget.repository.setStatus(r.id, RequestStatus.closed), success: t.saved);
     }
 
+    final mobile = MediaQuery.sizeOf(context).width < 900;
     Widget partner(String name) => Row(children: [
       CircleAvatar(radius: 21, backgroundColor: colors.primaryContainer, foregroundColor: colors.onPrimaryContainer,
         child: Icon(widget.isAdvisor ? Icons.person_outline : Icons.support_agent_outlined)),
       const SizedBox(width: 10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
-        Text(t.categoryName(r.category), style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium?.copyWith(color: mobile ? Colors.white : colors.onSurface)),
+        Text(t.categoryName(r.category), style: theme.textTheme.bodySmall?.copyWith(color: mobile ? Colors.white70 : colors.onSurfaceVariant),
           maxLines: 1, overflow: TextOverflow.ellipsis),
       ])),
     ]);
@@ -167,6 +176,19 @@ class _ConversationState extends State<_Conversation> {
                   if (stamp != null && newDay) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Chip(
                     label: Text(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(stamp)),
                     backgroundColor: colors.surface)),
+                  if (position == 0 && _photo != null)
+                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Align(
+                      alignment: m.$3 ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+                      child: FutureBuilder<Uint8List?>(future: _photo, builder: (context, snap) {
+                        if (snap.hasError || (snap.connectionState == ConnectionState.done && snap.data == null)) {
+                          return Text(t.errorUnknown, style: theme.textTheme.bodySmall);
+                        }
+                        if (!snap.hasData) return const LinearProgressIndicator();
+                        return ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.memory(
+                          snap.data!, width: 250, height: 170, fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Text(t.errorUnknown)));
+                      }),
+                    )),
                   _Bubble(message: m.$1, own: m.$3, sender: m.$4,
                     timestamp: stamp == null ? null : DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(stamp)),
                 ]);
@@ -207,7 +229,8 @@ class _ConversationState extends State<_Conversation> {
             else Padding(padding: const EdgeInsets.all(16), child: Text(t.statusClosed)),
           ]);
     return Scaffold(
-      appBar: AppBar(backgroundColor: colors.surface, titleSpacing: 0,
+      appBar: AppBar(backgroundColor: mobile ? workspaceMobileBarBackground : colors.surface,
+        foregroundColor: mobile ? Colors.white : colors.onSurface, systemOverlayStyle: mobile ? workspaceMobileBarOverlay : null, titleSpacing: 0,
         title: widget.isAdvisor ? partner(r.farmerName) : StreamBuilder<List<AdvisorEntry>>(
           stream: _directory, builder: (context, snap) {
             final names = (snap.data ?? []).where((a) => a.id == r.advisorId);
@@ -273,20 +296,20 @@ class _Bubble extends StatelessWidget {
         child: Container(margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: own ? colors.primary : colors.surface,
-            border: Border.all(color: own ? colors.primary : colors.outlineVariant),
+            color: own ? colors.primaryContainer : colors.surface,
+            border: Border.all(color: own ? colors.primaryContainer : colors.outlineVariant),
             borderRadius: BorderRadiusDirectional.only(
               topStart: const Radius.circular(17), topEnd: const Radius.circular(17),
               bottomStart: Radius.circular(own ? 17 : 4), bottomEnd: Radius.circular(own ? 4 : 17))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(own ? text.chatYou : sender, style: theme.textTheme.labelSmall?.copyWith(
-              color: own ? colors.onPrimary : colors.primary, fontWeight: FontWeight.w700)),
+              color: own ? colors.onPrimaryContainer : colors.primary, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             SelectableText(message, style: theme.textTheme.bodyLarge?.copyWith(
-              color: own ? colors.onPrimary : colors.onSurface, height: 1.4)),
+              color: own ? colors.onPrimaryContainer : colors.onSurface, height: 1.4)),
             if (timestamp != null) ...[
               const SizedBox(height: 5),
-              Text(timestamp!, style: theme.textTheme.labelSmall?.copyWith(color: own ? colors.onPrimary.withAlpha(210) : colors.onSurfaceVariant)),
+              Text(timestamp!, style: theme.textTheme.labelSmall?.copyWith(color: own ? colors.onPrimaryContainer : colors.onSurfaceVariant)),
             ],
           ]),
         ),

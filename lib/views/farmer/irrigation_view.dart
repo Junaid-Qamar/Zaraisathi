@@ -72,15 +72,34 @@ class _IrrigationViewState extends State<IrrigationView> {
       if (yes == true && mounted) await run(() => vm.complete(s), completion: true);
     }
     final busy = vm.isSaving;
+    final mobile = MediaQuery.sizeOf(context).width < 900;
+    final next = upcoming.isEmpty ? null : upcoming.first;
     return FarmerScaffold(title: t.irrigation, selected: 3,
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
-        WorkspaceHero(asset: FarmPhotos.irrigation, title: t.irrigationWorkspace,
+        if (mobile) ...[
+          Text(t.irrigationWorkspace, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 10),
+          Card(color: theme.colorScheme.primaryContainer, margin: EdgeInsets.zero, child: Padding(
+            padding: const EdgeInsets.all(14), child: Row(children: [
+              Icon(Icons.water_drop_outlined, size: 36, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.upcomingIrrigation, style: theme.textTheme.titleMedium),
+                Text(next == null ? (vm.hasError ? t.errorUnknown : vm.isLoading ? '—' : t.nothingScheduled)
+                  : '${formatDate(next.date)} · ${cropName(next.cropId)}', style: theme.textTheme.bodyMedium),
+                if (next != null) Text('${number.format(next.estimatedLitres.round())} ${t.litres} · ${t.estimated}', style: theme.textTheme.bodySmall),
+              ])),
+            ]))),
+          const SizedBox(height: 10),
+          FilledButton.icon(onPressed: () => context.goNamed(AppRoutes.scheduleNew),
+            icon: const Icon(Icons.add), label: Text(t.scheduleIrrigation)),
+        ] else WorkspaceHero(asset: FarmPhotos.irrigation, title: t.irrigationWorkspace,
           subtitle: t.irrigationWorkspaceIntro, tint: const Color(0xFF154D65),
           action: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE7F5FB), foregroundColor: const Color(0xFF17465C)),
             onPressed: () => context.goNamed(AppRoutes.scheduleNew),
             icon: const Icon(Icons.add), label: Text(t.scheduleIrrigation))),
         const SizedBox(height: 12),
-        if (!vm.isLoading && !crops.isLoading && !farms.isLoading && !vm.hasError && !crops.hasError && !farms.hasError)
+        if (!mobile && !vm.isLoading && !crops.isLoading && !farms.isLoading && !vm.hasError && !crops.hasError && !farms.hasError)
           WorkspaceGrid(minWidth: 130, children: [
             WorkspaceStat(icon: Icons.event_available_outlined, label: t.upcoming, value: number.format(upcoming.length)),
             WorkspaceStat(icon: Icons.schedule, label: t.dueTodayOrEarlier, value: number.format(due), tint: const Color(0xFFA46A25)),

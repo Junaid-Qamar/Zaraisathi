@@ -30,6 +30,7 @@ abstract final class AppRoutes {
   static const askAdvisor = 'askAdvisor';
   static const farmerRequest = 'farmerRequest';
   static const guidance = 'guidance';
+  static const community = 'community';
   static const advisorRequest = 'advisorRequest';
   static const advisorFarmer = 'advisorFarmer';
   static const registerManaged = 'registerManaged';

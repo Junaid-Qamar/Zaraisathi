@@ -1,10 +1,47 @@
 rules_version = '2';
 
-// Phase 1: everything is closed.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if false;
+    function activeMember() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.status == 'active';
     }
+    function activeRole(role) {
+      return activeMember()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+    function requestPhoto(requestId) {
+      return firestore.get(/databases/(default)/documents/advisor_requests/$(requestId)).data;
+    }
+    function requestViewer(requestId) {
+      let r = requestPhoto(requestId);
+      return activeRole('admin')
+        || (activeRole('farmer') && r.farmerId == request.auth.uid)
+        || (activeRole('advisor') && r.advisorId == request.auth.uid);
+    }
+    match /advisorPhotos/{uid}/{requestId} {
+      allow read: if activeMember() && requestViewer(requestId)
+        && requestPhoto(requestId).photoPath == 'advisorPhotos/' + uid + '/' + requestId;
+      allow create: if activeRole('farmer')
+        && request.auth.uid == uid && requestId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update: if false;
+      allow delete: if activeRole('admin') || (activeMember() && request.auth.uid == uid);
+    }
+    match /communityPhotos/{uid}/{postId} {
+      // Read only a photo referenced by a published post. No download URLs
+      // are stored in Firestore or used by the application.
+      allow read: if activeMember()
+        && firestore.get(/databases/(default)/documents/community_posts/$(postId)).data.photoPath
+          == 'communityPhotos/' + uid + '/' + postId;
+      allow create: if activeRole('farmer') && request.auth.uid == uid
+        && postId.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update: if false;
+      allow delete: if activeRole('admin') || (activeRole('farmer') && request.auth.uid == uid);
+    }
+    match /{allPaths=**} { allow read, write: if false; }
   }
 }

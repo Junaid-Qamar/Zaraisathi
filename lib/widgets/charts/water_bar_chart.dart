@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/localization/generated/app_localizations.dart';
 import '../../services/irrigation/water_analytics.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Two bars per label: entered by the farmer, and estimated by the app.
 /// Values are shown in thousands of litres.
@@ -30,7 +31,7 @@ class WaterBarChart extends StatelessWidget {
         Wrap(
           spacing: 16,
           children: [
-            legend(colors.primary, text.recorded),
+            legend(AppColors.waterInk, text.recorded),
             legend(colors.tertiary, text.estimated),
             Text(text.thousandLitres),
           ],
@@ -57,7 +58,7 @@ class WaterBarChart extends StatelessWidget {
                             barRods: [
                               BarChartRodData(
                                 toY: data[i].$2.recorded / 1000,
-                                color: colors.primary,
+                                color: AppColors.waterInk,
                                 width: 14,
                               ),
                               BarChartRodData(

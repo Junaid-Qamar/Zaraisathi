@@ -15,6 +15,7 @@ class AdviceRequest {
     this.createdAt,
     this.updatedAt,
     this.updatedBy = '',
+    this.photoPath = '',
   });
 
   final String id;
@@ -27,6 +28,7 @@ class AdviceRequest {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String updatedBy;
+  final String photoPath;
 }
 
 class AdviceResponse {

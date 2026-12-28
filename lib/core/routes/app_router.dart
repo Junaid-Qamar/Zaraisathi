@@ -30,6 +30,7 @@ import '../../views/facilitator/facilitator_home_view.dart';
 import '../../views/facilitator/register_managed_view.dart';
 import '../../views/farmer/ask_advisor_view.dart';
 import '../../views/farmer/guidance_view.dart';
+import '../../views/farmer/community_view.dart';
 import '../../views/shared/request_view.dart';
 import '../../views/farmer/crop_detail_view.dart';
 import '../../views/farmer/crop_form_view.dart';
@@ -231,6 +232,8 @@ GoRouter createRouter(
 }
 
 List<RouteBase> _farmRoutes(AuthViewModel auth) => [
+      GoRoute(name: AppRoutes.community, path: 'community',
+        builder: (context, state) => const CommunityView()),
       GoRoute(name: AppRoutes.waterIntelligence, path: 'water-intelligence',
         builder: (context, state) => WaterIntelligenceView(farmId: state.uri.queryParameters['farmId'])),
       GoRoute(name: AppRoutes.villageWater, path: 'village-water',

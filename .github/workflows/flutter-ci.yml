@@ -72,6 +72,6 @@ jobs:
           npm install --prefix rules-tests
           npm install -g firebase-tools
       - name: Original application role and data rules
-        run: firebase emulators:exec --only firestore --project demo-zaraisaathi "npm --prefix rules-tests run test:original"
+        run: firebase emulators:exec --only firestore,storage --project demo-zaraisaathi "npm --prefix rules-tests run test:original"
       - name: Records workspace isolation rules
         run: firebase emulators:exec --only firestore --config firebase.records.json --project demo-zaraisaathi "npm --prefix rules-tests test"

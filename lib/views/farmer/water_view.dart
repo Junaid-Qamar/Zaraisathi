@@ -11,6 +11,7 @@ import '../../core/utils/farm_labels.dart';
 import '../../services/irrigation/water_analytics.dart';
 import '../../services/irrigation/water_predictor.dart';
 import '../../viewmodels/farm_viewmodel.dart';
+import '../../viewmodels/crop_viewmodel.dart';
 import '../../viewmodels/irrigation_viewmodel.dart';
 import '../../widgets/charts/water_bar_chart.dart';
 import '../../widgets/navigation/farmer_scaffold.dart';
@@ -52,11 +53,13 @@ class _WaterViewState extends State<WaterView> {
     final text = AppLocalizations.of(context);
     final irrigation = context.watch<IrrigationViewModel>();
     final farms = context.watch<FarmViewModel>();
+    final crops = context.watch<CropViewModel>();
     final selected = farms.byId(_farmId ?? '')?.id;
     final farmRecords = irrigation.records.where((record) => selected == null || record.farmId == selected).toList();
     final records = WaterAnalytics.inRange(farmRecords, _range.start, _range.end);
     final periods = WaterAnalytics.byPeriod(records, _period);
     final byFarm = WaterAnalytics.byFarm(records);
+    final byCrop = WaterAnalytics.byCrop(records);
     final recorded = periods.values.fold(0.0, (sum, t) => sum + t.recorded);
     final estimated = periods.values.fold(0.0, (sum, t) => sum + t.estimated);
     final headline = Theme.of(context).textTheme.titleLarge;
@@ -185,6 +188,12 @@ class _WaterViewState extends State<WaterView> {
                   Text(text.byFarm, style: headline), const SizedBox(height: 12),
                   WaterBarChart(data: [for (final entry in byFarm.entries)
                     (farms.byId(entry.key)?.name ?? text.deletedItem, entry.value)]),
+                ]))),
+              Card(margin: EdgeInsets.zero, child: Padding(padding: const EdgeInsets.all(16), child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(text.waterByCrop, style: headline), const SizedBox(height: 12),
+                  WaterBarChart(data: [for (final entry in byCrop.entries)
+                    (crops.byId(entry.key) == null ? text.deletedItem : text.cropTitle(crops.byId(entry.key)!), entry.value)]),
                 ]))),
             ]),
           ],

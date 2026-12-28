@@ -10,6 +10,7 @@ import '../common/brand_header.dart';
 import '../common/conversation_notifications.dart';
 import '../../models/user_model.dart';
 import 'workspace_rail.dart';
+import 'workspace_toolbar.dart';
 
 /// Advisor, facilitator and admin homes: sidebar on desktop, bottom bar on phones.
 class SectionScaffold extends StatefulWidget {
@@ -74,8 +75,12 @@ class _SectionScaffoldState extends State<SectionScaffold> {
     final toolbar = AppBar(
       primary: !desktop,
       automaticallyImplyLeading: false,
-      backgroundColor: colors.surface,
-      title: Text(desktop ? widget.sections[selected].$2 : widget.title, overflow: TextOverflow.ellipsis),
+      backgroundColor: desktop ? colors.surface : workspaceMobileBarBackground,
+      foregroundColor: desktop ? colors.onSurface : Colors.white,
+      systemOverlayStyle: desktop ? null : workspaceMobileBarOverlay,
+      titleTextStyle: desktop ? null : workspaceMobileBarStyle,
+      title: desktop ? Text(widget.sections[selected].$2, overflow: TextOverflow.ellipsis)
+        : WorkspaceToolbarTitle(widget.title),
       actions: [
         const SyncButton(),
         if (widget.profile?.role == UserRole.advisor) ConversationBell(

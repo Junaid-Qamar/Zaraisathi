@@ -48,6 +48,12 @@ abstract final class WaterAnalytics {
     return totals;
   }
 
+  static Map<String, WaterTotal> byCrop(List<WaterRecordModel> records) {
+    final totals = <String, WaterTotal>{};
+    for (final record in records) { totals.putIfAbsent(record.cropId, WaterTotal.new).add(record); }
+    return totals;
+  }
+
   static Map<String, WaterTotal> byFarm(List<WaterRecordModel> records) {
     final totals = <String, WaterTotal>{};
     for (final record in records) {
