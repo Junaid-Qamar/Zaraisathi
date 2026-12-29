@@ -1,0 +1,47 @@
+name: ZaraiSaathi Firebase Hosting package
+on:
+  push:
+    branches: ['build/firebase-hosting-web']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+          cache: true
+      - name: Get dependencies and localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+      - name: Build production web app (public Firebase client settings only)
+        run: >-
+          flutter build web --release
+          --dart-define=FIREBASE_PROJECT_ID=zaraisaathi
+          --dart-define=FIREBASE_API_KEY=AIzaSyC6SbS9SsOJrJV9Noipsi6FDgr_W-HWGUQ
+          --dart-define=FIREBASE_WEB_APP_ID=1:701595959941:web:c8fcc9b96fbf31d5889fec
+          --dart-define=FIREBASE_MESSAGING_SENDER_ID=701595959941
+          --dart-define=FIREBASE_STORAGE_BUCKET=zaraisaathi.firebasestorage.app
+          --dart-define=FIREBASE_AUTH_DOMAIN=zaraisaathi.firebaseapp.com
+          --dart-define=APPCHECK_WEB_SITE_KEY=6LeRRlIuAAAAAE0-WrT3h470pXdqrGKCKf_kUnne
+          --dart-define=APPCHECK_WEB_ENTERPRISE=true
+      - name: Package hostable files
+        run: |
+          test -s build/web/index.html
+          test -s build/web/main.dart.js
+          test -s build/web/manifest.json
+          mkdir -p hosting-package/build
+          cp -a build/web hosting-package/build/
+          node -e 'const f=require("./firebase.json"); require("fs").writeFileSync("hosting-package/firebase.json",JSON.stringify({hosting:f.hosting},null,2))'
+          printf '%s\n' 'Run firebase login if needed, then firebase deploy --only hosting --project zaraisaathi in this folder.' > hosting-package/DEPLOY.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZaraiSaathi-Firebase-Hosting
+          path: hosting-package/
+          retention-days: 7
